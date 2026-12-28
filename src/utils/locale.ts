@@ -27,7 +27,7 @@ const normalizeLocale = (value: string, availableLocales: string[]): string | nu
     return null
 }
 
-export const getLocaleCookie = (availableLocales: string[]): string | null => {
+const getLocaleCookie = (availableLocales: string[]): string | null => {
     const raw = readCookie(LOCALE_COOKIE_NAME)
     if (!raw) return null
     return normalizeLocale(raw, availableLocales)
@@ -37,7 +37,7 @@ export const setLocaleCookie = (locale: string, maxAgeDays = 365) => {
     writeCookie(LOCALE_COOKIE_NAME, locale, maxAgeDays)
 }
 
-export const resolveBrowserLocale = (availableLocales: string[]): string | null => {
+const resolveBrowserLocale = (availableLocales: string[]): string | null => {
     if (typeof navigator === "undefined") return null
     const candidates = Array.isArray(navigator.languages) && navigator.languages.length
         ? navigator.languages

@@ -1,4 +1,4 @@
-import { getPackById } from "@/utils/packs"
+import { getBasePackById } from "@/utils/packs"
 import { getActiveLanguage } from "@/utils/activeLanguage"
 
 type CardPackRaw = { black: string[]; white: string[] }
@@ -51,7 +51,12 @@ function buildCardsByLanguage() {
     }
 }
 
+const cardsByPackCache = new Map<string, Record<string, CardPackRaw>>()
+
 function getCardsByPack(language = DEFAULT_LANGUAGE): Record<string, CardPackRaw> {
+    const cached = cardsByPackCache.get(language)
+    if (cached) return cached
+
     buildCardsByLanguage()
     const result: Record<string, CardPackRaw> = {}
     const packIds = new Set<string>()
@@ -61,7 +66,7 @@ function getCardsByPack(language = DEFAULT_LANGUAGE): Record<string, CardPackRaw
     }
 
     for (const packId of packIds) {
-        const pack = getPackById(packId)
+        const pack = getBasePackById(packId)
         const supported = pack?.language?.supported_languages
         const allowRequested = !supported || supported.includes(language)
         const fallbackLanguage = pack?.language?.fallback?.trim() || DEFAULT_LANGUAGE
@@ -78,6 +83,7 @@ function getCardsByPack(language = DEFAULT_LANGUAGE): Record<string, CardPackRaw
         if (picked) result[packId] = picked
     }
 
+    cardsByPackCache.set(language, result)
     return result
 }
 
@@ -100,12 +106,12 @@ function formatAnswerHtml(answerHtml?: string) {
     return `<span class="card-answer">${value}</span>`
 }
 
-function hydrate(text: string, name?: string, names?: string[], answerHtml?: string | string[]) {
+export function hydrateCardText(text: string, name?: string, names?: string[], answerHtml?: string | string[]) {
     let nameIndex = 0
     let answerIndex = 0
     const hasNames = Array.isArray(names) && names.length > 0
     const answers = Array.isArray(answerHtml) ? answerHtml : null
-    return text
+    return escapeHtml(text)
         .replace(/:name/g, () => {
             if (hasNames) {
                 const value = names[nameIndex] ?? names[names.length - 1] ?? ""
@@ -133,7 +139,7 @@ export function resolveWhiteCards(cards: WhiteCardInput[], language = getActiveL
     const cardsByPack = getCardsByPack(language)
 
     return cards.map(({ pack, card_id, name, names }) => {
-        if (!getPackById(pack)) throw new Error(`Unknown pack: ${pack}`)
+        if (!getBasePackById(pack)) throw new Error(`Unknown pack: ${pack}`)
 
         const packJson = cardsByPack[pack]
         if (!packJson) throw new Error(`Missing cards json for pack: ${pack}`)
@@ -141,14 +147,26 @@ export function resolveWhiteCards(cards: WhiteCardInput[], language = getActiveL
         const text = packJson.white?.[card_id]
         if (!text) throw new Error(`Unknown white card_id ${card_id} in pack ${pack}`)
 
-        return { pack: pack, card_id: card_id, name: name, text: hydrate(text, name, names) }
+        return { pack: pack, card_id: card_id, name: name, text: hydrateCardText(text, name, names) }
     })
+}
+
+export function tryResolveWhiteCards(cards: WhiteCardInput[], language = getActiveLanguage()): ResolvedCard[] {
+    const resolved: ResolvedCard[] = []
+    for (const card of cards) {
+        try {
+            resolved.push(...resolveWhiteCards([card], language))
+        } catch (err) {
+            console.warn('[cards] skipped unknown white card', card, err)
+        }
+    }
+    return resolved
 }
 
 export function resolveBlackCard(card: BlackCardInput, answerHtml?: string | string[], language = getActiveLanguage()): ResolvedCard {
     const cardsByPack = getCardsByPack(language)
 
-    if (!getPackById(card.pack)) throw new Error(`Unknown pack: ${card.pack}`)
+    if (!getBasePackById(card.pack)) throw new Error(`Unknown pack: ${card.pack}`)
 
     const packJson = cardsByPack[card.pack]
     if (!packJson) throw new Error(`Missing cards json for pack: ${card.pack}`)
@@ -156,5 +174,5 @@ export function resolveBlackCard(card: BlackCardInput, answerHtml?: string | str
     const text = packJson.black?.[card.card_id]
     if (!text) throw new Error(`Unknown black card_id ${card.card_id} in pack ${card.pack}`)
 
-    return { pack: card.pack, card_id: card.card_id, text: hydrate(text, undefined, card.names, answerHtml) }
+    return { pack: card.pack, card_id: card.card_id, text: hydrateCardText(text, undefined, card.names, answerHtml) }
 }
