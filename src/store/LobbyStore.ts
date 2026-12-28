@@ -1,12 +1,14 @@
 import { defineStore } from 'pinia'
 import { useConnectionStore } from './ConnectionStore'
-import { resolveBlackCard, resolveWhiteCards, getBlackCardAnswerCount } from "@/utils/cards"
+import { resolveBlackCard, resolveWhiteCards, tryResolveWhiteCards, getBlackCardAnswerCount } from "@/utils/cards"
+import type { ResolvedCard } from "@/utils/cards"
 import router from '@/router'
+import { i18n } from '@/i18n'
 import { useUiStore } from './UiStore'
 import { DEFAULT_LOBBY_SETTINGS, normalizeLobbySettings } from '@/types/lobbySettings'
 import type { LobbySettings, LobbySettingsInput } from '@/types/lobbySettings'
 
-type WhiteCard = {
+export type WhiteCard = {
     pack: string,
     card_id: number,
     name?: string,
@@ -14,28 +16,53 @@ type WhiteCard = {
     text?: string,
 }
 
-type Player = {
+export type Player = {
     id: string
     name: string,
     language?: string,
     white_cards: WhiteCard[],
+    handSize?: number
     ready?: boolean
     eligibleFromRound?: number
     points?: number
     pointsLost?: number
     pointsLostThisRound?: number
+    isBot?: boolean
 }
 
-type RoundState = {
+export type PlayerInput = Partial<Player> & { id: string; name: string }
+
+export type SelectedCardEntry = {
+    playerId: string
+    cards?: WhiteCard[] | null
+    cardCount?: number
+    locked?: boolean
+    resolved?: { text?: string }[] | null
+}
+
+export type RoundState = {
     cardSelector: {
         player: string | null
-        selectedCard: any
+        selectedCard: { playerId: string; cards?: WhiteCard[] | null } | null
+        autoPicked?: boolean
     }
-    blackCard: any
-    playerSelectedCards: { playerId: string; cards?: WhiteCard[] | null; locked?: boolean }[]
+    blackCard: { pack: string; card_id: number; names?: string[] } | null
+    playerSelectedCards: SelectedCardEntry[]
 }
 
-export const CARD_SWAP_COST = 1
+export type PointsConfig = {
+    czarPicked: number
+    czarSelect: number
+    cardSwapCost: number
+    czarRatingBonus: number
+}
+
+export const DEFAULT_POINTS: PointsConfig = {
+    czarPicked: 5,
+    czarSelect: 1,
+    cardSwapCost: 1,
+    czarRatingBonus: 2,
+}
 
 export type CzarRatingVote = 'up' | 'down'
 
@@ -65,22 +92,16 @@ const emptyCzarRating = (): CzarRatingState => ({
     myVote: null,
 })
 
-export type SelectedCardEntry = {
-    playerId: string
-    cards?: WhiteCard[] | null
-    locked?: boolean
-    resolved?: { text?: string }[] | null
-}
-
 type Game = {
     lobbyId: string,
     host: string,
-    players: Player[],
+    players: PlayerInput[],
     phase: string,
-    selectedPacks: [],
+    selectedPacks: string[],
     settings?: LobbySettingsInput,
     config?: {
         lockBoostCooldownMs?: number,
+        points?: Partial<PointsConfig>,
     },
     currentRound?: RoundState | null,
     currentRoundNumber?: number,
@@ -90,11 +111,16 @@ type Game = {
     phaseTimerExpiresAt?: number,
     roundTimerDurationMs?: number,
     roundTimerExpiresAt?: number,
+    myCards?: WhiteCard[],
+    hand?: WhiteCard[],
     error?: string
 }
 
-const normalizePlayer = (player: Player) => ({
+type Ack = { ok?: boolean; error?: string }
+
+const normalizePlayer = (player: PlayerInput): Player => ({
     ...player,
+    white_cards: player.white_cards ?? [],
     ready: !!player.ready,
     points: Number(player.points) || 0,
     pointsLost: Number(player.pointsLost) || 0,
@@ -111,7 +137,51 @@ const resetPlayerForLobby = (player: Player): Player => ({
     eligibleFromRound: 1,
 })
 
+const initialRuntimeState = (selectionLockTimeMs: number = DEFAULT_LOBBY_SETTINGS.selectionLockTimeMs) => ({
+    phaseTimeoutTick: 0,
+    phaseTimerPhase: '',
+    phaseTimerDurationMs: 0,
+    phaseTimerExpiresAt: 0,
+    currentRound: null as RoundState | null,
+    currentRoundNumber: 0,
+    currentGameRound: 0,
+    roundStartedTick: 0,
+    roundTimerDurationMs: 0,
+    roundTimerExpiresAt: 0,
+    roundTimeoutTick: 0,
+    pendingSelectedCards: null as WhiteCard[] | null,
+    pendingSelectedCardTick: 0,
+    pendingUnselectedCard: null as WhiteCard | null,
+    pendingUnselectedCardTick: 0,
+    unselectRejectedTick: 0,
+    pendingSwapCard: null as WhiteCard | null,
+    pendingSwapCardTick: 0,
+    pendingCzarSelectedEntry: null as { playerId: string; cards?: WhiteCard[] | null } | null,
+    pendingCzarSelectedTick: 0,
+    lastSelectedCard: null as { playerId: string; card?: WhiteCard | null; action: 'selected' | 'unselected'; sync?: boolean } | null,
+    selectedCardAnimTick: 0,
+    selectionLockDurationMs: selectionLockTimeMs,
+    selectionLockExpiresAt: 0,
+    lastSelectionLockBoost: null as { playerId: string; selectionLockDurationMs?: number; selectionLockExpiresAt?: number } | null,
+    selectionLockBoostTick: 0,
+    czarCursor: null as { playerId?: string; x: number; y: number; visible?: boolean } | null,
+    czarCursorTick: 0,
+    czarRating: emptyCzarRating() as CzarRatingState,
+    lastCzarRatingVote: null as { playerId: string; vote: CzarRatingVote } | null,
+})
+
 const lockBoostLastAt = new Map<string, number>()
+let packsUpdateSeq = 0
+
+const safeResolveBlackCard = (round: RoundState | null, answers?: string[]) => {
+    const blackCard = round?.blackCard
+    if (!blackCard) return null
+    try {
+        return resolveBlackCard(blackCard, answers).text
+    } catch {
+        return null
+    }
+}
 
 export const useLobbyStore = defineStore('lobby', {
     state: () => ({
@@ -121,158 +191,152 @@ export const useLobbyStore = defineStore('lobby', {
         settings: { ...DEFAULT_LOBBY_SETTINGS } as LobbySettings,
         host: '' as string,
         phase: 'lobby' as string,
-        phaseTimeoutTick: 0,
-        phaseTimerPhase: '',
-        phaseTimerDurationMs: 0,
-        phaseTimerExpiresAt: 0,
-        currentRound: null as RoundState | null,
-        currentRoundNumber: 0,
-        currentGameRound: 0,
-        roundStartedTick: 0,
-        roundTimerDurationMs: 0,
-        roundTimerExpiresAt: 0,
-        roundTimeoutTick: 0,
-        pendingSelectedCards: null as WhiteCard[] | null,
-        pendingSelectedCardTick: 0,
-        pendingUnselectedCard: null as WhiteCard | null,
-        pendingUnselectedCardTick: 0,
-        unselectRejectedTick: 0,
-        pendingSwapCard: null as WhiteCard | null,
-        pendingSwapCardTick: 0,
         lastSwappedPlayerId: null as string | null,
         cardSwappedTick: 0,
-        pendingCzarSelectedEntry: null as { playerId: string; cards?: WhiteCard[] | null } | null,
-        pendingCzarSelectedTick: 0,
-        lastSelectedCard: null as { playerId: string; card?: WhiteCard | null; action: 'selected' | 'unselected'; sync?: boolean } | null,
-        selectedCardAnimTick: 0,
-        selectionLockDurationMs: DEFAULT_LOBBY_SETTINGS.selectionLockTimeMs,
-        selectionLockExpiresAt: 0,
-        lastSelectionLockBoost: null as { playerId: string; selectionLockDurationMs?: number; selectionLockExpiresAt?: number } | null,
-        selectionLockBoostTick: 0,
-        czarCursor: null as { playerId?: string; x: number; y: number; visible?: boolean } | null,
-        czarCursorTick: 0,
-        czarRating: emptyCzarRating() as CzarRatingState,
         czarRatingStartedTick: 0,
         czarRatingVotedTick: 0,
         czarRatingResolvedTick: 0,
-        lastCzarRatingVote: null as { playerId: string; vote: CzarRatingVote } | null,
         config: {
             lockBoostCooldownMs: 120,
         },
+        points: { ...DEFAULT_POINTS } as PointsConfig,
+        ...initialRuntimeState(),
     }),
 
-    actions: {
-        getCurrentSocketId(): string | null {
-            return useConnectionStore().getSocketSafe()?.id ?? null
+    getters: {
+        currentPlayerId(): string | null {
+            return useConnectionStore().socketId ?? null
         },
-        getCurrentPlayer(): Player | null {
-            const conn = useConnectionStore()
-            const socketId = conn.getSocketSafe()?.id
-            if (!socketId) return null
-
-            return this.getPlayer(socketId) ?? null
+        currentPlayer(): Player | null {
+            const id = this.currentPlayerId
+            if (!id) return null
+            return this.players.find((p) => p.id === id) ?? null
         },
-        getCurrentPlayerId(): string | null {
-            return this.getCurrentSocketId()
+        isHost(): boolean {
+            return !!this.currentPlayerId && this.currentPlayerId === this.host
         },
-        getCurrentPlayerOrFail(): Player {
-            const player = this.getCurrentPlayer()
-            if (!player) throw new Error('Current player is not set')
-
-            return player
+        currentCzar(): Player | null {
+            const id = this.currentRound?.cardSelector?.player
+            if (!id) return null
+            return this.players.find((p) => p.id === id) ?? null
         },
-        getCurrentPlayerWhiteCards(): WhiteCard[] {
-            const player = this.getCurrentPlayer();
-            if (!player) return []
-
-            return resolveWhiteCards(player.white_cards ?? [])
+        isCurrentPlayerCzar(): boolean {
+            const id = this.currentPlayerId
+            return !!id && id === this.currentRound?.cardSelector?.player
         },
-        getCurrentPlayerWhiteCard(pack: string, cardId: number | string): WhiteCard | null {
-            return this.getCurrentPlayerWhiteCards()
-                .find(c => c.pack === pack && String(c.card_id) === String(cardId)) ?? null
-        },
-        getCurrentPlayerIsHost(): boolean {
-            const socketId = this.getCurrentSocketId()
-            if (!socketId) return false
-
-            return socketId === this.host
-        },
-        isCurrentPlayerWaitingForRound(): boolean {
-            const p = this.getCurrentPlayer()
+        isWaitingForRound(): boolean {
+            const p = this.currentPlayer
             if (!p || !this.currentRoundNumber) return false
             if (!['board', 'czar'].includes(this.phase)) return false
             const eligibleFromRound = Number(p.eligibleFromRound) || 1
             return eligibleFromRound > this.currentRoundNumber
         },
-        isCurrentPlayerEligibleForRound(): boolean {
-            return !this.isCurrentPlayerWaitingForRound()
-        },
-        getCurrentCzar(): Player | null {
-            const id = this.currentRound?.cardSelector?.player
-            if (!id) return null
-
-            return this.players.find(p => p.id === id) ?? null
-        },
-        canCurrentPlayerPlayCard(): boolean {
-            return this.phase === 'board'
-                && !this.getCurrentPlayerIsCzar()
-                && !this.isCurrentPlayerWaitingForRound()
+        canPlayCard(): boolean {
+            return this.phase === 'board' && !this.isCurrentPlayerCzar && !this.isWaitingForRound
         },
         isCardSwapEnabled(): boolean {
             return this.settings.cardSwapEnabled !== false
         },
-        canCurrentPlayerSwapCard(): boolean {
-            if (!this.isCardSwapEnabled()) return false
-            if (!this.canCurrentPlayerPlayCard()) return false
-            const player = this.getCurrentPlayer()
-            return (Number(player?.points) || 0) >= CARD_SWAP_COST
+        canSwapCard(): boolean {
+            if (!this.isCardSwapEnabled) return false
+            if (!this.canPlayCard) return false
+            return (Number(this.currentPlayer?.points) || 0) >= this.points.cardSwapCost
         },
-        canCurrentPlayerRate(): boolean {
+        canRate(): boolean {
             if (this.phase !== 'czar-result') return false
             if (!this.czarRating.active || this.czarRating.resolved) return false
-            if (this.getCurrentPlayerIsCzar()) return false
-            return !!this.getCurrentPlayerId()
+            if (this.isCurrentPlayerCzar) return false
+            return !!this.currentPlayerId
         },
-        hasCurrentPlayerRated(): boolean {
-            const id = this.getCurrentPlayerId()
+        hasRated(): boolean {
+            const id = this.currentPlayerId
             if (!id) return false
             return this.czarRating.myVote !== null || !!this.czarRating.votes[id]
         },
+        currentPlayerWhiteCards(): ResolvedCard[] {
+            return tryResolveWhiteCards(this.currentPlayer?.white_cards ?? [])
+        },
+        currentPlayerWhiteCardMap(): Map<string, ResolvedCard> {
+            return new Map(this.currentPlayerWhiteCards.map((c) => [`${c.pack}:${c.card_id}`, c]))
+        },
+        blackCardAnswerCount(): number {
+            const blackCard = this.currentRound?.blackCard
+            if (!blackCard) return 1
+            try {
+                return Math.max(1, getBlackCardAnswerCount(blackCard))
+            } catch {
+                return 1
+            }
+        },
+        blackCardHtml(): string | null {
+            const round = this.currentRound
+            if (!round?.blackCard) return null
+            const selectedCards = round.cardSelector?.selectedCard?.cards ?? []
+            try {
+                const answers = selectedCards.length ? resolveWhiteCards(selectedCards).map((c) => c.text) : undefined
+                return safeResolveBlackCard(round, answers)
+            } catch {
+                return null
+            }
+        },
+        blackCardTemplateHtml(): string {
+            return safeResolveBlackCard(this.currentRound) ?? (this.blackCardHtml || '...')
+        },
+        selectedEntriesForBoard(): SelectedCardEntry[] {
+            const all = this.currentRound?.playerSelectedCards ?? []
+            const ownId = this.currentPlayer?.id
+            const entries = this.phase === 'czar' ? all : all.filter((entry) => entry.playerId !== ownId)
+
+            if (!entries.length) return []
+            if (this.phase !== 'czar' || entries.some((entry) => !entry.cards || !entry.cards.length)) {
+                return entries.map((entry) => ({ ...entry, resolved: null }))
+            }
+            return entries.map((entry) => ({ ...entry, resolved: tryResolveWhiteCards(entry.cards ?? []) }))
+        },
+    },
+
+    actions: {
         canCurrentPlayerKickPlayer(playerId: string) {
-            return this.getCurrentPlayerIsHost() && playerId !== this.getCurrentPlayerId()
+            return this.isHost && playerId !== this.currentPlayerId
         },
         isPlayerCzar(playerId: string): boolean {
             return playerId === this.currentRound?.cardSelector?.player
         },
-        getCurrentPlayerIsCzar(): boolean {
-            const socketId = this.getCurrentSocketId()
-            if (!socketId) return false
-
-            return this.isPlayerCzar(socketId)
+        getCurrentPlayerWhiteCard(pack: string, cardId: number | string): ResolvedCard | null {
+            return this.currentPlayerWhiteCardMap.get(`${pack}:${cardId}`) ?? null
+        },
+        getSelectedEntryForPlayerId(playerId: string | null): SelectedCardEntry | null {
+            if (!playerId) return null
+            return this.selectedEntriesForBoard.find((entry) => entry.playerId === playerId) ?? null
         },
 
-        addPlayer(player: Player) {
-            if (this.playerExists(player.id)) return;
-
+        addPlayer(player: PlayerInput) {
+            if (this.playerExists(player.id)) return
             this.players.push(normalizePlayer(player))
         },
         removePlayer(id: string) {
-            if (!this.playerExists(id)) return;
-
+            if (!this.playerExists(id)) return
             this.players = this.players.filter((p) => p.id !== id)
         },
         updatePlayer(id: string, data: Partial<{ name: string; ready: boolean; points: number; language: string }>) {
             const player = this.getPlayer(id)
             if (!player) return
-
             Object.assign(player, data)
         },
-
         getPlayer(id: string): Player | null {
             return this.players.find(p => p.id === id) ?? null
         },
         playerExists(id: string): boolean {
             return this.getPlayer(id) !== null
+        },
+        setPlayers(players: PlayerInput[], ownCards?: WhiteCard[]) {
+            const ownId = this.currentPlayerId
+            const previousOwnCards = this.currentPlayer?.white_cards
+            this.players = (players ?? []).map((p) => normalizePlayer(
+                p.id === ownId
+                    ? { ...p, white_cards: ownCards ?? p.white_cards ?? previousOwnCards ?? [] }
+                    : p
+            ))
         },
         setPhase(phase: string) {
             const prev = this.phase
@@ -284,35 +348,7 @@ export const useLobbyStore = defineStore('lobby', {
         resetGameRuntimeStateForLobby() {
             this.players = this.players.map(resetPlayerForLobby)
             this.selectedPacks = []
-            this.currentRound = null
-            this.currentRoundNumber = 0
-            this.currentGameRound = 0
-            this.roundStartedTick = 0
-            this.roundTimerDurationMs = 0
-            this.roundTimerExpiresAt = 0
-            this.roundTimeoutTick = 0
-            this.pendingSelectedCards = null
-            this.pendingSelectedCardTick = 0
-            this.pendingUnselectedCard = null
-            this.pendingUnselectedCardTick = 0
-            this.unselectRejectedTick = 0
-            this.pendingSwapCard = null
-            this.pendingSwapCardTick = 0
-            this.pendingCzarSelectedEntry = null
-            this.pendingCzarSelectedTick = 0
-            this.lastSelectedCard = null
-            this.selectedCardAnimTick = 0
-            this.selectionLockDurationMs = this.settings?.selectionLockTimeMs ?? DEFAULT_LOBBY_SETTINGS.selectionLockTimeMs
-            this.selectionLockExpiresAt = 0
-            this.lastSelectionLockBoost = null
-            this.selectionLockBoostTick = 0
-            this.czarCursor = null
-            this.czarCursorTick = 0
-            this.resetCzarRating()
-            this.phaseTimerPhase = ''
-            this.phaseTimerDurationMs = 0
-            this.phaseTimerExpiresAt = 0
-            this.phaseTimeoutTick = 0
+            Object.assign(this, initialRuntimeState(this.settings?.selectionLockTimeMs ?? DEFAULT_LOBBY_SETTINGS.selectionLockTimeMs))
             lockBoostLastAt.clear()
         },
         async createLobby(hostName: string, language?: string, settings?: LobbySettingsInput) {
@@ -329,13 +365,16 @@ export const useLobbyStore = defineStore('lobby', {
         applyServerState(res: Game) {
             if (!res) return
             this.lobbyId = res.lobbyId ?? this.lobbyId
-            this.players = (res.players ?? []).map(normalizePlayer)
+            this.setPlayers(res.players ?? [], res.myCards ?? res.hand)
             this.selectedPacks = res.selectedPacks ?? []
             this.settings = normalizeLobbySettings({ ...this.settings, ...(res.settings ?? {}) })
             this.host = res.host ?? ''
             this.phase = res.phase ?? this.phase
             if (res.config?.lockBoostCooldownMs != null) {
                 this.config.lockBoostCooldownMs = res.config.lockBoostCooldownMs
+            }
+            if (res.config?.points) {
+                this.points = { ...DEFAULT_POINTS, ...res.config.points }
             }
 
             if (typeof res.currentRoundNumber === 'number') {
@@ -364,63 +403,59 @@ export const useLobbyStore = defineStore('lobby', {
             }
         },
 
-        async joinLobby(code: string, name: string, language?: string) {
-            const conn = useConnectionStore()
-            const res = await conn.emitWithAck<Game>('room:join', { lobbyId: code, name, language })
+        async requestState(event: 'room:join' | 'room:state', payload: Record<string, unknown>) {
+            const res = await useConnectionStore().emitWithAck<Game>(event, payload)
             if (res.error) return res
-
             this.applyServerState(res)
             return res
         },
-
-        async fetchState(lobbyId: string) {
-            const conn = useConnectionStore()
-            const res = await conn.emitWithAck<Game>('room:state', { lobbyId })
-            if (res.error) return res
-
-            this.applyServerState(res)
-            return res
+        joinLobby(code: string, name: string, language?: string) {
+            return this.requestState('room:join', { lobbyId: code, name, language })
         },
-
-
+        fetchState(lobbyId: string) {
+            return this.requestState('room:state', { lobbyId })
+        },
 
         async leaveLobby(lobbyId: string) {
             const conn = useConnectionStore()
-            const res = await conn.emitWithAck<{ ok?: boolean; error?: string }>('room:leave', { lobbyId })
+            const res = await conn.emitWithAck<Ack>('room:leave', { lobbyId })
             if (!res.error) {
-                this.players = this.players.filter((p) => p.id !== conn.getSocketSafe()?.id)
+                const ownId = this.currentPlayerId
+                this.players = this.players.filter((p) => p.id !== ownId)
             }
             return res
         },
         async confirmLeaveLobby() {
             const ui = useUiStore()
+            const t = i18n.global.t
             const confirmed = await ui.confirmActionAsync({
-                title: 'Lobby verlaten?',
-                message: 'Weet je zeker dat je de lobby wilt verlaten?',
-                confirmText: 'Verlaten',
-                cancelText: 'Blijven',
+                title: t('leave_lobby'),
+                message: t('leave_lobby_description'),
+                confirmText: t('leave'),
+                cancelText: t('stay'),
                 destructive: true,
             })
 
             if (!confirmed) return false
 
-            if (this.lobbyId) {
-                await this.leaveLobby(this.lobbyId)
-            }
             router.replace({ name: 'main' })
             return true
         },
 
         async kickPlayer(lobbyId: string, playerId: string) {
             const conn = useConnectionStore()
-            return conn.emitWithAck<{ ok?: boolean; error?: string }>('room:kick', { lobbyId, playerId })
+            return conn.emitWithAck<Ack>('room:kick', { lobbyId, playerId })
         },
 
         async setSelectedPacks(lobbyId: string, packs: string[]) {
-            const conn = useConnectionStore()
+            const previous = this.selectedPacks
+            const seq = ++packsUpdateSeq
             this.selectedPacks = packs
-            const socket = await conn.ensureSocket()
-            socket.emit('packs:update', { lobbyId, packs })
+            const socket = await useConnectionStore().ensureSocket()
+            socket.timeout(5000).emit('packs:update', { lobbyId, packs }, (err: Error | null, res?: Ack) => {
+                if (err || !res?.error) return
+                if (seq === packsUpdateSeq) this.selectedPacks = previous
+            })
         },
 
         setLobbySettings(settings?: LobbySettingsInput) {
@@ -445,16 +480,10 @@ export const useLobbyStore = defineStore('lobby', {
 
         async setReady(lobbyId: string, ready = true) {
             const conn = useConnectionStore()
-            const res = await conn.emitWithAck<{ ok?: boolean; error?: string }>('player:ready', {
-                lobbyId,
-                ready,
-            })
+            const res = await conn.emitWithAck<Ack>('player:ready', { lobbyId, ready })
 
-            if (!res.error) {
-                const socketId = conn.getSocketSafe()?.id
-                if (socketId) {
-                    this.updatePlayer(socketId, { ready })
-                }
+            if (!res.error && this.currentPlayerId) {
+                this.updatePlayer(this.currentPlayerId, { ready })
             }
 
             return res
@@ -462,73 +491,15 @@ export const useLobbyStore = defineStore('lobby', {
 
         async setPlayerLanguage(lobbyId: string, language: string) {
             if (!lobbyId || !language) return
-            const conn = useConnectionStore()
             try {
-                const socket = await conn.ensureSocket()
-                socket.emit('player:language', { lobbyId, language })
+                await useConnectionStore().emit('player:language', { lobbyId, language })
             } catch {
             }
 
-            const socketId = conn.getSocketSafe()?.id
-            if (socketId) {
-                this.updatePlayer(socketId, { language })
+            if (this.currentPlayerId) {
+                this.updatePlayer(this.currentPlayerId, { language })
             }
         },
-
-
-
-        getCurrentBlackCardAnswerCount(): number {
-            const blackCard = this.currentRound?.blackCard
-            if (!blackCard) return 1
-            try {
-                return Math.max(1, getBlackCardAnswerCount(blackCard))
-            } catch {
-                return 1
-            }
-        },
-
-        getCurrentBlackCardHtml(): string | null {
-            const blackCard = this.currentRound?.blackCard
-            if (!blackCard) return null
-            const selectedEntry = this.currentRound?.cardSelector?.selectedCard
-            try {
-                let answerHtml: string[] | undefined
-                const selectedCards = (selectedEntry?.cards ?? []) as WhiteCard[]
-                if (selectedCards.length) {
-                    answerHtml = resolveWhiteCards(selectedCards).map((c) => c.text)
-                }
-                return resolveBlackCard(blackCard, answerHtml).text
-            } catch {
-                return null
-            }
-        },
-
-        getSelectedEntriesForBoard(): SelectedCardEntry[] {
-            const entries = this.phase === 'czar'
-                ? (this.currentRound?.playerSelectedCards ?? [])
-                : (this.currentRound?.playerSelectedCards ?? []).filter(
-                    (entry) => entry.playerId !== this.getCurrentPlayer()?.id
-                )
-
-            if (!entries.length) return []
-            if (this.phase !== 'czar') return entries.map((entry) => ({ ...entry, resolved: null }))
-
-            if (entries.some((entry) => !entry.cards || !entry.cards.length)) {
-                return entries.map((entry) => ({ ...entry, resolved: null }))
-            }
-
-            return entries.map((entry) => ({
-                ...entry,
-                resolved: resolveWhiteCards((entry.cards ?? []) as WhiteCard[]),
-            }))
-        },
-
-        getSelectedEntryForPlayerId(playerId: string | null): SelectedCardEntry | null {
-            if (!playerId) return null
-            return this.getSelectedEntriesForBoard().find((entry) => entry.playerId === playerId) ?? null
-        },
-
-
 
         markPhaseTimeout() {
             this.phaseTimeoutTick += 1
@@ -545,19 +516,13 @@ export const useLobbyStore = defineStore('lobby', {
         },
 
         setCurrentRoundNumber(roundNumber?: number | null) {
-            if (typeof roundNumber === 'number') {
-                this.currentRoundNumber = roundNumber
-            } else if (roundNumber === null) {
-                this.currentRoundNumber = 0
-            }
+            if (typeof roundNumber === 'number') this.currentRoundNumber = roundNumber
+            else if (roundNumber === null) this.currentRoundNumber = 0
         },
 
         setCurrentGameRound(gameRound?: number | null) {
-            if (typeof gameRound === 'number') {
-                this.currentGameRound = gameRound
-            } else if (gameRound === null) {
-                this.currentGameRound = 0
-            }
+            if (typeof gameRound === 'number') this.currentGameRound = gameRound
+            else if (gameRound === null) this.currentGameRound = 0
         },
 
         setRoundTimer(durationMs?: number, expiresAt?: number) {
@@ -573,9 +538,8 @@ export const useLobbyStore = defineStore('lobby', {
             this.roundTimeoutTick += 1
         },
 
-
         setCurrentPlayerCards(cards: WhiteCard[]) {
-            const player = this.getCurrentPlayer()
+            const player = this.currentPlayer
             if (!player) return
             player.white_cards = cards ?? []
         },
@@ -584,31 +548,33 @@ export const useLobbyStore = defineStore('lobby', {
             this.pendingSelectedCards = cards
             this.pendingSelectedCardTick += 1
         },
-
+        clearPendingSelectedCards() {
+            this.pendingSelectedCards = null
+        },
         queueUnselectedCard(card: WhiteCard) {
             this.pendingUnselectedCard = card
             this.pendingUnselectedCardTick += 1
         },
-
-        clearPendingSelectedCards() {
-            this.pendingSelectedCards = null
-        },
-
         clearPendingUnselectedCard() {
             this.pendingUnselectedCard = null
         },
-
-        recordUnselectRejected() {
-            this.unselectRejectedTick += 1
-        },
-
         queueSwapCard(card: WhiteCard) {
             this.pendingSwapCard = card
             this.pendingSwapCardTick += 1
         },
-
         clearPendingSwapCard() {
             this.pendingSwapCard = null
+        },
+        queueCzarSelectedEntry(entry: { playerId: string; cards?: WhiteCard[] | null }) {
+            this.pendingCzarSelectedEntry = entry
+            this.pendingCzarSelectedTick += 1
+        },
+        clearPendingCzarSelectedEntry() {
+            this.pendingCzarSelectedEntry = null
+        },
+
+        recordUnselectRejected() {
+            this.unselectRejectedTick += 1
         },
 
         recordCardSwapped(playerId: string) {
@@ -617,29 +583,28 @@ export const useLobbyStore = defineStore('lobby', {
             this.cardSwappedTick += 1
         },
 
-        queueCzarSelectedEntry(entry: { playerId: string; cards?: WhiteCard[] | null }) {
-            this.pendingCzarSelectedEntry = entry
-            this.pendingCzarSelectedTick += 1
+        upsertRoundEntry(playerId: string, update: (prev: SelectedCardEntry | undefined) => SelectedCardEntry | null) {
+            if (!this.currentRound) return
+            const list = this.currentRound.playerSelectedCards ?? []
+            const idx = list.findIndex((c) => c.playerId === playerId)
+            const next = update(idx >= 0 ? list[idx] : undefined)
+            if (!next) return
+            if (idx >= 0) list[idx] = next
+            else list.push(next)
+            this.currentRound.playerSelectedCards = list
         },
 
-        clearPendingCzarSelectedEntry() {
-            this.pendingCzarSelectedEntry = null
-        },
-
-        recordPlayerSelectedCard(payload: { playerId: string; cards?: WhiteCard[] | null; selectionLockDurationMs?: number; selectionLockExpiresAt?: number; sync?: boolean }) {
-            if (this.currentRound) {
-                const list = this.currentRound.playerSelectedCards ?? []
-                const idx = list.findIndex((c) => c.playerId === payload.playerId)
-                const prevCards = idx >= 0 ? list[idx]?.cards : null
-                const prevLocked = idx >= 0 ? list[idx]?.locked : false
-                const nextEntry = { playerId: payload.playerId, cards: payload.cards ?? prevCards ?? null, locked: prevLocked }
-                if (idx >= 0) {
-                    list[idx] = nextEntry
-                } else {
-                    list.push(nextEntry)
+        recordPlayerSelectedCard(payload: { playerId: string; cards?: WhiteCard[] | null; cardCount?: number; selectionLockDurationMs?: number; selectionLockExpiresAt?: number; sync?: boolean }) {
+            this.upsertRoundEntry(payload.playerId, (prev) => {
+                const entry: SelectedCardEntry = {
+                    playerId: payload.playerId,
+                    cards: payload.cards ?? prev?.cards ?? null,
+                    locked: prev ? prev.locked : false,
                 }
-                this.currentRound.playerSelectedCards = list
-            }
+                const cardCount = payload.cardCount ?? prev?.cardCount
+                if (cardCount !== undefined) entry.cardCount = cardCount
+                return entry
+            })
             this.lastSelectedCard = { playerId: payload.playerId, card: payload.cards?.[0] ?? null, action: 'selected', sync: payload.sync }
             this.selectedCardAnimTick += 1
             if (typeof payload.selectionLockDurationMs === 'number') {
@@ -653,19 +618,13 @@ export const useLobbyStore = defineStore('lobby', {
         recordPlayerUnselectedCard(payload: { playerId: string; card?: WhiteCard | null }) {
             if (this.currentRound) {
                 const list = this.currentRound.playerSelectedCards ?? []
-                const next = list.filter((c) => c.playerId !== payload.playerId)
-                this.currentRound.playerSelectedCards = next
+                this.currentRound.playerSelectedCards = list.filter((c) => c.playerId !== payload.playerId)
             }
             this.lastSelectedCard = { playerId: payload.playerId, card: payload.card ?? null, action: 'unselected' }
             this.selectedCardAnimTick += 1
         },
         recordPlayerCardLocked(payload: { playerId: string }) {
-            if (!this.currentRound) return
-            const list = this.currentRound.playerSelectedCards ?? []
-            const idx = list.findIndex((c) => c.playerId === payload.playerId)
-            if (idx < 0) return
-            list[idx] = { ...list[idx], locked: true }
-            this.currentRound.playerSelectedCards = list
+            this.upsertRoundEntry(payload.playerId, (prev) => (prev ? { ...prev, locked: true } : null))
         },
         recordSelectionLockBoost(payload: { playerId: string; selectionLockDurationMs?: number; selectionLockExpiresAt?: number }) {
             this.lastSelectionLockBoost = payload
@@ -695,7 +654,7 @@ export const useLobbyStore = defineStore('lobby', {
             this.czarRating.votes[payload.playerId] = payload.vote
             if (typeof payload.up === 'number') this.czarRating.up = payload.up
             if (typeof payload.down === 'number') this.czarRating.down = payload.down
-            if (payload.playerId === this.getCurrentPlayerId()) {
+            if (payload.playerId === this.currentPlayerId) {
                 this.czarRating.myVote = payload.vote
             }
             this.lastCzarRatingVote = { playerId: payload.playerId, vote: payload.vote }
@@ -710,51 +669,41 @@ export const useLobbyStore = defineStore('lobby', {
             this.czarRating.bonus = Number(payload.bonus) || 0
             this.czarRatingResolvedTick += 1
         },
-        async submitCzarRatingVote(vote: CzarRatingVote) {
-            if (!this.canCurrentPlayerRate()) return
-            if (this.hasCurrentPlayerRated()) return
+        submitCzarRatingVote(vote: CzarRatingVote) {
+            if (!this.canRate) return
+            if (this.hasRated) return
             this.czarRating.myVote = vote
-
-            const conn = useConnectionStore()
-            const socket = conn.getSocketSafe()
-            if (!socket) return
-            socket.emit('czar:rating-vote', { lobbyId: this.lobbyId, vote })
+            useConnectionStore().getSocketSafe()?.emit('czar:rating-vote', { lobbyId: this.lobbyId, vote })
         },
         requestLockBoost(playerId: string) {
             if (!this.lobbyId) return
             if (this.phase !== 'board') return
-            if (this.getCurrentPlayerIsCzar()) return
+            if (this.isCurrentPlayerCzar) return
 
             const now = Date.now()
             const lastBoost = lockBoostLastAt.get(playerId) ?? 0
             if (now - lastBoost < (this.config?.lockBoostCooldownMs ?? 0)) return
             lockBoostLastAt.set(playerId, now)
 
-            const conn = useConnectionStore()
-            const socket = conn.getSocketSafe()
-            if (!socket) return
-            socket.emit("player:card-lock-boost", { lobbyId: this.lobbyId, playerId })
+            useConnectionStore().getSocketSafe()?.emit("player:card-lock-boost", { lobbyId: this.lobbyId, playerId })
         },
         async checkLobbyExists(lobbyId: string): Promise<boolean> {
             const code = String(lobbyId ?? '')
             if (!code) return false
 
             const conn = useConnectionStore()
-            const res = await conn.emitWithAck<Game>('room:state', { lobbyId: code })
-
-            if (res?.error) return false
-
-            this.applyServerState(res)
-            return true
+            try {
+                const res = await conn.emitWithAck<Ack>('room:exists', { lobbyId: code }, 2000)
+                return !res?.error
+            } catch {
+                const res = await conn.emitWithAck<Ack>('room:state', { lobbyId: code })
+                return !res?.error
+            }
         },
 
         goToGame(lobbyId: string) {
             const code = String(lobbyId ?? '')
             return router.push({ name: 'game', params: { id: code } })
-        },
-
-        setPlayers(players: Array<Partial<Player> & { id: string; name: string }>) {
-            this.players = (players ?? []).map((p) => normalizePlayer(p as Player))
         },
 
         setPacks(packs: string[]) {
@@ -766,50 +715,37 @@ export const useLobbyStore = defineStore('lobby', {
             this.host = hostId
             this.phase = 'lobby'
             this.players = [
-                { id: hostId, name: 'Dev Host', ready: true, white_cards: [] },
-                { id: 'dev-1', name: 'Player One', ready: false, white_cards: [] },
-                { id: 'dev-2', name: 'Player Two', ready: true, white_cards: [] },
-                { id: 'dev-3', name: 'Player Three', ready: false, white_cards: [] },
+                { id: hostId, name: 'Dev Host', ready: true },
+                { id: 'dev-1', name: 'Player One', ready: false },
+                { id: 'dev-2', name: 'Player Two', ready: true },
+                { id: 'dev-3', name: 'Player Three', ready: false },
             ].map(normalizePlayer)
             this.selectedPacks = []
         },
 
         async startGame() {
-            const conn = useConnectionStore()
-            return conn.emitWithAck('room:phase-set', { lobbyId: this.lobbyId, phase: 'starting' })
+            return useConnectionStore().emitWithAck('room:phase-set', { lobbyId: this.lobbyId, phase: 'starting' })
         },
 
-        async returnToLobby() {
-            const conn = useConnectionStore()
-            const socket = await conn.ensureSocket()
-            socket.emit('room:phase-set', { lobbyId: this.lobbyId, phase: 'lobby' })
+        returnToLobby() {
+            return this.setServerPhase('lobby')
         },
 
-        async requestNextRound() {
-            const conn = useConnectionStore()
-            const socket = await conn.ensureSocket()
-            socket.emit('round:next', { lobbyId: this.lobbyId })
+        requestNextRound() {
+            return useConnectionStore().emit('round:next', { lobbyId: this.lobbyId })
         },
 
-        async setServerPhase(phase: string) {
-            const conn = useConnectionStore()
-            const socket = await conn.ensureSocket()
-            socket.emit('room:phase-set', { lobbyId: this.lobbyId, phase })
+        setServerPhase(phase: string) {
+            return useConnectionStore().emit('room:phase-set', { lobbyId: this.lobbyId, phase })
         },
 
         async spawnBot() {
             if (!this.lobbyId) return
-            const conn = useConnectionStore()
-            const socket = await conn.ensureSocket()
-            socket.emit('dev:spawn-bot', { lobbyId: this.lobbyId })
+            await useConnectionStore().emit('dev:spawn-bot', { lobbyId: this.lobbyId })
         },
 
         sendCzarCursor(pos: { x: number; y: number }, visible = true) {
-            const conn = useConnectionStore()
-            const socket = conn.getSocketSafe()
-            if (!socket) return
-            socket.emit('czar:cursor-update', { lobbyId: this.lobbyId, x: pos.x, y: pos.y, visible })
+            useConnectionStore().getSocketSafe()?.emit('czar:cursor-update', { lobbyId: this.lobbyId, x: pos.x, y: pos.y, visible })
         },
-
     },
 })

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { connectSocket, getSocket } from '@/ws/socket'
+import { i18n } from '@/i18n'
 
 let connecting: Promise<void> | null = null
 
@@ -45,7 +46,7 @@ export const useConnectionStore = defineStore('connection', {
                     })
                 } catch (e: unknown) {
                     this.error =
-                        e instanceof Error ? e.message : 'Kon geen verbinding maken met de server'
+                        e instanceof Error ? e.message : i18n.global.t('error_no_connection')
                     this.isConnected = false
                     this.socketId = null
                 } finally {
@@ -63,7 +64,7 @@ export const useConnectionStore = defineStore('connection', {
             }
 
             const socket = getSocket()
-            if (!socket) throw new Error('Socket niet beschikbaar')
+            if (!socket) throw new Error(i18n.global.t('error_socket_unavailable'))
 
             this.socketId = socket.id ?? this.socketId
 
@@ -78,6 +79,11 @@ export const useConnectionStore = defineStore('connection', {
                     resolve(response)
                 })
             })
+        },
+
+        async emit(event: string, payload: unknown) {
+            const socket = await this.ensureSocket()
+            socket.emit(event, payload)
         },
 
         getSocketSafe() {

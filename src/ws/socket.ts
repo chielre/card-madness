@@ -28,23 +28,19 @@ export function connectSocket(): Promise<Socket> {
 
         const onError = (err: Error) => {
             cleanup()
-            reject(err)
-        }
-
-        const onConnectError = (err: Error) => {
-            cleanup()
+            s.close()
             reject(err)
         }
 
         const cleanup = () => {
             s.off('connect', onConnect)
-            s.off('connect_error', onConnectError)
+            s.off('connect_error', onError)
             s.off('error', onError)
             connectPromise = null
         }
 
         s.on('connect', onConnect)
-        s.on('connect_error', onConnectError)
+        s.on('connect_error', onError)
         s.on('error', onError)
     })
 
