@@ -41,15 +41,15 @@ defineExpose({ open, close })
             <button class="absolute top-3 right-3 w-8 h-8 rounded-full border-2 border-black text-black bg-gray-100 hover:bg-gray-200" @click="close">
                 ✕
             </button>
-            <div class="text-xs font-black uppercase tracking-wide text-gray-600">Pack info</div>
+            <div class="text-xs font-black uppercase tracking-wide text-gray-600">{{ $t('pack_info') }}</div>
             <div class="flex gap-4 items-center">
                 <h3 class="text-2xl font-black">{{ selectedPack.name }}</h3>
                 <div class=" font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs" v-if="selectedPack.nsfw">NSFW</div>
             </div>
 
             <div v-if="selectedPack.deprecated" class="bg-red-100 border-red-500 border rounded-lg p-3 mt-6 text-sm">
-                <h3 class="text-red-900 font-bold">This pack is leaving soon</h3>
-                <p class="text-xs text-red-900"> {{ selectedPack.deprecatedNote ?? 'No reason given' }}</p>
+                <h3 class="text-red-900 font-bold">{{ $t('pack_leaving_soon') }}</h3>
+                <p class="text-xs text-red-900"> {{ selectedPack.deprecatedNote ?? $t('no_reason_given') }}</p>
             </div>
 
 

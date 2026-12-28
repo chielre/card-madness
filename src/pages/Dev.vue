@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from "vue"
+import { onMounted, watch } from "vue"
 import { useConnectionStore } from "@/store/ConnectionStore"
 import { useLobbyStore } from "@/store/LobbyStore"
 import GameRoomScreen from "@/components/screens/Game.vue"
+import { isDev } from "@/utils/env"
 
 const connection = useConnectionStore()
 const lobby = useLobbyStore()
 
-const isDev = computed(() => (import.meta as any).env?.STAGE === "development")
 
 onMounted(() => {
-    if (!isDev.value) return
+    if (!isDev) return
     if (!connection.socketId) {
         watch(
             () => connection.socketId,

@@ -1,76 +1,42 @@
 <script setup lang="ts">
+import { cssAttr } from "@/utils/dom"
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import gsap from "gsap"
 import Close from "vue-material-design-icons/Close.vue"
 import Crown from "vue-material-design-icons/Crown.vue"
 
 import { useLobbyStore } from "@/store/LobbyStore"
+import { sortByPoints } from "@/utils/players"
+import { useSlideVisibility } from "@/composables/useSlideVisibility"
 
 const lobby = useLobbyStore()
 
 const listWrapRef = ref<HTMLElement | null>(null)
 const listRef = ref<HTMLElement | null>(null)
 const czarTokenRef = ref<HTMLElement | null>(null)
-const listVisible = ref(true)
 
 const currentCzarId = computed(() => lobby.currentRound?.cardSelector?.player ?? null)
 
 const listPhases = new Set(["board", "czar", "czar-result"])
 const shouldShowList = computed(() => listPhases.has(lobby.phase))
-const displayPlayers = computed(() => {
-  return [...lobby.players].sort((a, b) => {
-    const diff = (b.points ?? 0) - (a.points ?? 0)
-    if (diff !== 0) return diff
-    return a.name.localeCompare(b.name)
-  })
-})
+const displayPlayers = computed(() => sortByPoints(lobby.players))
 
 const selectedPlayerIds = computed(() => {
   const entries = lobby.currentRound?.playerSelectedCards ?? []
   return new Set(entries.map((entry) => entry.playerId))
 })
 
-function playerHasCardSelected(player: { id: string; eligibleFromRound?: number }) {
-  if (lobby.phase !== "board") return false
-  if (lobby.isPlayerCzar(player.id)) return false
-  return true
-}
-
-function getPlayerStatusClass(player: { id: string; eligibleFromRound?: number }) {
+function getPlayerStatusClass(player: { id: string }) {
   if (lobby.isPlayerCzar(player.id)) return "bg-yellow-500"
-
-  if (!playerHasCardSelected(player)) return "bg-gray-400"
+  if (lobby.phase !== "board") return "bg-gray-400"
   return selectedPlayerIds.value.has(player.id) ? "bg-green-500" : "bg-gray-400"
 }
 
-function setListVisibility(show: boolean) {
-  if (!listWrapRef.value) return
-  if (show === listVisible.value) return
-  listVisible.value = show
-
-  gsap.killTweensOf(listWrapRef.value)
-
-  if (show) {
-    gsap.set(listWrapRef.value, { pointerEvents: "auto" })
-    gsap.fromTo(
-      listWrapRef.value,
-      { x: -60, autoAlpha: 0 },
-      { x: 0, autoAlpha: 1, duration: 0.4, ease: "power2.out" }
-    )
-  } else {
-    gsap.to(listWrapRef.value, {
-      x: -60,
-      autoAlpha: 0,
-      duration: 0.35,
-      ease: "power2.in",
-      onComplete: () => gsap.set(listWrapRef.value, { pointerEvents: "none" }),
-    })
-  }
-}
+const { setVisible: setListVisibility } = useSlideVisibility(listWrapRef, { axis: "x", offset: -60 })
 
 function getCzarTokenTarget() {
   if (!listRef.value || !currentCzarId.value) return null
-  return listRef.value.querySelector(`[data-player-dot="${currentCzarId.value}"]`) as HTMLElement | null
+  return listRef.value.querySelector(`[data-player-dot="${cssAttr(currentCzarId.value)}"]`) as HTMLElement | null
 }
 
 function placeCzarToken(animate = false) {
@@ -112,7 +78,7 @@ async function kickPlayer(playerId: string) {
 
 function flashSwapFlag(playerId: string | null) {
   if (!playerId || !listRef.value) return
-  const el = listRef.value.querySelector(`[data-swap-card="${playerId}"]`) as HTMLElement | null
+  const el = listRef.value.querySelector(`[data-swap-card="${cssAttr(playerId)}"]`) as HTMLElement | null
   if (!el) return
 
   gsap.killTweensOf(el)
@@ -171,7 +137,6 @@ watch(
 onMounted(() => {
   if (listWrapRef.value && !shouldShowList.value) {
     setListVisibility(false)
-    listVisible.value = false
   }
 
   window.addEventListener("resize", handleResize)
@@ -212,7 +177,7 @@ onBeforeUnmount(() => {
               <Close />
             </button>
             <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">
-              {{ player.points ?? 0 }} pts
+              {{ $t('points_short', { points: player.points ?? 0 }) }}
             </div>
           </div>
         </li>

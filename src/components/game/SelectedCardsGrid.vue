@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { cssAttr } from "@/utils/dom"
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import type { PropType } from "vue"
 import gsap from "gsap"
@@ -22,12 +23,12 @@ const gridRef = ref<HTMLElement | null>(null)
 const isCzarPhase = computed(() => lobby.phase === "czar")
 const isCzarResultPhase = computed(() => lobby.phase === "czar-result")
 const isRevealPhase = computed(() => isCzarPhase.value || isCzarResultPhase.value)
-const isCurrentPlayerCardSelector = computed(() => lobby.getCurrentPlayerIsCzar())
+const isCurrentPlayerCardSelector = computed(() => lobby.isCurrentPlayerCzar)
 const canCzarSelect = computed(() => isCzarPhase.value && isCurrentPlayerCardSelector.value)
 const selectedCzarCardPlayerId = computed(() => lobby.currentRound?.cardSelector?.selectedCard?.playerId ?? null)
-const currentPlayerId = computed(() => lobby.getCurrentPlayer()?.id ?? null)
+const currentPlayerId = computed(() => lobby.currentPlayer?.id ?? null)
 
-const selectedEntries = computed<SelectedCardEntry[]>(() => lobby.getSelectedEntriesForBoard())
+const selectedEntries = computed<SelectedCardEntry[]>(() => lobby.selectedEntriesForBoard)
 
 const CZAR_FLIP_DELAY_MS = 350
 let czarFlipTimeout: ReturnType<typeof setTimeout> | null = null
@@ -48,7 +49,7 @@ function onCzarCardSelect(entry: SelectedCardEntry) {
 }
 
 function entrySetSize(entry: SelectedCardEntry): number {
-  return entry.cards?.length || entry.resolved?.length || 1
+  return entry.cards?.length || entry.resolved?.length || entry.cardCount || lobby.blackCardAnswerCount || 1
 }
 function entryFaceList(entry: SelectedCardEntry): string[] {
   const size = entrySetSize(entry)
@@ -215,7 +216,7 @@ function spawnSelectedCardAnim(cardText: string, action: "selected" | "unselecte
   if (action === "unselected" && playerId && currentId && playerId === currentId) return
 
   if (action === "selected" && playerId) {
-    const target = gridEl.querySelector(`[data-selected-player-id="${playerId}"]`) as HTMLElement | null
+    const target = gridEl.querySelector(`[data-selected-player-id="${cssAttr(playerId)}"]`) as HTMLElement | null
     if (!target) return
 
     gsap.fromTo(
@@ -227,7 +228,7 @@ function spawnSelectedCardAnim(cardText: string, action: "selected" | "unselecte
   }
 
   if (action === "unselected" && playerId) {
-    const target = gridEl.querySelector(`[data-selected-player-id="${playerId}"]`) as HTMLElement | null
+    const target = gridEl.querySelector(`[data-selected-player-id="${cssAttr(playerId)}"]`) as HTMLElement | null
     if (target) {
       const rect = target.getBoundingClientRect()
       const clone = target.cloneNode(true) as HTMLElement
@@ -263,7 +264,7 @@ function spawnSelectedCardAnim(cardText: string, action: "selected" | "unselecte
   if (!pos) return
   const el = document.createElement("div")
   el.className = "madness-card card-back"
-  el.innerHTML = cardText || "..."
+  el.textContent = cardText || "..."
   el.style.position = "absolute"
   el.style.left = `${pos.x}px`
   el.style.top = `${pos.y}px`

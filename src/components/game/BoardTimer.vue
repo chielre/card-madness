@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
-import gsap from "gsap"
+import { useSlideVisibility } from "@/composables/useSlideVisibility"
 
 import CountdownTimer from "@/components/CountdownTimer.vue"
 import RoundDial from "@/components/game/RoundDial.vue"
@@ -21,7 +21,6 @@ const timerRef = ref<InstanceType<typeof CountdownTimer> | null>(null)
 const timerWrapRef = ref<HTMLElement | null>(null)
 
 const timerMode = ref<"round" | "czar">("round")
-const timerVisible = ref(true)
 
 const CZAR_TIMER_HIDE_SECONDS = 17
 let timerStartTimeout: ReturnType<typeof setTimeout> | null = null
@@ -46,30 +45,7 @@ function getRemainingSeconds(expiresAt?: number, durationMs?: number) {
   return { now, remainingMs, remainingSeconds: Math.ceil(remainingMs / 1000) }
 }
 
-function setTimerVisibility(show: boolean) {
-  if (!timerWrapRef.value) return
-  if (show === timerVisible.value) return
-  timerVisible.value = show
-
-  gsap.killTweensOf(timerWrapRef.value)
-
-  if (show) {
-    gsap.set(timerWrapRef.value, { pointerEvents: "auto" })
-    gsap.fromTo(
-      timerWrapRef.value,
-      { y: -140, autoAlpha: 0 },
-      { y: 0, autoAlpha: 1, duration: 0.4, ease: "power2.out" }
-    )
-  } else {
-    gsap.to(timerWrapRef.value, {
-      y: -140,
-      autoAlpha: 0,
-      duration: 0.35,
-      ease: "power2.in",
-      onComplete: () => gsap.set(timerWrapRef.value, { pointerEvents: "none" }),
-    })
-  }
-}
+const { setVisible: setTimerVisibility } = useSlideVisibility(timerWrapRef, { axis: "y", offset: -140 })
 
 function startRoundTimer() {
   if (!props.roundStartedTick) return
@@ -151,7 +127,6 @@ watch(
 onMounted(() => {
   if (timerWrapRef.value && !shouldShowTimer.value) {
     setTimerVisibility(false)
-    timerVisible.value = false
   }
 })
 
@@ -170,7 +145,7 @@ onBeforeUnmount(() => {
       v-if="(gameRound ?? 0) > 0"
       class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"
     >
-      <span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
+      <span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">{{ $t('round') }}</span>
       <RoundDial :total="roundCount ?? 1" :current="gameRound ?? 1" class="w-20 h-20" />
     </div>
   </div>

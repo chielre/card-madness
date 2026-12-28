@@ -126,10 +126,6 @@ body {
 }
 
 /* MIRROR extra state: boven play zone */
-.drag--mirror.drag--over-playzone {
-    background: red !important;
-}
-
 .draggable-card {
     user-select: none;
     /* touch-action alleen nodig op touch devices, maar mag altijd */
@@ -503,10 +499,6 @@ body {
     perspective: 1000px;
     overflow: visible;
     border-radius: 0.75rem;
-}
-
-.card-flip.czar-card-focus {
-    z-index: 40;
 }
 
 .card-flip-inner {

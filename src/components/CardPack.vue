@@ -1,9 +1,10 @@
-<script setup lang="tsx">
+<script setup lang="ts">
 import InformationSymbol from 'vue-material-design-icons/InformationSymbol.vue';
 import { strLimit } from "@/utils/str"
+import type { ResolvedPack } from "@/utils/packs"
 
 const props = defineProps<{
-    pack: any;
+    pack: ResolvedPack;
     selected: boolean;
 }>()
 
@@ -25,7 +26,7 @@ const isOfficialPack = () => {
     <div class="madness-pack shrink-0  aspect-[0.65/1]  w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1  active:scale-95  disabled:cursor-not-allowed " :class="selected ? 'scale-95 ring-8 ring-yellow-400/50' : 'group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl '" :style="{ backgroundImage: `linear-gradient(to bottom, ${pack.backgroundColors.join(', ')})` }" :data-pack-id="pack.id" :data-selected="selected ? 'true' : 'false'">
 
         <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20" :class="selected ? 'block ' : 'hidden'">
-            <div class="-rotate-20 text-white font-bold  text-outline-black" :class="selected ? 'text-2xl' : 'text-xl'">selected</div>
+            <div class="-rotate-20 text-white font-bold  text-outline-black" :class="selected ? 'text-2xl' : 'text-xl'">{{ $t('pack_selected') }}</div>
         </div>
 
 
@@ -66,14 +67,14 @@ const isOfficialPack = () => {
         <div class="absolute left-0 bottom-0  group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6  ">
             <div class="flex gap-4 items-center">
                 <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs" v-if="pack.nsfw">NSFW</div>
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs" v-if="pack.extension?.base_pack">extension</div>
+                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs" v-if="pack.extension?.base_pack">{{ $t('pack_extension') }}</div>
             </div>
             <div class="mt-2 text-outline-black text-white font-black">
-                {{ strLimit(pack.name) ?? '' }}
+                {{ strLimit(pack.name) }}
             </div>
             <div class="text-sm text-white font-bold mt-2 text-outline-black">
 
-                {{ strLimit(pack.description) ?? '' }}
+                {{ strLimit(pack.description) }}
 
             </div>
         </div>

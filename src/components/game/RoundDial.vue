@@ -60,7 +60,7 @@ const dialStyle = computed(() => ({
 
 <template>
   <div class="block">
-    <svg :viewBox="`0 0 ${SIZE} ${SIZE}`" class="block w-full h-full" role="img" :aria-label="`Ronde ${current} van ${totalTicks}`">
+    <svg :viewBox="`0 0 ${SIZE} ${SIZE}`" class="block w-full h-full" role="img" :aria-label="$t('round_dial_label', { current, total: totalTicks })">
         <circle :cx="CENTER" :cy="CENTER + 3" r="46" fill="#000" />
         <circle :cx="CENTER" :cy="CENTER" r="46" fill="#fff" stroke="#000" stroke-width="3" />
 

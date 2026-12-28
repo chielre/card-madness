@@ -227,12 +227,12 @@ onMounted(async () => {
                     :class="{ 'pointer-events-none': !controlsVisible }"
                 >
                     <p v-if="!isConnected && isConnecting" class="intro-status">
-                        Connecting...
+                        {{ $t('connecting') }}
                     </p>
 
                     <div v-else-if="isConnected" class="intro-preload">
                         <BaseButton size="lg" :disabled="isPreloadingAudio" @click="emit('play')">
-                            {{ isPreloadingAudio ? 'Loading audio...' : 'Play' }}
+                            {{ isPreloadingAudio ? $t('loading_audio') : $t('play') }}
                         </BaseButton>
 
                         <div v-if="isPreloadingAudio" class="intro-progress">

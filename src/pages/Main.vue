@@ -3,6 +3,8 @@ import { useRouter } from 'vue-router'
 import { useUiStore } from '@/store/UiStore'
 
 import BaseButton from '@/components/ui/BaseButton.vue'
+import PageShell from '@/components/layout/PageShell.vue'
+import AppLogo from '@/components/layout/AppLogo.vue'
 
 const router = useRouter()
 const ui = useUiStore()
@@ -28,11 +30,9 @@ const openLicense = () => {
 
 
 <template>
-    <div class="page-main min-h-screen flex justify-center items-center">
-        <div class="bg-noise"></div>
-        <div class="bg-grid"></div>
+    <PageShell>
         <div>
-            <img class="logo" width="300" src="../assets/images/logo.png" alt="">
+            <AppLogo class="logo" />
             <div class="mt-16 flex flex-col gap-4">
                 <BaseButton @click="CreateLobby" size="lg">{{ $t('create_lobby') }}</BaseButton>
                 <BaseButton @click="JoinLobby" size="lg">{{ $t('join_lobby') }}</BaseButton>
@@ -49,6 +49,6 @@ const openLicense = () => {
 
             </div>
         </div>
-    </div>
+    </PageShell>
 
 </template>

@@ -2,10 +2,14 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import type { Socket } from 'socket.io-client'
 import { useConnectionStore } from '@/store/ConnectionStore'
 import { useLobbyStore } from '@/store/LobbyStore'
+import type { RoundState, WhiteCard } from '@/store/LobbyStore'
 import { useAudioStore } from '@/store/AudioStore'
 import { useUiStore } from '@/store/UiStore'
+import { devFlag } from '@/utils/env'
+import type { LobbySettingsInput } from '@/types/lobbySettings'
 
 import JoinScreen from '@/components/screens/Join.vue'
 import GameScreen from '@/components/screens/Game.vue'
@@ -16,17 +20,18 @@ const connection = useConnectionStore()
 const lobby = useLobbyStore()
 const audio = useAudioStore()
 const ui = useUiStore()
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 
 const nameInput = ref('')
 const isLoading = ref(true)
 const errorMessage = ref('')
 
-
 let readyMap = new Map<string, boolean>()
 let readyMapInitialized = false
 
-let socket = connection.getSocketSafe()
+let socket: Socket | null = connection.getSocketSafe()
+let disposed = false
+let kicked = false
 
 const lobbyId = route.params.id as string
 
@@ -36,11 +41,7 @@ const hasJoined = computed(() => {
     if (!socketId) return false
     return !!players.value.find((p) => p.id === socketId)
 })
-const shouldSkipName = computed(() => {
-    const stage = (import.meta as any).env?.STAGE
-    const skipName = (import.meta as any).env?.DEV_SKIP_NAME
-    return stage === 'development' && String(skipName) === '1'
-})
+const shouldSkipName = computed(() => devFlag('DEV_SKIP_NAME'))
 
 const roomNotFound = () => {
     return router.replace({
@@ -58,106 +59,50 @@ const loadPlayers = async () => {
     try {
         socket = await connection.ensureSocket()
         const res = await lobby.fetchState(lobbyId)
-        if (res?.error === 'not_found') return roomNotFound()
+        if (disposed) return
+        if (res?.error) {
+            const exists = await lobby.checkLobbyExists(lobbyId)
+            if (disposed) return
+            if (!exists) return roomNotFound()
+        }
         updateReadyMap(lobby.players)
     } catch (e) {
-        errorMessage.value = e instanceof Error ? e.message : 'Kon spelers niet laden'
+        errorMessage.value = e instanceof Error ? e.message : t('error_load_players')
     } finally {
         isLoading.value = false
     }
+}
+
+const JOIN_ERRORS: Record<string, string> = {
+    lobby_closed: 'error_lobby_closed',
+    name_too_long: 'error_name_too_long',
+    lobby_full: 'error_lobby_full',
+    server_full: 'error_server_full',
 }
 
 const joinWithName = async () => {
     if (!nameInput.value.trim()) return
     try {
         const res = await lobby.joinLobby(lobbyId, nameInput.value.trim(), locale.value)
-        if ((res as any)?.error === 'not_found') return roomNotFound()
-        if ((res as any)?.error === 'lobby_closed') {
-            errorMessage.value = 'Deze lobby is gesloten sinds de game gestart is.'
-            return
-        }
-        if ((res as any)?.error === 'name_too_long') {
-            errorMessage.value = 'Naam mag maximaal 25 tekens zijn.'
+        if (res?.error === 'not_found') return roomNotFound()
+        if (res?.error && JOIN_ERRORS[res.error]) {
+            errorMessage.value = t(JOIN_ERRORS[res.error])
             return
         }
         errorMessage.value = ''
     } catch (e) {
-        errorMessage.value = e instanceof Error ? e.message : 'Kon niet joinen'
+        errorMessage.value = e instanceof Error ? e.message : t('error_join_failed')
     }
 }
 
-const handlePacksUpdated = (payload: { packs: string[] }) => {
-    lobby.setPacks(payload.packs)
-}
-const handlePlayersUpdated = (payload: { id: string; players: { id: string; name: string; ready?: boolean }[] }) => {
-    if (payload.players) {
-        if (!readyMapInitialized) {
-            updateReadyMap(payload.players)
-        } else {
-            payload.players.forEach((player) => {
-                const wasReady = readyMap.get(player.id) ?? false
-                if (!wasReady && !!player.ready) {
-                    audio.playReadySwoosh()
-                }
-            })
-            updateReadyMap(payload.players)
-        }
-        lobby.setPlayers(payload.players)
-    }
-}
+type PlayerPayload = Parameters<typeof lobby.setPlayers>[0][number]
+type RoundPayload = { currentRound: RoundState | null; roundNumber?: number | null; gameRound?: number | null }
 
-const handleRoomHostUpdated = (payload: { hostId: string }) => {
-    lobby.host = payload.hostId
-}
-
-const handleRoomKicked = (payload: { lobbyId?: string }) => {
-    if (payload?.lobbyId && payload.lobbyId !== lobbyId) return
-    ui.confirmAction({
-        title: 'Je bent gekickt',
-        message: 'De lobby host heeft je gekickt. Je kan niet meer verder spelen.',
-        confirmText: 'Ok',
-        cancelText: 'Sluiten',
-    })
-    router.replace({ name: 'main' })
-}
-const handleRoomSettingsUpdated = (payload: { settings?: any }) => {
-    lobby.setLobbySettings(payload?.settings)
-}
-
-const handlePlayerReady = (payload: { id: string; ready: boolean }) => {
-    lobby.updatePlayer(payload.id, { ready: payload.ready })
-
-
-}
-const handlePlayerJoined = (payload: { id: string; name: string; ready?: boolean; points?: number }) => {
-    lobby.addPlayer(payload)
-
-}
-const handlePlayerLeft = (payload: { id: string; players?: { id: string; name: string; ready?: boolean }[] }) => {
-    if (payload.players) {
-        lobby.setPlayers(payload.players)
-    } else {
-        lobby.removePlayer(payload.id)
-    }
-}
-
-
-
-const handleGamePhaseChange = (payload: { phase: string }) => {
-    if (payload.phase) {
-        lobby.setPhase(payload.phase)
-        schedulePhaseSync(payload.phase)
-    }
-}
-const handleGamePhaseTimer = (payload: { phase: string; durationMs?: number; expiresAt?: number }) => {
-    if (!payload?.phase) return
-    lobby.setPhaseTimer(payload.phase, payload.durationMs, payload.expiresAt)
-}
-const handleGamePhaseTimeout = (payload: { phase: string }) => {
-    if (payload.phase) {
-        lobby.markPhaseTimeout()
-    }
-
+const applyRoundPayload = (payload: RoundPayload) => {
+    lobby.setCurrentRound(payload.currentRound)
+    if (payload.roundNumber === null) lobby.setCurrentRoundNumber(null)
+    else if (typeof payload.roundNumber === 'number') lobby.setCurrentRoundNumber(payload.roundNumber)
+    if (payload.gameRound !== undefined) lobby.setCurrentGameRound(payload.gameRound)
 }
 
 let phaseSyncInFlight = false
@@ -167,7 +112,7 @@ const activeRoundPhases = new Set(["board", "czar", "czar-result"])
 const schedulePhaseSync = async (nextPhase: string) => {
     const shouldSyncLobbyReset = nextPhase === 'lobby'
     const needsRound = activeRoundPhases.has(nextPhase) && !lobby.currentRound
-    const needsPlayer = !lobby.getCurrentPlayer()
+    const needsPlayer = !lobby.currentPlayer
     if (!needsRound && !needsPlayer && !shouldSyncLobbyReset) return
     if (phaseSyncInFlight) {
         phaseSyncQueued = true
@@ -178,107 +123,97 @@ const schedulePhaseSync = async (nextPhase: string) => {
         await lobby.fetchState(lobbyId)
     } finally {
         phaseSyncInFlight = false
-        if (phaseSyncQueued) {
+        if (phaseSyncQueued && !disposed) {
             phaseSyncQueued = false
             void schedulePhaseSync(nextPhase)
         }
     }
 }
 
+const serverHandlers: Record<string, (payload: any) => void> = {
+    'room:player-joined': (payload: PlayerPayload) => lobby.addPlayer(payload),
+    'room:player-left': (payload: { id: string; players?: PlayerPayload[] }) => {
+        if (payload.players) lobby.setPlayers(payload.players)
+        else lobby.removePlayer(payload.id)
+    },
+    'room:player-cards-updated': (payload: { cards: WhiteCard[] }) => lobby.setCurrentPlayerCards(payload.cards),
+    'room:host-changed': (payload: { hostId: string }) => { lobby.host = payload.hostId },
+    'room:players-changed': (payload: { players?: PlayerPayload[] }) => {
+        if (!payload.players) return
+        if (readyMapInitialized) {
+            payload.players.forEach((player) => {
+                const wasReady = readyMap.get(player.id) ?? false
+                if (!wasReady && !!player.ready) audio.playReadySwoosh()
+            })
+        }
+        updateReadyMap(payload.players)
+        lobby.setPlayers(payload.players)
+    },
+    'room:phase-changed': (payload: { phase: string }) => {
+        if (!payload.phase) return
+        lobby.setPhase(payload.phase)
+        schedulePhaseSync(payload.phase)
+    },
+    'room:phase-timer': (payload: { phase: string; durationMs?: number; expiresAt?: number }) => {
+        if (!payload?.phase) return
+        lobby.setPhaseTimer(payload.phase, payload.durationMs, payload.expiresAt)
+    },
+    'room:phase-timeout': (payload: { phase: string }) => {
+        if (payload.phase) lobby.markPhaseTimeout()
+    },
+    'room:kicked': (payload: { lobbyId?: string }) => {
+        if (payload?.lobbyId && payload.lobbyId !== lobbyId) return
+        kicked = true
+        ui.confirmAction({
+            title: t('kicked_title'),
+            message: t('kicked_message'),
+            confirmText: t('ok'),
+            cancelText: t('close'),
+        })
+        router.replace({ name: 'main' })
+    },
+    'room:settings-updated': (payload: { settings?: LobbySettingsInput }) => lobby.setLobbySettings(payload?.settings),
+    'packs:updated': (payload: { packs: string[] }) => lobby.setPacks(payload.packs),
 
-const handleBoardRoundUpdated = (payload: { currentRound: any; roundNumber?: number | null; gameRound?: number | null }) => {
-    lobby.setCurrentRound(payload.currentRound)
-    if (payload.roundNumber === null) lobby.setCurrentRoundNumber(null)
-    else if (typeof payload.roundNumber === 'number') lobby.setCurrentRoundNumber(payload.roundNumber)
-    if (payload.gameRound !== undefined) lobby.setCurrentGameRound(payload.gameRound)
+    'board:round-updated': (payload: RoundPayload) => applyRoundPayload(payload),
+    'board:round-started': (payload: RoundPayload & { durationMs?: number; expiresAt?: number }) => {
+        applyRoundPayload(payload)
+        lobby.setRoundTimer(payload.durationMs, payload.expiresAt)
+        lobby.resetCzarRating()
+        lobby.markRoundStarted()
+        audio.playRoundLoop()
+    },
+    'board:round-timeout': (payload: { round: string }) => {
+        if (payload.round) lobby.markRoundTimeout()
+    },
+    'board:player-card-selected': (payload: Parameters<typeof lobby.recordPlayerSelectedCard>[0]) => lobby.recordPlayerSelectedCard(payload),
+    'board:player-card-unselected': (payload: { playerId: string; card?: WhiteCard | null }) => lobby.recordPlayerUnselectedCard(payload),
+    'board:player-card-locked': (payload: { playerId: string }) => lobby.recordPlayerCardLocked(payload),
+    'board:player-card-lock-boost': (payload: { playerId: string; selectionLockDurationMs?: number; selectionLockExpiresAt?: number }) => lobby.recordSelectionLockBoost(payload),
+    'player:card-swapped': (payload: { playerId: string }) => lobby.recordCardSwapped(payload.playerId),
+    'czar:cursor-update': (payload: { playerId?: string; x: number; y: number; visible?: boolean }) => lobby.recordCzarCursor(payload),
+    'czar:rating-started': (payload: { durationMs?: number; expiresAt?: number }) => lobby.startCzarRating(payload),
+    'czar:rating-voted': (payload: Parameters<typeof lobby.recordCzarRatingVote>[0]) => lobby.recordCzarRatingVote(payload),
+    'czar:rating-result': (payload: { result: 'win' | 'lose' | 'tie'; up?: number; down?: number; bonus?: number }) => lobby.resolveCzarRating(payload),
 }
 
-const handleBoardRoundStarted = (payload: { currentRound: any; roundNumber?: number | null; gameRound?: number | null; durationMs?: number; expiresAt?: number }) => {
-    lobby.setCurrentRound(payload.currentRound)
-    if (payload.roundNumber === null) lobby.setCurrentRoundNumber(null)
-    else if (typeof payload.roundNumber === 'number') lobby.setCurrentRoundNumber(payload.roundNumber)
-    if (payload.gameRound !== undefined) lobby.setCurrentGameRound(payload.gameRound)
-    lobby.setRoundTimer(payload.durationMs, payload.expiresAt)
-    lobby.resetCzarRating()
-    lobby.markRoundStarted()
-    audio.playRoundLoop()
-}
+const bindSocket = (s: Socket) => Object.entries(serverHandlers).forEach(([event, fn]) => s.on(event, fn))
+const unbindSocket = (s: Socket) => Object.entries(serverHandlers).forEach(([event, fn]) => s.off(event, fn))
 
-const handleBoardRoundTimeout = (payload: { round: string }) => {
-    if (payload.round) {
-        lobby.markRoundTimeout()
-    }
-
-}
-
-const handleBoardPlayerCardSelected = (payload: { playerId: string; card?: any; sync?: boolean }) => {
-    lobby.recordPlayerSelectedCard(payload)
-}
-
-const handleBoardPlayerCardUnselected = (payload: { playerId: string; card?: any }) => {
-    lobby.recordPlayerUnselectedCard(payload)
-}
-
-const handleBoardPlayerCardLocked = (payload: { playerId: string }) => {
-    lobby.recordPlayerCardLocked(payload)
-}
-const handlePlayerCardSwapped = (payload: { playerId: string }) => {
-    lobby.recordCardSwapped(payload.playerId)
-}
-const handleBoardPlayerCardLockBoost = (payload: { playerId: string; selectionLockDurationMs?: number; selectionLockExpiresAt?: number }) => {
-    lobby.recordSelectionLockBoost(payload)
-}
-const handleCzarCursorUpdate = (payload: { playerId?: string; x: number; y: number; visible?: boolean }) => {
-    lobby.recordCzarCursor(payload)
-}
-
-const handleCzarRatingStarted = (payload: { durationMs?: number; expiresAt?: number }) => {
-    lobby.startCzarRating(payload)
-}
-const handleCzarRatingVoted = (payload: { playerId: string; vote: 'up' | 'down'; up?: number; down?: number }) => {
-    lobby.recordCzarRatingVote(payload)
-}
-const handleCzarRatingResult = (payload: { result: 'win' | 'lose' | 'tie'; up?: number; down?: number; bonus?: number }) => {
-    lobby.resolveCzarRating(payload)
-}
-
-
-const handlePlayerCardsUpdated = (payload: { cards: any }) => {
-    lobby.setCurrentPlayerCards(payload.cards)
-}
-
+let boundSocket: Socket | null = null
 
 onMounted(async () => {
+    if (socket) {
+        bindSocket(socket)
+        boundSocket = socket
+    }
     await loadPlayers()
+    if (disposed) return
+    if (!boundSocket && socket) {
+        bindSocket(socket)
+        boundSocket = socket
+    }
     if (!socket) return
-    socket.on('room:player-joined', handlePlayerJoined)
-    socket.on('room:player-left', handlePlayerLeft)
-    socket.on('room:player-ready', handlePlayerReady)
-    socket.on('room:player-cards-updated', handlePlayerCardsUpdated)
-    socket.on('room:host-changed', handleRoomHostUpdated)
-
-    socket.on('room:players-changed', handlePlayersUpdated)
-    socket.on('room:phase-changed', handleGamePhaseChange)
-    socket.on('room:phase-timer', handleGamePhaseTimer)
-    socket.on('room:phase-timeout', handleGamePhaseTimeout)
-    socket.on('room:kicked', handleRoomKicked)
-    socket.on('room:settings-updated', handleRoomSettingsUpdated)
-
-    socket.on('packs:updated', handlePacksUpdated)
-
-    socket.on('board:round-updated', handleBoardRoundUpdated)
-    socket.on('board:round-started', handleBoardRoundStarted)
-    socket.on('board:round-timeout', handleBoardRoundTimeout)
-    socket.on('board:player-card-selected', handleBoardPlayerCardSelected)
-    socket.on('board:player-card-unselected', handleBoardPlayerCardUnselected)
-    socket.on('board:player-card-locked', handleBoardPlayerCardLocked)
-    socket.on('board:player-card-lock-boost', handleBoardPlayerCardLockBoost)
-    socket.on('player:card-swapped', handlePlayerCardSwapped)
-    socket.on('czar:cursor-update', handleCzarCursorUpdate)
-    socket.on('czar:rating-started', handleCzarRatingStarted)
-    socket.on('czar:rating-voted', handleCzarRatingVoted)
-    socket.on('czar:rating-result', handleCzarRatingResult)
-
 
     if (shouldSkipName.value && !hasJoined.value) {
         nameInput.value = `Player ${players.value.length + 1}`
@@ -287,82 +222,49 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
-    lobby.leaveLobby(lobbyId)
-
-    if (!socket) return
-    socket.off('room:player-joined', handlePlayerJoined)
-    socket.off('room:player-left', handlePlayerLeft)
-    socket.off('room:player-ready', handlePlayerReady)
-    socket.off('room:player-cards-updated', handlePlayerCardsUpdated)
-    socket.off('room:host-changed', handleRoomHostUpdated)
-
-    socket.off('room:players-changed', handlePlayersUpdated)
-    socket.off('room:phase-changed', handleGamePhaseChange)
-    socket.off('room:phase-timer', handleGamePhaseTimer)
-    socket.off('room:phase-timeout', handleGamePhaseTimeout)
-    socket.off('room:kicked', handleRoomKicked)
-    socket.off('room:settings-updated', handleRoomSettingsUpdated)
-
-    socket.off('packs:updated', handlePacksUpdated)
-
-    socket.off('board:round-updated', handleBoardRoundUpdated)
-    socket.off('board:round-started', handleBoardRoundStarted)
-    socket.off('board:round-timeout', handleBoardRoundTimeout)
-    socket.off('board:player-card-selected', handleBoardPlayerCardSelected)
-    socket.off('board:player-card-unselected', handleBoardPlayerCardUnselected)
-    socket.off('board:player-card-locked', handleBoardPlayerCardLocked)
-    socket.off('board:player-card-lock-boost', handleBoardPlayerCardLockBoost)
-    socket.off('player:card-swapped', handlePlayerCardSwapped)
-    socket.off('czar:cursor-update', handleCzarCursorUpdate)
-    socket.off('czar:rating-started', handleCzarRatingStarted)
-    socket.off('czar:rating-voted', handleCzarRatingVoted)
-    socket.off('czar:rating-result', handleCzarRatingResult)
+    disposed = true
+    if (!kicked) lobby.leaveLobby(lobbyId)
+    if (boundSocket) unbindSocket(boundSocket)
+    boundSocket = null
 })
 
-watch(
+const watchPending = <T>(tick: () => number, take: () => T | null | undefined, send: (s: Socket, value: T) => void, clear: () => void) =>
+    watch(tick, (value) => {
+        if (!value || !socket) return
+        const pending = take()
+        if (!pending) return
+        send(socket, pending)
+        clear()
+    })
+
+watchPending(
     () => lobby.pendingSelectedCardTick,
-    (tick) => {
-        if (!tick || !socket) return
-        const cards = lobby.pendingSelectedCards
-        if (!cards || !cards.length) return
-        socket.emit('player:card-selected', { lobbyId, cards })
-        lobby.clearPendingSelectedCards()
-    }
+    () => (lobby.pendingSelectedCards?.length ? lobby.pendingSelectedCards : null),
+    (s, cards) => s.emit('player:card-selected', { lobbyId, cards }),
+    () => lobby.clearPendingSelectedCards(),
 )
 
-watch(
+watchPending(
     () => lobby.pendingUnselectedCardTick,
-    (tick) => {
-        if (!tick || !socket) return
-        const card = lobby.pendingUnselectedCard
-        if (!card) return
-        socket.emit('player:card-unselected', { lobbyId, card }, (res: { error?: string } | undefined) => {
-            if (res?.error) lobby.recordUnselectRejected()
-        })
-        lobby.clearPendingUnselectedCard()
-    }
+    () => lobby.pendingUnselectedCard,
+    (s) => s.emit('player:card-unselected', { lobbyId }, (res: { error?: string } | undefined) => {
+        if (res?.error) lobby.recordUnselectRejected()
+    }),
+    () => lobby.clearPendingUnselectedCard(),
 )
 
-watch(
+watchPending(
     () => lobby.pendingSwapCardTick,
-    (tick) => {
-        if (!tick || !socket) return
-        const card = lobby.pendingSwapCard
-        if (!card) return
-        socket.emit('player:card-swap', { lobbyId, card })
-        lobby.clearPendingSwapCard()
-    }
+    () => lobby.pendingSwapCard,
+    (s, card) => s.emit('player:card-swap', { lobbyId, card }),
+    () => lobby.clearPendingSwapCard(),
 )
 
-watch(
+watchPending(
     () => lobby.pendingCzarSelectedTick,
-    (tick) => {
-        if (!tick || !socket) return
-        const entry = lobby.pendingCzarSelectedEntry
-        if (!entry) return
-        socket.emit('czar:card-selected', { lobbyId, entry })
-        lobby.clearPendingCzarSelectedEntry()
-    }
+    () => lobby.pendingCzarSelectedEntry,
+    (s, entry) => s.emit('czar:card-selected', { lobbyId, entry: { playerId: entry.playerId } }),
+    () => lobby.clearPendingCzarSelectedEntry(),
 )
 </script>
 
@@ -373,7 +275,7 @@ watch(
             <div class="bg-noise"></div>
             <div class="bg-grid"></div>
 
-            <JoinScreen v-if="!hasJoined && !isLoading && !shouldSkipName" :lobby-id="lobbyId" v-model:name-input="nameInput" :error-message="errorMessage" :players="players" @join="joinWithName" />
+            <JoinScreen v-if="!hasJoined && !isLoading && !shouldSkipName" v-model:name-input="nameInput" :error-message="errorMessage" @join="joinWithName" />
 
             <GameScreen v-else-if="hasJoined && !isLoading" />
         </div>

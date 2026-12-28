@@ -3,6 +3,7 @@ import { watch, onMounted, computed, ref } from 'vue'
 import { useConnectionStore } from '@/store/ConnectionStore'
 import { useAudioStore } from '@/store/AudioStore'
 import { useLobbyStore } from '@/store/LobbyStore'
+import { devFlag, flag } from '@/utils/env'
 
 import SettingsModal from '@/components/modals/SettingsModal.vue'
 import ConfirmModal from '@/components/modals/ConfirmModal.vue'
@@ -23,20 +24,14 @@ const hasJoined = computed(() =>
 )
 
 
-let firstInteracted = ref(false)
+const firstInteracted = ref(false)
 const introCompleted = ref(false)
 const isPreloadingAudio = ref(false)
 const preloadProgress = ref(0)
 const preloadTotal = ref(1)
 
-const shouldSkipMusicPreload = computed(() => {
-    const stage = (import.meta as any).env?.STAGE
-    const skipPreload = (import.meta as any).env?.DEV_SKIP_MUSIC_PRELOAD
-    return stage === 'development' && String(skipPreload) === '1'
-})
-const shouldSkipMakerIntro = computed(() =>
-    String((import.meta as any).env?.SKIP_MAKER_INTRO) === '1'
-)
+const shouldSkipMusicPreload = computed(() => devFlag('DEV_SKIP_MUSIC_PRELOAD'))
+const shouldSkipMakerIntro = computed(() => flag('SKIP_MAKER_INTRO'))
 const showIntro = computed(() =>
     !shouldSkipMusicPreload.value &&
     !firstInteracted.value &&

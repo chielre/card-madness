@@ -81,14 +81,8 @@ function stop() {
 }
 
 function reset(seconds: number) {
-
     const el = bodyRef.value
-    if (!el) return
-
-    gsap.set(el, {
-        rotate: 0,
-        scale: 1,
-    })
+    if (el) gsap.set(el, { rotate: 0, scale: 1 })
 
     remainingSeconds.value = Math.max(0, Math.floor(seconds))
     prevDigits.value = [...digits.value]
