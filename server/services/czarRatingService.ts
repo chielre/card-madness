@@ -1,7 +1,6 @@
 import { phaseTimer } from '../utils/timers.js'
-import { ensureLobbySettings, resolveCzarRating } from './gameService.js'
-
-const phaseTimerService = phaseTimer()
+import { getCurrentRound, getRatingAudience, resolveCzarRating } from './gameService.js'
+import type { Games } from '../types/Room.js'
 
 /**
  * Time (ms) the client spends animating the chosen-card reveal before the
@@ -9,71 +8,37 @@ const phaseTimerService = phaseTimer()
  * timeline in Results.vue so the audience's countdown starts when the bar
  * actually shows. See server/config/phaseDurations.ts for the same caveat.
  */
-const REVEAL_LEADIN_MS = 8100
+export const REVEAL_LEADIN_MS = 8100
 
-/**
- * Starts the audience rating after the czar has picked a card. No-ops when the
- * setting is off, there is no chosen card, or there is no audience (everyone
- * except the czar). The rating is only ever started from a manual czar pick.
- */
-export const startCzarRatingFlow = ({ io, games, lobbyId }) => {
+export const startCzarRatingFlow = ({ io, games, lobbyId }: { io: any, games: Games, lobbyId: string }) => {
     const game = games.get(lobbyId)
-    if (!game) return
-    if (game.phase !== 'czar-result') return
+    if (game?.phase !== 'czar-result' || !game.settings.czarRatingEnabled) return
 
-    const settings = ensureLobbySettings(game)
-    if (!settings.czarRatingEnabled) return
+    const round = getCurrentRound(game)
+    const czarId = round?.cardSelector?.player
+    if (!round?.cardSelector?.selectedCard || !('playerId' in round.cardSelector.selectedCard)) return
+    if (!getRatingAudience(game, czarId).length) return
 
-    const round = game.rounds?.[game.currentRound]
-    if (!round) return
-
-    const czarId = round.cardSelector?.player
-    const selected = round.cardSelector?.selectedCard
-    if (!selected?.playerId) return
-
-    const audience = (game.players ?? []).filter((p) => p.id !== czarId)
-    if (!audience.length) return
-
-    const ratingMs = settings.czarRatingTimeMs
+    const ratingMs = game.settings.czarRatingTimeMs
     const expiresAt = Date.now() + REVEAL_LEADIN_MS + ratingMs
+    round.czarRating = { active: true, votes: {}, up: 0, down: 0, resolved: false, durationMs: ratingMs, expiresAt }
 
-    round.czarRating = {
-        active: true,
-        votes: {},
-        up: 0,
-        down: 0,
-        resolved: false,
-        durationMs: ratingMs,
-        expiresAt,
-    }
-    games.set(lobbyId, game)
+    io.to(lobbyId).emit('czar:rating-started', { durationMs: ratingMs, expiresAt, startsInMs: REVEAL_LEADIN_MS })
 
-    io.to(lobbyId).emit('czar:rating-started', {
-        durationMs: ratingMs,
-        expiresAt,
-        startsInMs: REVEAL_LEADIN_MS,
-    })
-
-    phaseTimerService.schedule({
+    phaseTimer.schedule({
         io,
         lobbyId,
-        phase: 'czar-rating',
+        label: 'czar-rating',
         durationMs: REVEAL_LEADIN_MS + ratingMs,
         onTimeout: () => resolveCzarRatingAndBroadcast({ io, games, lobbyId }),
     })
 }
 
-/**
- * Resolves the rating (awards the czar bonus server-side) and broadcasts the
- * outcome. We deliberately do NOT broadcast players-changed here: the
- * czar-result scoreboard animates the delta client-side, and the authoritative
- * point totals sync on the next round's board:round-started.
- */
-export const resolveCzarRatingAndBroadcast = ({ io, games, lobbyId }) => {
-    phaseTimerService.clear(lobbyId)
+export const resolveCzarRatingAndBroadcast = ({ io, games, lobbyId }: { io: any, games: Games, lobbyId: string }) => {
+    phaseTimer.clear(lobbyId)
 
     const res = resolveCzarRating({ games, lobbyId })
-    if (res?.error || res?.alreadyResolved) return
+    if ('error' in res || 'alreadyResolved' in res) return
 
     io.to(lobbyId).emit('czar:rating-result', {
         result: res.result,

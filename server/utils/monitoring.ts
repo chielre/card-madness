@@ -42,11 +42,7 @@ export function createMonitoring(opts: {
         }
     }, updateIntervalMs);
 
-    if (typeof timer?.unref === "function") timer.unref();
-
-
-
-
+    timer.unref();
 
     async function handleHttp(req: IncomingMessage, res: ServerResponse) {
         if (!req.url) return false;
@@ -78,7 +74,8 @@ export function createMonitoring(opts: {
 
     function stop() {
         clearInterval(timer);
+        metricsServer.close();
     }
 
-    return {  stop, register };
+    return { stop };
 }

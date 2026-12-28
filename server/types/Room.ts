@@ -44,7 +44,7 @@ export interface Room {
     lobbyId: string
     host: string
     players: RoomPlayer[]
-    language?: string
+    language: string
     phase: Phase
     currentRound: number
     /** Current game round (1..settings.roundCount): one game round = everyone has been czar once */
@@ -55,3 +55,5 @@ export interface Room {
     selectedPacks: string[]
     settings: LobbySettings
 }
+
+export type Games = Map<string, Room>

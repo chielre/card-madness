@@ -1,83 +1,51 @@
-import { roundTimers, phaseTimers } from '../state/store.js'
+import { roundTimers, phaseTimers, selectionLockTimers } from '../state/store.js'
+import { clearSelectionLockTimers } from './selectionLockTimers.js'
+import { safe } from './safe.js'
 
-export const phaseTimer = () => {
-  const clear = (lobbyId) => {
-    const existing = phaseTimers.get(lobbyId)
-    if (existing?.timer) clearTimeout(existing.timer)
-    phaseTimers.delete(lobbyId)
-  }
+type TimerStore = Map<string, { timer: ReturnType<typeof setTimeout>, durationMs: number, expiresAt: number, [key: string]: unknown }>
 
-  const schedule = ({
-    io,
-    lobbyId,
-    phase,
-    durationMs,
-    defaultDurations = {},
-    onTimeout,
-  }: {
-    io: any
-    lobbyId: any
-    phase: any
-    durationMs?: number
-    defaultDurations?: Record<string, number>
-    onTimeout?: () => void
-  }) => {
-    clear(lobbyId)
+const createTimerSlot = (store: TimerStore, timeoutEvent: string, key: string) => {
+    const clear = (lobbyId: string) => {
+        const existing = store.get(lobbyId)
+        if (existing?.timer) clearTimeout(existing.timer)
+        store.delete(lobbyId)
+    }
 
-    const ms = durationMs ?? defaultDurations[phase]
-    if (!ms || ms <= 0) return
+    const schedule = ({ io, lobbyId, label, durationMs, onTimeout }: {
+        io: any
+        lobbyId: string
+        label: any
+        durationMs: number
+        onTimeout?: () => unknown
+    }) => {
+        clear(lobbyId)
+        if (!(Number(durationMs) > 0)) return null
 
-    const expiresAt = Date.now() + ms
-    const timer = setTimeout(() => {
-      io.to(lobbyId).emit('room:phase-timeout', { phase })
-      if (typeof onTimeout === 'function') onTimeout()
-      phaseTimers.delete(lobbyId)
-    }, ms)
+        const expiresAt = Date.now() + durationMs
+        const timer = setTimeout(safe(timeoutEvent, () => {
+            if (store.get(lobbyId)?.timer === timer) store.delete(lobbyId)
+            io.to(lobbyId).emit(timeoutEvent, { [key]: label })
+            return onTimeout?.()
+        }), durationMs)
 
-    phaseTimers.set(lobbyId, { timer, phase, durationMs: ms, expiresAt })
-    return { durationMs: ms, expiresAt }
-  }
+        store.set(lobbyId, { timer, [key]: label, durationMs, expiresAt })
+        return { durationMs, expiresAt }
+    }
 
-  return { schedule, clear }
+    return { schedule, clear }
 }
 
-export const roundTimer = () => {
-  const clear = (lobbyId) => {
-    const existing = roundTimers.get(lobbyId)
-    if (existing?.timer) clearTimeout(existing.timer)
-    roundTimers.delete(lobbyId)
-  }
+export const phaseTimer = createTimerSlot(phaseTimers as TimerStore, 'room:phase-timeout', 'phase')
+export const roundTimer = createTimerSlot(roundTimers as TimerStore, 'board:round-timeout', 'round')
 
-  const schedule = ({
-    io,
-    lobbyId,
-    round,
-    durationMs,
-    defaultDuration = 240000,
-    onTimeout,
-  }: {
-    io: any
-    lobbyId: any
-    round: any
-    durationMs?: number
-    defaultDuration?: number
-    onTimeout?: () => void
-  }) => {
-    clear(lobbyId)
+export const clearLobbyTimers = (lobbyId: string) => {
+    phaseTimer.clear(lobbyId)
+    roundTimer.clear(lobbyId)
+    clearSelectionLockTimers(lobbyId)
+}
 
-    const ms = durationMs ?? defaultDuration
-    if (!ms || ms <= 0) return
-
-    const expiresAt = Date.now() + ms
-    const timer = setTimeout(() => {
-      io.to(lobbyId).emit('board:round-timeout', { round })
-      if (typeof onTimeout === 'function') onTimeout()
-      roundTimers.delete(lobbyId)
-    }, ms)
-
-    roundTimers.set(lobbyId, { timer, round, durationMs: ms, expiresAt })
-    return { durationMs: ms, expiresAt } // ✅ client sync mogelijk
-  }
-
-  return { schedule, clear }
+export const clearAllTimers = () => {
+    for (const lobbyId of new Set([...phaseTimers.keys(), ...roundTimers.keys(), ...selectionLockTimers.keys()])) {
+        clearLobbyTimers(lobbyId)
+    }
 }

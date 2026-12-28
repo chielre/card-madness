@@ -24,4 +24,5 @@ export interface PlayerSelectedCardEntry {
 export interface CardSelector {
     player: string | null
     selectedCard: PlayerSelectedCardEntry | Record<string, never>
+    autoPicked?: boolean
 }
