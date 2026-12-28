@@ -2,6 +2,7 @@
 import InformationSymbol from 'vue-material-design-icons/InformationSymbol.vue';
 import { strLimit } from "@/utils/str"
 import type { ResolvedPack } from "@/utils/packs"
+import Badge from "@/components/ui/Badge.vue"
 
 const props = defineProps<{
     pack: ResolvedPack;
@@ -66,8 +67,8 @@ const isOfficialPack = () => {
         </div>
         <div class="absolute left-0 bottom-0  group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6  ">
             <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs" v-if="pack.nsfw">NSFW</div>
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs" v-if="pack.extension?.base_pack">{{ $t('pack_extension') }}</div>
+                <Badge v-if="pack.nsfw" weight="bold">NSFW</Badge>
+                <Badge v-if="pack.extension?.base_pack" weight="bold">{{ $t('pack_extension') }}</Badge>
             </div>
             <div class="mt-2 text-outline-black text-white font-black">
                 {{ strLimit(pack.name) }}

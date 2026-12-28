@@ -16,7 +16,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
         </button></div>
     </div>
     <div class="flex gap-6 mt-8">
-      <div class="w-100 bg-white border-4 border-b-8 rounded-xl border-black p-4 flex justify-between flex-col">
+      <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-100 flex justify-between flex-col">
         <ul class="space-y-2">
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
             <div class="flex items-center gap-4">
@@ -26,8 +26,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
             <div class="flex items-center gap-4">
               <div class="flex gap-4 opacity-0 group-hover:opacity-100">
                 <!--v-if-->
-              </div>
-              <div class="text-sm font-black px-2 py-1 rounded-full bg-yellow-300 text-black border-4 border-b-8 border-black">Host</div>
+              </div><span class="bg-yellow-300 text-black text-sm px-2 py-1 border-4 border-b-8 rounded-full font-black border-black">Host</span>
             </div>
           </li>
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
@@ -36,7 +35,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
               <div>Two</div>
             </div>
             <div class="flex items-center gap-4">
-              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center w-10 h-10 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
+              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-10 h-10"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
               <!--v-if-->
             </div>
           </li>
@@ -46,7 +45,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
               <div>Three</div>
             </div>
             <div class="flex items-center gap-4">
-              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center w-10 h-10 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
+              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-10 h-10"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
               <!--v-if-->
             </div>
           </li>
@@ -99,8 +98,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
@@ -120,8 +118,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
@@ -371,9 +368,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
                 <div>Two</div>
                 <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
-              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center w-7 h-7 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button>
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">6 pts</div>
-              </div>
+              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-7 h-7"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">6 pts</span></div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
               <div class="relative flex items-center gap-4">
@@ -382,8 +377,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
                 <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
               <div class="flex items-center gap-3">
-                <!--v-if-->
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">3 pts</div>
+                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">3 pts</span>
               </div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
@@ -392,9 +386,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
                 <div>Three</div>
                 <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
-              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center w-7 h-7 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button>
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">0 pts</div>
-              </div>
+              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-7 h-7"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">0 pts</span></div>
             </li>
           </ul>
         </div>
@@ -493,7 +485,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
         </button></div>
     </div>
     <div class="flex gap-6 mt-8">
-      <div class="w-100 bg-white border-4 border-b-8 rounded-xl border-black p-4 flex justify-between flex-col">
+      <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-100 flex justify-between flex-col">
         <ul class="space-y-2">
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
             <div class="flex items-center gap-4">
@@ -503,8 +495,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
             <div class="flex items-center gap-4">
               <div class="flex gap-4 opacity-0 group-hover:opacity-100">
                 <!--v-if-->
-              </div>
-              <div class="text-sm font-black px-2 py-1 rounded-full bg-yellow-300 text-black border-4 border-b-8 border-black">Host</div>
+              </div><span class="bg-yellow-300 text-black text-sm px-2 py-1 border-4 border-b-8 rounded-full font-black border-black">Host</span>
             </div>
           </li>
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
@@ -513,7 +504,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
               <div>Two</div>
             </div>
             <div class="flex items-center gap-4">
-              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center w-10 h-10 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
+              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-10 h-10"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
               <!--v-if-->
             </div>
           </li>
@@ -523,7 +514,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
               <div>Three</div>
             </div>
             <div class="flex items-center gap-4">
-              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center w-10 h-10 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
+              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-10 h-10"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
               <!--v-if-->
             </div>
           </li>
@@ -576,8 +567,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
@@ -597,8 +587,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
@@ -848,9 +837,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
                 <div>Two</div>
                 <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
-              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center w-7 h-7 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button>
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">6 pts</div>
-              </div>
+              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-7 h-7"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">6 pts</span></div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
               <div class="relative flex items-center gap-4">
@@ -859,8 +846,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
                 <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
               <div class="flex items-center gap-3">
-                <!--v-if-->
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">3 pts</div>
+                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">3 pts</span>
               </div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
@@ -869,9 +855,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
                 <div>Three</div>
                 <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
-              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center w-7 h-7 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button>
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">0 pts</div>
-              </div>
+              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-7 h-7"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">0 pts</span></div>
             </li>
           </ul>
         </div>
@@ -979,7 +963,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
         </button></div>
     </div>
     <div class="flex gap-6 mt-8">
-      <div class="w-100 bg-white border-4 border-b-8 rounded-xl border-black p-4 flex justify-between flex-col">
+      <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-100 flex justify-between flex-col">
         <ul class="space-y-2">
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
             <div class="flex items-center gap-4">
@@ -989,8 +973,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
             <div class="flex items-center gap-4">
               <div class="flex gap-4 opacity-0 group-hover:opacity-100">
                 <!--v-if-->
-              </div>
-              <div class="text-sm font-black px-2 py-1 rounded-full bg-yellow-300 text-black border-4 border-b-8 border-black">Host</div>
+              </div><span class="bg-yellow-300 text-black text-sm px-2 py-1 border-4 border-b-8 rounded-full font-black border-black">Host</span>
             </div>
           </li>
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
@@ -999,7 +982,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
               <div>Two</div>
             </div>
             <div class="flex items-center gap-4">
-              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center w-10 h-10 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
+              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-10 h-10"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
               <!--v-if-->
             </div>
           </li>
@@ -1009,7 +992,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
               <div>Three</div>
             </div>
             <div class="flex items-center gap-4">
-              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center w-10 h-10 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
+              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-10 h-10"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
               <!--v-if-->
             </div>
           </li>
@@ -1062,8 +1045,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
@@ -1083,8 +1065,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
@@ -1334,9 +1315,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
                 <div>Two</div>
                 <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
-              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center w-7 h-7 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button>
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">6 pts</div>
-              </div>
+              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-7 h-7"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">6 pts</span></div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
               <div class="relative flex items-center gap-4">
@@ -1345,8 +1324,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
                 <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
               <div class="flex items-center gap-3">
-                <!--v-if-->
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">3 pts</div>
+                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">3 pts</span>
               </div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
@@ -1355,9 +1333,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
                 <div>Three</div>
                 <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
-              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center w-7 h-7 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button>
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">0 pts</div>
-              </div>
+              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-7 h-7"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">0 pts</span></div>
             </li>
           </ul>
         </div>
@@ -1473,7 +1449,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
         </button></div>
     </div>
     <div class="flex gap-6 mt-8">
-      <div class="w-100 bg-white border-4 border-b-8 rounded-xl border-black p-4 flex justify-between flex-col">
+      <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-100 flex justify-between flex-col">
         <ul class="space-y-2">
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
             <div class="flex items-center gap-4">
@@ -1483,8 +1459,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
             <div class="flex items-center gap-4">
               <div class="flex gap-4 opacity-0 group-hover:opacity-100">
                 <!--v-if-->
-              </div>
-              <div class="text-sm font-black px-2 py-1 rounded-full bg-yellow-300 text-black border-4 border-b-8 border-black">Host</div>
+              </div><span class="bg-yellow-300 text-black text-sm px-2 py-1 border-4 border-b-8 rounded-full font-black border-black">Host</span>
             </div>
           </li>
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
@@ -1493,7 +1468,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
               <div>Two</div>
             </div>
             <div class="flex items-center gap-4">
-              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center w-10 h-10 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
+              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-10 h-10"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
               <!--v-if-->
             </div>
           </li>
@@ -1503,7 +1478,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
               <div>Three</div>
             </div>
             <div class="flex items-center gap-4">
-              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center w-10 h-10 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
+              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-10 h-10"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
               <!--v-if-->
             </div>
           </li>
@@ -1556,8 +1531,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
@@ -1577,8 +1551,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
@@ -1828,9 +1801,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
                 <div>Two</div>
                 <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
-              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center w-7 h-7 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button>
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">6 pts</div>
-              </div>
+              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-7 h-7"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">6 pts</span></div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
               <div class="relative flex items-center gap-4">
@@ -1839,8 +1810,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
                 <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
               <div class="flex items-center gap-3">
-                <!--v-if-->
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">3 pts</div>
+                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">3 pts</span>
               </div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
@@ -1849,9 +1819,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
                 <div>Three</div>
                 <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
-              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center w-7 h-7 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button>
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">0 pts</div>
-              </div>
+              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-7 h-7"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">0 pts</span></div>
             </li>
           </ul>
         </div>
@@ -1994,7 +1962,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
         </button></div>
     </div>
     <div class="flex gap-6 mt-8">
-      <div class="w-100 bg-white border-4 border-b-8 rounded-xl border-black p-4 flex justify-between flex-col">
+      <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-100 flex justify-between flex-col">
         <ul class="space-y-2">
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
             <div class="flex items-center gap-4">
@@ -2004,8 +1972,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
             <div class="flex items-center gap-4">
               <div class="flex gap-4 opacity-0 group-hover:opacity-100">
                 <!--v-if-->
-              </div>
-              <div class="text-sm font-black px-2 py-1 rounded-full bg-yellow-300 text-black border-4 border-b-8 border-black">Host</div>
+              </div><span class="bg-yellow-300 text-black text-sm px-2 py-1 border-4 border-b-8 rounded-full font-black border-black">Host</span>
             </div>
           </li>
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
@@ -2014,7 +1981,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
               <div>Two</div>
             </div>
             <div class="flex items-center gap-4">
-              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center w-10 h-10 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
+              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-10 h-10"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
               <!--v-if-->
             </div>
           </li>
@@ -2024,7 +1991,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
               <div>Three</div>
             </div>
             <div class="flex items-center gap-4">
-              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center w-10 h-10 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
+              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-10 h-10"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
               <!--v-if-->
             </div>
           </li>
@@ -2077,8 +2044,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
@@ -2098,8 +2064,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
@@ -2349,9 +2314,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
                 <div>Two</div>
                 <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
-              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center w-7 h-7 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button>
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">6 pts</div>
-              </div>
+              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-7 h-7"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">6 pts</span></div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
               <div class="relative flex items-center gap-4">
@@ -2360,8 +2323,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
                 <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
               <div class="flex items-center gap-3">
-                <!--v-if-->
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">3 pts</div>
+                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">3 pts</span>
               </div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
@@ -2370,9 +2332,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
                 <div>Three</div>
                 <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
-              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center w-7 h-7 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button>
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">0 pts</div>
-              </div>
+              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-7 h-7"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">0 pts</span></div>
             </li>
           </ul>
         </div>
@@ -2471,7 +2431,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
         </button></div>
     </div>
     <div class="flex gap-6 mt-8">
-      <div class="w-100 bg-white border-4 border-b-8 rounded-xl border-black p-4 flex justify-between flex-col">
+      <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-100 flex justify-between flex-col">
         <ul class="space-y-2">
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
             <div class="flex items-center gap-4">
@@ -2481,8 +2441,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
             <div class="flex items-center gap-4">
               <div class="flex gap-4 opacity-0 group-hover:opacity-100">
                 <!--v-if-->
-              </div>
-              <div class="text-sm font-black px-2 py-1 rounded-full bg-gray-200 text-black border-4 border-b-8 border-black">Jij</div>
+              </div><span class="bg-gray-200 text-black text-sm px-2 py-1 border-4 border-b-8 rounded-full font-black border-black">Jij</span>
             </div>
           </li>
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
@@ -2493,8 +2452,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
             <div class="flex items-center gap-4">
               <div class="flex gap-4 opacity-0 group-hover:opacity-100">
                 <!--v-if-->
-              </div>
-              <div class="text-sm font-black px-2 py-1 rounded-full bg-yellow-300 text-black border-4 border-b-8 border-black">Host</div>
+              </div><span class="bg-yellow-300 text-black text-sm px-2 py-1 border-4 border-b-8 rounded-full font-black border-black">Host</span>
             </div>
           </li>
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
@@ -2558,8 +2516,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
@@ -2579,8 +2536,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
@@ -2813,8 +2769,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
                 <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
               <div class="flex items-center gap-3">
-                <!--v-if-->
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">6 pts</div>
+                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">6 pts</span>
               </div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
@@ -2824,8 +2779,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
                 <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
               <div class="flex items-center gap-3">
-                <!--v-if-->
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">3 pts</div>
+                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">3 pts</span>
               </div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
@@ -2835,8 +2789,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
                 <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
               <div class="flex items-center gap-3">
-                <!--v-if-->
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">0 pts</div>
+                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">0 pts</span>
               </div>
             </li>
           </ul>
@@ -2936,7 +2889,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
         </button></div>
     </div>
     <div class="flex gap-6 mt-8">
-      <div class="w-100 bg-white border-4 border-b-8 rounded-xl border-black p-4 flex justify-between flex-col">
+      <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-100 flex justify-between flex-col">
         <ul class="space-y-2">
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
             <div class="flex items-center gap-4">
@@ -2946,8 +2899,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
             <div class="flex items-center gap-4">
               <div class="flex gap-4 opacity-0 group-hover:opacity-100">
                 <!--v-if-->
-              </div>
-              <div class="text-sm font-black px-2 py-1 rounded-full bg-yellow-300 text-black border-4 border-b-8 border-black">Host</div>
+              </div><span class="bg-yellow-300 text-black text-sm px-2 py-1 border-4 border-b-8 rounded-full font-black border-black">Host</span>
             </div>
           </li>
           <li class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
@@ -2956,7 +2908,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
               <div>Two</div>
             </div>
             <div class="flex items-center gap-4">
-              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center w-10 h-10 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
+              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-10 h-10"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
               <!--v-if-->
             </div>
           </li>
@@ -2966,7 +2918,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
               <div>Three</div>
             </div>
             <div class="flex items-center gap-4">
-              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center w-10 h-10 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
+              <div class="flex gap-4 opacity-0 group-hover:opacity-100"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-10 h-10"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button></div>
               <!--v-if-->
             </div>
           </li>
@@ -3019,8 +2971,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
@@ -3040,8 +2991,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <div class="bg-white font-bold border-2 border-b-4 rounded-full px-2 py-0.5 text-xs">NSFW</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black">NSFW</span>
                 <!--v-if-->
               </div>
               <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
@@ -3291,9 +3241,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
                 <div>Two</div>
                 <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
-              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center w-7 h-7 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button>
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">6 pts</div>
-              </div>
+              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-7 h-7"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">6 pts</span></div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
               <div class="relative flex items-center gap-4">
@@ -3302,8 +3250,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
                 <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
               <div class="flex items-center gap-3">
-                <!--v-if-->
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">3 pts</div>
+                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">3 pts</span>
               </div>
             </li>
             <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
@@ -3312,9 +3259,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
                 <div>Three</div>
                 <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
               </div>
-              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center w-7 h-7 hover:bg-gray-200 rounded-lg"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button>
-                <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">0 pts</div>
-              </div>
+              <div class="flex items-center gap-3"><button type="button" class="flex items-center justify-center hover:bg-gray-200 rounded-lg w-7 h-7"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black">0 pts</span></div>
             </li>
           </ul>
         </div>
@@ -3399,7 +3344,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
 
 exports[`DOM snapshots > Join screen 1`] = `
 "<div><img width="300" src="/src/assets/images/logo.png" alt="" class="logo m-auto">
-  <div class="bg-white border-4 border-b-8 rounded-xl border-black p-8 text-black mt-4">
+  <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-8 mt-4">
     <div class="text-black space-y-3"><input type="text" class="border-4 text-xl font-black border-black rounded-xl px-4 py-2 w-full" placeholder="Jouw naam">
       <p class="text-red-600">Fout</p>
     </div>
@@ -3453,7 +3398,7 @@ exports[`DOM snapshots > pages 3`] = `
   <div class="bg-noise"></div>
   <div class="bg-grid"></div>
   <div><img width="300" src="/src/assets/images/logo.png" alt="" class="logo m-auto">
-    <div class="bg-white border-4 border-b-8 rounded-xl border-black p-8 text-black mt-4">
+    <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-8 mt-4">
       <div class="text-black space-y-3"><input type="text" class="border-4 text-xl font-black border-black rounded-xl px-4 py-2 w-full" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="Lobby code">
         <!--v-if-->
       </div>
