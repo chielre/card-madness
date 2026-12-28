@@ -1,0 +1,23 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AudioStore > preloads a fixed set of howls 1`] = `
+[
+  "countdown1m.mp3|loop=false|vol=0.35",
+  "countdown_33.mp3|loop=false|vol=0.35",
+  "countdown_52.mp3|loop=false|vol=0.35",
+  "game_1.mp3|loop=false|vol=0.25",
+  "game_2.mp3|loop=false|vol=0.25",
+  "game_end.mp3|loop=false|vol=0.25",
+  "intro_game.mp3|loop=false|vol=0.25",
+  "pop-1.mp3|loop=false|vol=0.35",
+  "pop-2.mp3|loop=false|vol=0.35",
+  "swoosh-1.mp3|loop=false|vol=0.35",
+  "swoosh-2.mp3|loop=false|vol=0.35",
+  "swoosh-3.mp3|loop=false|vol=0.35",
+  "swoosh-4.mp3|loop=false|vol=0.35",
+  "theme.mp3|loop=true|vol=0.25",
+  "waiting_lobby.mp3|loop=true|vol=0.25",
+  "wrap-2.mp3|loop=false|vol=0.35",
+  "wrap_czar.mp3|loop=false|vol=0.35",
+]
+`;
