@@ -1057,3 +1057,12 @@ body {
 
 
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .bg-noise,
+    .bg-grid,
+    .page-main .logo,
+    .madness-pack:hover .pack-background {
+        animation: none;
+    }
+}
