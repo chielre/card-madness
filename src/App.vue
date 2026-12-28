@@ -4,6 +4,7 @@ import { useConnectionStore } from '@/store/ConnectionStore'
 import { useAudioStore } from '@/store/AudioStore'
 import { useLobbyStore } from '@/store/LobbyStore'
 import { devFlag, flag } from '@/utils/env'
+import { onPageEnter, onPageLeave } from '@/utils/pageTransition'
 
 import SettingsModal from '@/components/modals/SettingsModal.vue'
 import ConfirmModal from '@/components/modals/ConfirmModal.vue'
@@ -98,7 +99,11 @@ onMounted(() => {
     <ConnectionError v-else-if="!isConnecting && !isConnected" />
 
     <main v-else class="flex-1 min-h-screen overflow-hidden">
-        <RouterView />
+        <RouterView v-slot="{ Component }">
+            <Transition :css="false" mode="out-in" @enter="onPageEnter" @leave="onPageLeave">
+                <component :is="Component" />
+            </Transition>
+        </RouterView>
         <SettingsModal />
         <ConfirmModal />
 
