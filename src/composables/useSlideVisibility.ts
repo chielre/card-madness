@@ -1,4 +1,4 @@
-import { ref, type Ref } from "vue"
+import { getCurrentInstance, onBeforeUnmount, ref, type Ref } from "vue"
 import gsap from "gsap"
 
 export function useSlideVisibility(elRef: Ref<HTMLElement | null>, opts: { axis: "x" | "y"; offset: number }) {
@@ -29,6 +29,10 @@ export function useSlideVisibility(elRef: Ref<HTMLElement | null>, opts: { axis:
             })
         }
     }
+
+    if (getCurrentInstance()) onBeforeUnmount(() => {
+        if (elRef.value) gsap.killTweensOf(elRef.value)
+    })
 
     return { visible, setVisible }
 }
