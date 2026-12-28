@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, nextTick, onBeforeUnmount } from 'vue'
 import gsap from 'gsap'
-import '@/utils/gsap'
+import { motion } from '@/utils/gsap'
 
 const props = withDefaults(defineProps<{
   closeOnOverlay?: boolean
@@ -56,13 +56,12 @@ function close() {
 
   tl = gsap
     .timeline()
-    .fromTo(modalRef.value, { opacity: 1, scale: 1 }, { opacity: 0, scale: 0, duration: 1, ease: 'readyBounce' }, 0)
-    .to(modalBackdropRef.value, { opacity: 0, visibility: 0, duration: 0.1, ease: 'power1.out' }, 0)
-    .fromTo(modalWrapper.value, { opacity: 1 }, { opacity: 0, duration: 0.2, ease: 'power1.out' }, 0)
+    .to(modalRef.value, { opacity: 0, scale: 0.8, ...motion.exit }, 0)
+    .to(modalWrapper.value, { opacity: 0, ...motion.exit }, 0)
     .call(() => {
       isVisible.value = false
       tl = null
-    }, [], 0.2)
+    })
 }
 
 function onOverlayClick() {
