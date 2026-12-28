@@ -112,3 +112,13 @@ export const lobbyListEntry = (game: Room) => ({
     language: game.language,
 })
 
+export const adminLobbyView = (game: Room) => ({
+    lobbyId: game.lobbyId,
+    phase: game.phase,
+    visibility: game.settings.visibility,
+    maxPlayers: game.settings.maxPlayers,
+    host: game.host,
+    createdAt: game.createdAt,
+    packs: game.selectedPacks ?? [],
+    players: game.players.map((p) => ({ id: p.id, name: p.name, isBot: !!p.isBot, points: p.points })),
+})

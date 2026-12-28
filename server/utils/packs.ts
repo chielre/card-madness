@@ -40,6 +40,6 @@ export const getPackById = (id: string) => {
 
 export const packExists = (id: string) => !!getPackById(id)
 
-export const _resetPacksCache = () => {
+export const clearPacksCache = () => {
     _packs = null
 }

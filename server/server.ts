@@ -4,6 +4,7 @@ import dotenv from "dotenv"
 
 import { games, socketRooms } from './state/store.js'
 import { registerHandlers } from './io/registerHandlers.js'
+import { registerAdminNamespace } from './io/admin.handlers.js'
 import { startConsole } from './console.js'
 import { createMonitoring } from "./utils/monitoring.js"
 import { updatePacksOnStart } from "./services/PackService.js"
@@ -11,6 +12,7 @@ import { stopAllBotLoops } from "./services/botService.js"
 import { clearAllTimers } from "./utils/timers.js"
 import { createOriginCheck } from "./utils/origins.js"
 import { envFlag, isDevStage } from "./utils/env.js"
+import { ADMIN_TOKEN_MIN_LENGTH, RESTART_DELAY_MS, RESTART_EXIT_CODE } from "./config/admin.js"
 
 dotenv.config({ path: "../.env", quiet: true })
 
@@ -25,12 +27,16 @@ const environment = {
     METRICS_HOST: process.env.METRICS_HOST || "127.0.0.1",
     METRICS_PORT: Number(process.env.METRICS_PORT || 9100),
     CONSOLE_INTERVAL: Number(process.env.CONSOLE_INTERVAL || 1000),
+    ADMIN_TOKEN: (process.env.ADMIN_TOKEN ?? "").trim(),
 }
 
 await updatePacksOnStart()
 
 const originCheck = createOriginCheck(environment.WS_ORIGINS, { dev: isDevStage() })
 if (originCheck.warning) console.warn(originCheck.warning)
+
+const adminToken = environment.ADMIN_TOKEN.length >= ADMIN_TOKEN_MIN_LENGTH ? environment.ADMIN_TOKEN : null
+if (environment.ADMIN_TOKEN && !adminToken) console.warn(`ADMIN_TOKEN is shorter than ${ADMIN_TOKEN_MIN_LENGTH} characters, the admin panel stays disabled`)
 
 const httpServer = createServer()
 const io = new Server(httpServer, {
@@ -53,18 +59,30 @@ io.on('connection', (socket) => {
     registerHandlers({ io, socket, games, socketRooms })
 })
 
-httpServer.listen(environment.WS_PORT, environment.WS_HOST)
-
 const consoleTimer = startConsole({ io, games, intervalMs: environment.CONSOLE_INTERVAL })
 
-const shutdown = (signal: string) => {
-    console.log(`${signal} received, shutting down`)
+const shutdown = (reason: string, exitCode = 0) => {
+    console.log(`${reason}, shutting down`)
     clearInterval(consoleTimer)
     monitoring?.stop()
     stopAllBotLoops()
     clearAllTimers()
-    io.close(() => process.exit(0))
-    setTimeout(() => process.exit(0), 3000).unref()
+    io.close(() => process.exit(exitCode))
+    setTimeout(() => process.exit(exitCode), 3000).unref()
 }
-process.once("SIGINT", () => shutdown("SIGINT"))
-process.once("SIGTERM", () => shutdown("SIGTERM"))
+
+registerAdminNamespace({
+    io,
+    games,
+    socketRooms,
+    token: adminToken,
+    restart: () => {
+        setTimeout(() => shutdown("Restart requested from the admin panel", RESTART_EXIT_CODE), RESTART_DELAY_MS)
+        return RESTART_EXIT_CODE
+    },
+})
+
+httpServer.listen(environment.WS_PORT, environment.WS_HOST)
+
+process.once("SIGINT", () => shutdown("SIGINT received"))
+process.once("SIGTERM", () => shutdown("SIGTERM received"))

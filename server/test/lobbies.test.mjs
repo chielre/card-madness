@@ -1,6 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { startServer, client, ack, closeAll } from './helpers.mjs'
+import { io } from 'socket.io-client'
+import { startServer, client, ack, waitFor, closeAll, sleep } from './helpers.mjs'
+
+const ADMIN_TOKEN = 'test-admin-token-0123456789'
+
+const adminClient = (url, token) => new Promise((resolve, reject) => {
+    const s = io(`${url}/admin`, { transports: ['websocket'], reconnection: false, forceNew: true, auth: { token } })
+    s.on('connect', () => resolve(s))
+    s.on('connect_error', (err) => { s.close(); reject(err) })
+})
 
 test('lobby visibility, password and max players', async (t) => {
     const server = await startServer()
@@ -88,4 +97,94 @@ test('room:create can set a password lobby at once', async (t) => {
     const res = await ack(a, 'room:create', { hostName: 'A', settings: { visibility: 'password' }, password: 'pw' })
     assert.equal(res.settings.visibility, 'password')
     assert.equal((await ack(b, 'room:join', { lobbyId: res.lobbyId, name: 'B', password: 'pw' })).lobbyId, res.lobbyId)
+})
+
+test('admin namespace', async (t) => {
+    await t.test('disabled without ADMIN_TOKEN', async () => {
+        const server = await startServer({ env: { ADMIN_TOKEN: '' } })
+        t.after(() => server.stop())
+        await assert.rejects(adminClient(server.url, ''), /unauthorized/)
+        await assert.rejects(adminClient(server.url, ADMIN_TOKEN), /unauthorized/)
+    })
+
+    await t.test('disabled with a too short ADMIN_TOKEN', async () => {
+        const server = await startServer({ env: { ADMIN_TOKEN: 'short' } })
+        t.after(() => server.stop())
+        await assert.rejects(adminClient(server.url, 'short'), /unauthorized/)
+    })
+
+    const server = await startServer({ env: { ADMIN_TOKEN } })
+    t.after(() => server.stop())
+
+    await t.test('a wrong or missing token is refused with the same error', async () => {
+        await assert.rejects(adminClient(server.url, 'nope'), /unauthorized/)
+        await assert.rejects(adminClient(server.url, undefined), /unauthorized/)
+        await assert.rejects(adminClient(server.url, `${ADMIN_TOKEN}x`), /unauthorized/)
+    })
+
+    const admin = await adminClient(server.url, ADMIN_TOKEN)
+    const a = await client(server.url)
+    const b = await client(server.url)
+    t.after(() => closeAll(admin, a, b))
+    const { lobbyId } = await ack(a, 'room:create', { hostName: 'A', language: 'en' })
+    await ack(b, 'room:join', { lobbyId, name: 'B', language: 'en' })
+
+    await t.test('player sockets cannot use admin events', async () => {
+        const res = await Promise.race([ack(a, 'admin:overview', {}, 500).catch(() => 'timeout'), sleep(600).then(() => 'timeout')])
+        assert.equal(res, 'timeout')
+    })
+
+    await t.test('overview lists lobbies, sockets and stats', async () => {
+        const res = await ack(admin, 'admin:overview', {})
+        const lobby = res.lobbies.find((l) => l.lobbyId === lobbyId)
+        assert.deepEqual(lobby.players.map((p) => p.name), ['A', 'B'])
+        assert.equal(lobby.host, a.id)
+        assert.equal(lobby.visibility, 'private')
+        assert.ok(lobby.createdAt > 0)
+        const sock = res.sockets.find((s) => s.id === a.id)
+        assert.deepEqual(sock.lobbies, [lobbyId])
+        assert.equal(sock.transport, 'websocket')
+        assert.ok(!res.sockets.some((s) => s.id === admin.id))
+        assert.ok(res.stats.memory.heapUsed > 0)
+        assert.equal(res.stats.lobbyCount, 1)
+        assert.equal(typeof res.stats.gcAvailable, 'boolean')
+    })
+
+    await t.test('kick a player', async () => {
+        const kicked = waitFor(b, 'room:kicked')
+        assert.deepEqual(await ack(admin, 'admin:player-kick', { lobbyId, playerId: b.id }), { ok: true })
+        assert.equal((await kicked).lobbyId, lobbyId)
+        assert.equal((await ack(admin, 'admin:player-kick', { lobbyId, playerId: b.id })).error, 'player_not_found')
+    })
+
+    await t.test('create an empty public lobby; the first joiner becomes host', async () => {
+        const res = await ack(admin, 'admin:lobby-create', { settings: { visibility: 'public', maxPlayers: 4 } })
+        assert.equal(res.ok, true)
+        assert.equal(res.lobby.players.length, 0)
+        const listed = (await ack(b, 'room:list', {})).lobbies.find((l) => l.lobbyId === res.lobby.lobbyId)
+        assert.equal(listed.maxPlayers, 4)
+        const joined = await ack(b, 'room:join', { lobbyId: res.lobby.lobbyId, name: 'B' })
+        assert.equal(joined.host, b.id)
+    })
+
+    await t.test('close a lobby: players are told and removed', async () => {
+        const closed = waitFor(a, 'room:closed')
+        assert.deepEqual(await ack(admin, 'admin:lobby-close', { lobbyId }), { ok: true })
+        assert.equal((await closed).lobbyId, lobbyId)
+        assert.equal((await ack(a, 'room:exists', { lobbyId })).error, 'not_found')
+        const overview = await ack(admin, 'admin:overview', {})
+        assert.deepEqual(overview.sockets.find((s) => s.id === a.id).lobbies, [])
+    })
+
+    await t.test('cache clear and gc', async () => {
+        assert.deepEqual(await ack(admin, 'admin:cache-clear', {}), { ok: true })
+        assert.equal((await ack(admin, 'admin:gc', {})).error, 'gc_unavailable')
+    })
+
+    await t.test('restart exits with the restart code', async () => {
+        const res = await ack(admin, 'admin:restart', {})
+        assert.deepEqual(res, { ok: true, exitCode: 75 })
+        const { code } = await server.exited
+        assert.equal(code, 75)
+    })
 })
