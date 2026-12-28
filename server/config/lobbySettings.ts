@@ -1,3 +1,6 @@
+export const LOBBY_VISIBILITIES = ['public', 'password', 'private'] as const
+export type LobbyVisibility = typeof LOBBY_VISIBILITIES[number]
+
 export const LOBBY_SETTINGS_LIMITS = {
     roundTimeMinMs: 40_000,
     roundTimeMaxMs: 120_000,
@@ -9,6 +12,9 @@ export const LOBBY_SETTINGS_LIMITS = {
     czarRatingTimeMaxMs: 120_000,
     selectionLockTimeMinMs: 2_000,
     selectionLockTimeMaxMs: 20_000,
+    maxPlayersMin: 3,
+    maxPlayersMax: 15,
+    passwordMaxLength: 64,
 } as const
 
 export const DEFAULT_LOBBY_SETTINGS = {
@@ -20,6 +26,8 @@ export const DEFAULT_LOBBY_SETTINGS = {
     czarRatingEnabled: true,
     czarRatingTimeMs: 30_000,
     selectionLockTimeMs: 10_000,
+    visibility: 'private' as LobbyVisibility,
+    maxPlayers: 10,
 }
 
 type LobbySettingsInput = {
@@ -31,6 +39,8 @@ type LobbySettingsInput = {
     czarRatingEnabled?: boolean
     czarRatingTimeMs?: number
     selectionLockTimeMs?: number
+    visibility?: unknown
+    maxPlayers?: number
 } | null | undefined
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
@@ -42,6 +52,9 @@ const toNumber = (value, fallback) => {
     const next = Number(value)
     return Number.isFinite(next) ? next : fallback
 }
+
+const toVisibility = (value): LobbyVisibility =>
+    LOBBY_VISIBILITIES.includes(value) ? value : DEFAULT_LOBBY_SETTINGS.visibility
 
 const normalizeMs = (value, fallback, min, max) =>
     clamp(Math.round(toNumber(value, fallback)), min, max)
@@ -79,5 +92,12 @@ export const normalizeLobbySettings = (settings?: LobbySettingsInput) => ({
         DEFAULT_LOBBY_SETTINGS.selectionLockTimeMs,
         LOBBY_SETTINGS_LIMITS.selectionLockTimeMinMs,
         LOBBY_SETTINGS_LIMITS.selectionLockTimeMaxMs
+    ),
+    visibility: toVisibility(settings?.visibility),
+    maxPlayers: normalizeMs(
+        settings?.maxPlayers,
+        DEFAULT_LOBBY_SETTINGS.maxPlayers,
+        LOBBY_SETTINGS_LIMITS.maxPlayersMin,
+        LOBBY_SETTINGS_LIMITS.maxPlayersMax
     ),
 })

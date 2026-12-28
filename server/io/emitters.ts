@@ -1,4 +1,4 @@
-import { getCurrentRound } from '../services/gameService.js'
+import { getCurrentRound, isJoinable } from '../services/gameService.js'
 import { phaseTimers, roundTimers } from '../state/store.js'
 import { LOCK_BOOST_COOLDOWN_MS } from '../config/player.js'
 import { POINTS_CARD_SWAP_COST, POINTS_CZAR_PICKED, POINTS_CZAR_RATING_BONUS, POINTS_CZAR_SELECT } from '../config/points.js'
@@ -99,3 +99,16 @@ export const buildLobbySnapshot = (game: Room, viewerId: string) => {
         hand: myCards,
     }
 }
+
+export const lobbyListEntry = (game: Room) => ({
+    lobbyId: game.lobbyId,
+    visibility: game.settings.visibility,
+    phase: game.phase,
+    started: game.phase !== 'lobby',
+    joinable: isJoinable(game),
+    playerCount: game.players.length,
+    maxPlayers: game.settings.maxPlayers,
+    packs: game.selectedPacks ?? [],
+    language: game.language,
+})
+
