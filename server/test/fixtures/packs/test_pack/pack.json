@@ -1,0 +1,10 @@
+{
+  "name": "Test",
+  "language": {
+    "fallback": "en",
+    "supported_languages": [
+      "en",
+      "nl"
+    ]
+  }
+}
