@@ -10,6 +10,6 @@ const ui = useUiStore()
 <template>
     <div class="p-4 flex-1 flex items-center justify-end gap-4">
         <BaseButton size="md" color="pink" @click="ui.openSettings" icon="Cog"></BaseButton>
-        <BaseButton size="md" color="pink" icon="Logout" @click="lobby.confirmLeaveLobby"></BaseButton>
+        <BaseButton size="md" color="pink" icon="Logout" :title="$t('leave_lobby_action')" :aria-label="$t('leave_lobby_action')" @click="lobby.confirmLeaveLobby"></BaseButton>
     </div>
 </template>
