@@ -14,10 +14,12 @@ const props = withDefaults(
     options: SelectOption[]
     disabled?: boolean
     name?: string
+    size?: "sm" | "md"
   }>(),
   {
     disabled: false,
     name: "select",
+    size: "md",
   }
 )
 
@@ -44,7 +46,9 @@ const value = computed<string>({
       v-model="value"
       :name="name"
       :disabled="disabled"
-      class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50"
+      :class="size === 'sm'
+        ? 'w-full appearance-none bg-white border-2 border-b-4 border-black rounded-xl px-3 py-2 pr-10 font-bold text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50'
+        : 'w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50'"
     >
       <option
         v-for="option in options"
