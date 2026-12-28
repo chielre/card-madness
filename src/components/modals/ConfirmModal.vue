@@ -3,6 +3,7 @@ import { watch, ref } from 'vue'
 
 import BaseModal from '@/components/ui/BaseModal.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import ModalHeader from '@/components/ui/ModalHeader.vue'
 import { useUiStore } from '@/store/UiStore'
 
 const ui = useUiStore()
@@ -23,10 +24,7 @@ const onConfirm = () => ui.resolveConfirm(true)
 
 <template>
   <BaseModal ref="modalRef" :close-on-overlay="false" @request-close="onCancel">
-    <div class="flex items-center justify-between">
-      <h3 class="text-2xl font-black">{{ ui.confirmTitle }}</h3>
-      <BaseButton icon="Close" size="sm" @click="onCancel"></BaseButton>
-    </div>
+    <ModalHeader :title="ui.confirmTitle" @close="onCancel" />
 
     <p v-if="ui.confirmMessage" class="mt-4 text-lg text-gray-700">
       {{ ui.confirmMessage }}

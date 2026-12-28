@@ -31,7 +31,12 @@ const routes: RouteRecordRaw[] = [
         name: 'error',
         component: ConnectionError,
     },
-    ...(import.meta.env.STAGE === 'development' ? [{ path: '/dev', name: 'dev', component: () => import('@/pages/Dev.vue') }] : []),
+    ...(import.meta.env.STAGE === 'development'
+        ? [
+            { path: '/dev', name: 'dev', component: () => import('@/pages/Dev.vue') },
+            { path: '/dev/ui', name: 'dev-ui', component: () => import('@/pages/DevUi.vue') },
+        ]
+        : []),
 ]
 
 const router = createRouter({
