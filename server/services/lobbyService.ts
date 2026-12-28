@@ -51,3 +51,20 @@ export const leaveOtherLobbies = ({ io, games, socketRooms, socketId, keepLobbyI
         if (lobbyId !== keepLobbyId) removePlayerFromLobby({ io, games, socketRooms, lobbyId, playerId: socketId })
     }
 }
+
+export const closeLobby = ({ io, games, socketRooms, lobbyId }: {
+    io: any, games: Games, socketRooms: Map<string, Set<string>>, lobbyId: string
+}) => {
+    const game = games.get(lobbyId)
+    if (!game) return { error: 'not_found' }
+
+    io.to(lobbyId).emit('room:closed', { lobbyId })
+    for (const player of game.players) {
+        trackLeave(socketRooms, player.id, lobbyId)
+        io.sockets.sockets.get(player.id)?.leave(lobbyId)
+    }
+    games.delete(lobbyId)
+    clearLobbyTimers(lobbyId)
+    stopBotLoop(lobbyId)
+    return { ok: true }
+}

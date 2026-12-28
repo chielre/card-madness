@@ -3,7 +3,7 @@ import { RATE_LIMITS } from '../config/limits.js'
 export type Ack = (response: unknown) => void
 export type Handler = (payload: Record<string, any>, reply: Ack) => unknown
 
-const createTokenBucket = ({ perSecond, burst }: { perSecond: number, burst: number }) => {
+export const createTokenBucket = ({ perSecond, burst }: { perSecond: number, burst: number }) => {
     let tokens = burst
     let last = Date.now()
     return () => {

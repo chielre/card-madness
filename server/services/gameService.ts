@@ -12,7 +12,7 @@ import { pickRandom, pickRandomDistinct, secureRandomInt } from '../utils/random
 import { POINTS_CZAR_PICKED, POINTS_CZAR_SELECT, POINTS_CARD_SWAP_COST, POINTS_CZAR_RATING_BONUS } from '../config/points.js'
 import { normalizeLobbySettings } from '../config/lobbySettings.js'
 import { DEFAULT_LANGUAGE, HAND_SIZE, SUPPORTED_LANGUAGES } from '../config/cards.js'
-import { LOBBY_CODE_ATTEMPTS, MAX_LOBBIES, MAX_PLAYERS_PER_LOBBY } from '../config/limits.js'
+import { LOBBY_CODE_ATTEMPTS, LOBBY_LIST_MAX_ENTRIES, MAX_LOBBIES } from '../config/limits.js'
 import type { Games, Phase, Room, RoundState } from '../types/Room.js'
 import type { RoomPlayer } from '../types/Player.js'
 import type { BaseCard, PlayerSelectedCardEntry } from '../types/Cards.js'
@@ -113,26 +113,32 @@ const getBoardContext = (games: Games, lobbyId: string, playerId: string) => {
     return { game, round, player }
 }
 
-export const createGame = ({ games, hostId, hostName, language, settings }: {
-    games: Games, hostId: string, hostName: string, language?: unknown, settings?: unknown
+const withoutUnprotectedPassword = (settings: Room['settings'], passwordHash: string | null) =>
+    settings.visibility === 'password' && !passwordHash ? { ...settings, visibility: 'private' as const } : settings
+
+export const createGame = ({ games, hostId = null, hostName = '', language, settings, passwordHash = null }: {
+    games: Games, hostId?: string | null, hostName?: string, language?: unknown, settings?: unknown, passwordHash?: string | null
 }) => {
     if (games.size >= MAX_LOBBIES) return { error: 'server_full' }
     const lobbyId = createUniqueLobbyCode(games)
     if (!lobbyId) return { error: 'server_full' }
 
-    const host = newPlayer({ id: hostId, name: hostName, language: language as string })
+    const host = hostId ? newPlayer({ id: hostId, name: hostName, language: language as string }) : null
+    const normalized = normalizeLobbySettings(settings as any)
     const game: Room = {
         lobbyId,
-        host: hostId,
-        players: [host],
-        language: host.language,
+        host: host?.id ?? null,
+        players: host ? [host] : [],
+        language: host?.language ?? normalizeLanguage(language),
         phase: 'lobby',
         currentRound: 0,
         gameRound: 0,
         czarQueue: [],
         rounds: {},
         selectedPacks: [],
-        settings: normalizeLobbySettings(settings as any),
+        settings: withoutUnprotectedPassword(normalized, passwordHash),
+        passwordHash: normalized.visibility === 'password' ? passwordHash : null,
+        createdAt: Date.now(),
     }
     games.set(lobbyId, game)
     return { game }
@@ -146,13 +152,25 @@ export const joinGame = ({ games, lobbyId, player }: {
 
     const existing = findPlayer(game, player.id)
     if (existing) return { game, player: existing, alreadyJoined: true }
-    if (game.players.length >= MAX_PLAYERS_PER_LOBBY) return { error: 'lobby_full' }
+    if (game.players.length >= game.settings.maxPlayers) return { error: 'lobby_full' }
 
     const eligibleFromRound = ACTIVE_TURN_PHASES.has(game.phase) && game.currentRound > 0 ? game.currentRound + 1 : 1
     const joined = newPlayer(player, eligibleFromRound)
     game.players.push(joined)
+    if (!game.host && !joined.isBot) game.host = joined.id
     return { game, player: joined, alreadyJoined: false }
 }
+
+export const isPasswordProtected = (game: Room) => game.settings.visibility === 'password' && !!game.passwordHash
+
+export const isJoinable = (game: Room) =>
+    (game.settings.keepLobbyOpen || game.phase === 'lobby') && game.players.length < game.settings.maxPlayers
+
+export const getListedLobbies = (games: Games) =>
+    [...games.values()]
+        .filter((game) => game.settings.visibility === 'public' || isPasswordProtected(game))
+        .sort((a, b) => Number(a.phase !== 'lobby') - Number(b.phase !== 'lobby') || b.createdAt - a.createdAt)
+        .slice(0, LOBBY_LIST_MAX_ENTRIES)
 
 export const leaveGame = ({ games, lobbyId, playerId }: { games: Games, lobbyId: string, playerId: string }) => {
     const game = games.get(lobbyId)
@@ -214,11 +232,18 @@ export const setPlayerLanguage = ({ games, lobbyId, playerId, language }: { game
     return { game, player }
 }
 
-export const updateLobbySettings = ({ games, lobbyId, settings }: { games: Games, lobbyId: string, settings: object }) => {
+export const updateLobbySettings = ({ games, lobbyId, settings, passwordHash }: {
+    games: Games, lobbyId: string, settings: object, passwordHash?: string
+}) => {
     const game = games.get(lobbyId)
     if (!game) return { error: 'not_found' }
 
-    game.settings = normalizeLobbySettings({ ...game.settings, ...settings })
+    const next = normalizeLobbySettings({ ...game.settings, ...settings })
+    const nextHash = next.visibility !== 'password' ? null : passwordHash ?? game.passwordHash
+    if (next.visibility === 'password' && !nextHash) return { error: 'password_required' }
+
+    game.settings = next
+    game.passwordHash = nextHash
     return { game, settings: game.settings }
 }
 

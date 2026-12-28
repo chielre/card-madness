@@ -36,4 +36,11 @@ describe('normalizeLobbySettings', () => {
         expect(s.cardSwapEnabled).toBe(false)
         expect(s.czarRatingEnabled).toBe(false)
     })
+
+    it('normalizes visibility and max players', () => {
+        expect(normalizeLobbySettings({ visibility: 'nope' as never }).visibility).toBe('private')
+        expect(normalizeLobbySettings({ visibility: 'password' }).visibility).toBe('password')
+        expect(normalizeLobbySettings({ maxPlayers: 1 }).maxPlayers).toBe(LOBBY_SETTINGS_LIMITS.maxPlayersMin)
+        expect(normalizeLobbySettings({ maxPlayers: 50 }).maxPlayers).toBe(LOBBY_SETTINGS_LIMITS.maxPlayersMax)
+    })
 })

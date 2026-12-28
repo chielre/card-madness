@@ -132,4 +132,4 @@ const pickFairCard = ({ packIds, cardsOf, isAvailable }: {
     return { pack: packId, card_id: ids[randomInt(ids.length)] }
 }
 
-export const _resetCardsCache = () => cardsCacheByLanguage.clear()
+export const clearCardsCache = () => cardsCacheByLanguage.clear()

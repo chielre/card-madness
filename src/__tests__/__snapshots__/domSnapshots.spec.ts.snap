@@ -168,6 +168,47 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
                         <div class="peer-checked:bg-gray-300 rounded-lg font-bold py-3 px-6 transition-all ease-in-out uppercase">UIT</div>
                       </label></div>
                   </div>
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Zichtbaarheid</h2>
+                      <p class="mt-1 text-sm text-gray-600">Openbare lobbies staan in de lobbylijst. Lobbies met wachtwoord ook, maar daarvoor is jouw wachtwoord nodig. Privé lobbies zijn alleen te joinen met de link of code.</p>
+                    </div>
+                    <div class="relative w-full"><select name="visibility-setting" disabled="" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="public">Openbaar</option>
+                        <option value="password">Wachtwoord</option>
+                        <option value="private">Privé</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
+                  </div>
+                  <!--v-if-->
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Max spelers</h2>
+                      <p class="mt-1 text-sm text-gray-600">Niemand kan meer joinen als de lobby vol is.</p>
+                    </div>
+                    <div class="relative w-full"><select name="max-players-setting" disabled="" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div>
@@ -636,6 +677,47 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
                       </label><label class="text-center cursor-not-allowed"><input type="radio" name="lobby-open-setting" class="peer hidden" disabled="" value="off">
                         <div class="peer-checked:bg-gray-300 rounded-lg font-bold py-3 px-6 transition-all ease-in-out uppercase">UIT</div>
                       </label></div>
+                  </div>
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Zichtbaarheid</h2>
+                      <p class="mt-1 text-sm text-gray-600">Openbare lobbies staan in de lobbylijst. Lobbies met wachtwoord ook, maar daarvoor is jouw wachtwoord nodig. Privé lobbies zijn alleen te joinen met de link of code.</p>
+                    </div>
+                    <div class="relative w-full"><select name="visibility-setting" disabled="" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="public">Openbaar</option>
+                        <option value="password">Wachtwoord</option>
+                        <option value="private">Privé</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
+                  </div>
+                  <!--v-if-->
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Max spelers</h2>
+                      <p class="mt-1 text-sm text-gray-600">Niemand kan meer joinen als de lobby vol is.</p>
+                    </div>
+                    <div class="relative w-full"><select name="max-players-setting" disabled="" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1114,6 +1196,47 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
                       </label><label class="text-center cursor-not-allowed"><input type="radio" name="lobby-open-setting" class="peer hidden" disabled="" value="off">
                         <div class="peer-checked:bg-gray-300 rounded-lg font-bold py-3 px-6 transition-all ease-in-out uppercase">UIT</div>
                       </label></div>
+                  </div>
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Zichtbaarheid</h2>
+                      <p class="mt-1 text-sm text-gray-600">Openbare lobbies staan in de lobbylijst. Lobbies met wachtwoord ook, maar daarvoor is jouw wachtwoord nodig. Privé lobbies zijn alleen te joinen met de link of code.</p>
+                    </div>
+                    <div class="relative w-full"><select name="visibility-setting" disabled="" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="public">Openbaar</option>
+                        <option value="password">Wachtwoord</option>
+                        <option value="private">Privé</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
+                  </div>
+                  <!--v-if-->
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Max spelers</h2>
+                      <p class="mt-1 text-sm text-gray-600">Niemand kan meer joinen als de lobby vol is.</p>
+                    </div>
+                    <div class="relative w-full"><select name="max-players-setting" disabled="" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1600,6 +1723,47 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
                       </label><label class="text-center cursor-not-allowed"><input type="radio" name="lobby-open-setting" class="peer hidden" disabled="" value="off">
                         <div class="peer-checked:bg-gray-300 rounded-lg font-bold py-3 px-6 transition-all ease-in-out uppercase">UIT</div>
                       </label></div>
+                  </div>
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Zichtbaarheid</h2>
+                      <p class="mt-1 text-sm text-gray-600">Openbare lobbies staan in de lobbylijst. Lobbies met wachtwoord ook, maar daarvoor is jouw wachtwoord nodig. Privé lobbies zijn alleen te joinen met de link of code.</p>
+                    </div>
+                    <div class="relative w-full"><select name="visibility-setting" disabled="" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="public">Openbaar</option>
+                        <option value="password">Wachtwoord</option>
+                        <option value="private">Privé</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
+                  </div>
+                  <!--v-if-->
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Max spelers</h2>
+                      <p class="mt-1 text-sm text-gray-600">Niemand kan meer joinen als de lobby vol is.</p>
+                    </div>
+                    <div class="relative w-full"><select name="max-players-setting" disabled="" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2114,6 +2278,47 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
                         <div class="peer-checked:bg-gray-300 rounded-lg font-bold py-3 px-6 transition-all ease-in-out uppercase">UIT</div>
                       </label></div>
                   </div>
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Zichtbaarheid</h2>
+                      <p class="mt-1 text-sm text-gray-600">Openbare lobbies staan in de lobbylijst. Lobbies met wachtwoord ook, maar daarvoor is jouw wachtwoord nodig. Privé lobbies zijn alleen te joinen met de link of code.</p>
+                    </div>
+                    <div class="relative w-full"><select name="visibility-setting" disabled="" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="public">Openbaar</option>
+                        <option value="password">Wachtwoord</option>
+                        <option value="private">Privé</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
+                  </div>
+                  <!--v-if-->
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Max spelers</h2>
+                      <p class="mt-1 text-sm text-gray-600">Niemand kan meer joinen als de lobby vol is.</p>
+                    </div>
+                    <div class="relative w-full"><select name="max-players-setting" disabled="" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div>
@@ -2586,6 +2791,47 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
                         <div class="peer-checked:bg-gray-300 rounded-lg font-bold py-3 px-6 transition-all ease-in-out uppercase">UIT</div>
                       </label></div>
                   </div>
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Zichtbaarheid</h2>
+                      <p class="mt-1 text-sm text-gray-600">Openbare lobbies staan in de lobbylijst. Lobbies met wachtwoord ook, maar daarvoor is jouw wachtwoord nodig. Privé lobbies zijn alleen te joinen met de link of code.</p>
+                    </div>
+                    <div class="relative w-full"><select name="visibility-setting" disabled="" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="public">Openbaar</option>
+                        <option value="password">Wachtwoord</option>
+                        <option value="private">Privé</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
+                  </div>
+                  <!--v-if-->
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Max spelers</h2>
+                      <p class="mt-1 text-sm text-gray-600">Niemand kan meer joinen als de lobby vol is.</p>
+                    </div>
+                    <div class="relative w-full"><select name="max-players-setting" disabled="" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div>
@@ -3041,6 +3287,47 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
                         <div class="peer-checked:bg-gray-300 rounded-lg font-bold py-3 px-6 transition-all ease-in-out uppercase">UIT</div>
                       </label></div>
                   </div>
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Zichtbaarheid</h2>
+                      <p class="mt-1 text-sm text-gray-600">Openbare lobbies staan in de lobbylijst. Lobbies met wachtwoord ook, maar daarvoor is jouw wachtwoord nodig. Privé lobbies zijn alleen te joinen met de link of code.</p>
+                    </div>
+                    <div class="relative w-full"><select name="visibility-setting" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="public">Openbaar</option>
+                        <option value="password">Wachtwoord</option>
+                        <option value="private">Privé</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
+                  </div>
+                  <!--v-if-->
+                  <div class="flex flex-col gap-2 items-start">
+                    <div>
+                      <h2 class="font-bold text-lg">Max spelers</h2>
+                      <p class="mt-1 text-sm text-gray-600">Niemand kan meer joinen als de lobby vol is.</p>
+                    </div>
+                    <div class="relative w-full"><select name="max-players-setting" class="w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50">
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                      </select>
+                      <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black"><svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
+                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"></path>
+                        </svg></div>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div>
@@ -3349,6 +3636,7 @@ exports[`DOM snapshots > Join screen 1`] = `
     </button></div><img width="300" src="/src/assets/images/logo.png" alt="" class="logo m-auto">
   <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-8 mt-4">
     <div class="text-black space-y-3"><input type="text" class="border-4 text-xl font-black border-black rounded-xl px-4 py-2 w-full" placeholder="Jouw naam">
+      <!--v-if-->
       <p class="text-red-600">Fout</p>
     </div>
   </div>
@@ -3406,9 +3694,22 @@ exports[`DOM snapshots > pages 3`] = `
   <div class="fixed top-4 right-4 z-40"><button class="btn btn-animated btn-pink btn-md gap-2 inline-flex items-center justify-center btn-icon-only" title="Terug naar home" aria-label="Terug naar home"><span class="h-5 w-5 material-design-icon home-icon h-5 w-5" aria-hidden="true" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"><!--v-if--></path></svg></span>
       <!--v-if-->
     </button></div>
-  <div><img width="300" src="/src/assets/images/logo.png" alt="" class="logo m-auto">
+  <div class="w-full max-w-2xl px-4"><img width="300" src="/src/assets/images/logo.png" alt="" class="logo m-auto">
     <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-8 mt-4">
-      <div class="text-black space-y-3"><input type="text" class="border-4 text-xl font-black border-black rounded-xl px-4 py-2 w-full" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="Lobby code">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-2xl font-black">Open lobbies</h2><button class="btn btn-animated btn-white btn-sm inline-flex items-center justify-center">
+          <!--v-if-->Vernieuwen
+          <!--v-if-->
+        </button>
+      </div>
+      <div class="max-h-[45vh] overflow-y-auto pr-1">
+        <p class="font-bold text-center py-4">Er zijn nu geen open lobbies. Maak er een aan of join met een code.</p>
+      </div>
+    </div>
+    <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-8 mt-4">
+      <div class="text-black space-y-3">
+        <h2 class="text-xl font-black">Heb je een code?</h2>
+        <form><input type="text" class="border-4 text-xl font-black border-black rounded-xl px-4 py-2 w-full" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="Lobby code"></form>
         <!--v-if-->
       </div>
     </div>

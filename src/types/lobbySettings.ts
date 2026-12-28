@@ -1,5 +1,8 @@
 import { clamp } from "@/utils/math"
 
+export const LOBBY_VISIBILITIES = ["public", "password", "private"] as const
+export type LobbyVisibility = typeof LOBBY_VISIBILITIES[number]
+
 export const LOBBY_SETTINGS_LIMITS = {
   roundTimeMinMs: 40_000,
   roundTimeMaxMs: 120_000,
@@ -11,6 +14,9 @@ export const LOBBY_SETTINGS_LIMITS = {
   czarRatingTimeMaxMs: 120_000,
   selectionLockTimeMinMs: 2_000,
   selectionLockTimeMaxMs: 20_000,
+  maxPlayersMin: 3,
+  maxPlayersMax: 15,
+  passwordMaxLength: 64,
 } as const
 
 export type LobbySettings = {
@@ -22,6 +28,8 @@ export type LobbySettings = {
   czarRatingEnabled: boolean
   czarRatingTimeMs: number
   selectionLockTimeMs: number
+  visibility: LobbyVisibility
+  maxPlayers: number
 }
 
 export type LobbySettingsInput = Partial<LobbySettings> | null | undefined
@@ -35,6 +43,8 @@ export const DEFAULT_LOBBY_SETTINGS: LobbySettings = {
   czarRatingEnabled: true,
   czarRatingTimeMs: 30_000,
   selectionLockTimeMs: 10_000,
+  visibility: "private",
+  maxPlayers: 10,
 }
 
 const toNumber = (value: unknown, fallback: number) => {
@@ -44,6 +54,9 @@ const toNumber = (value: unknown, fallback: number) => {
 
 const toBoolean = (value: unknown, fallback: boolean) =>
   typeof value === "boolean" ? value : fallback
+
+const toVisibility = (value: unknown): LobbyVisibility =>
+  LOBBY_VISIBILITIES.includes(value as LobbyVisibility) ? value as LobbyVisibility : DEFAULT_LOBBY_SETTINGS.visibility
 
 const normalizeMs = (value: unknown, fallback: number, min: number, max: number) => {
   const next = Math.round(toNumber(value, fallback))
@@ -85,6 +98,13 @@ export const normalizeLobbySettings = (input?: LobbySettingsInput): LobbySetting
       DEFAULT_LOBBY_SETTINGS.selectionLockTimeMs,
       LOBBY_SETTINGS_LIMITS.selectionLockTimeMinMs,
       LOBBY_SETTINGS_LIMITS.selectionLockTimeMaxMs
+    ),
+    visibility: toVisibility(source.visibility),
+    maxPlayers: normalizeMs(
+      source.maxPlayers,
+      DEFAULT_LOBBY_SETTINGS.maxPlayers,
+      LOBBY_SETTINGS_LIMITS.maxPlayersMin,
+      LOBBY_SETTINGS_LIMITS.maxPlayersMax
     ),
   }
 }

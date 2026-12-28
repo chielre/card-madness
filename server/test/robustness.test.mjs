@@ -8,7 +8,7 @@ import {
 } from './helpers.mjs'
 
 const CLIENT_EVENTS = [
-    'room:create', 'room:join', 'room:state', 'room:exists', 'room:leave', 'room:kick', 'room:settings-update',
+    'room:create', 'room:join', 'room:state', 'room:exists', 'room:list', 'room:leave', 'room:kick', 'room:settings-update',
     'room:phase-set', 'packs:update', 'player:ready', 'player:language', 'player:card-selected',
     'player:card-unselected', 'player:card-swap', 'player:card-lock-boost', 'czar:cursor-update',
     'czar:card-selected', 'czar:rating-vote', 'round:next', 'dev:spawn-bot',

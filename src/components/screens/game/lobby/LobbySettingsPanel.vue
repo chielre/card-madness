@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
 import { useLobbyStore } from '@/store/LobbyStore'
 import { buildTimeOptions, useLobbySettingModel, type SelectOption } from '@/composables/useLobbySettingModel'
@@ -8,10 +9,14 @@ import Tab from '@/components/ui/Tab.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import SettingRow from '@/components/ui/SettingRow.vue'
+import TextInput from '@/components/ui/TextInput.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import { LOBBY_SETTINGS_LIMITS, LOBBY_VISIBILITIES, type LobbyVisibility } from '@/types/lobbySettings'
 
 const lobby = useLobbyStore()
 const lobbySettings = computed(() => lobby.settings)
-const { canEditSettings, toggleModel, numberModel } = useLobbySettingModel()
+const { canEditSettings, applyLobbySettings, toggleModel, numberModel } = useLobbySettingModel()
+const { t } = useI18n()
 
 const keepLobbyOpenToggle = toggleModel('keepLobbyOpen')
 const cardSwapEnabledToggle = toggleModel('cardSwapEnabled')
@@ -22,6 +27,52 @@ const selectedCzarPickTimeMs = numberModel('czarPickTimeMs')
 const selectedRoundCount = numberModel('roundCount')
 const selectedSelectionLockTimeMs = numberModel('selectionLockTimeMs')
 const selectedCzarRatingTimeMs = numberModel('czarRatingTimeMs')
+const selectedMaxPlayers = numberModel('maxPlayers')
+
+const visibilityDraft = ref<LobbyVisibility | null>(null)
+const passwordInput = ref('')
+const passwordError = ref('')
+const passwordSaved = ref(false)
+
+const selectedVisibility = computed<LobbyVisibility>({
+    get: () => visibilityDraft.value ?? lobbySettings.value.visibility,
+    set: (value) => {
+        passwordError.value = ''
+        passwordSaved.value = false
+        if (value === 'password' && lobbySettings.value.visibility !== 'password') {
+            visibilityDraft.value = 'password'
+            return
+        }
+        visibilityDraft.value = null
+        void applyLobbySettings({ visibility: value })
+    },
+})
+
+const showPasswordInput = computed(() => canEditSettings.value && selectedVisibility.value === 'password')
+
+const PASSWORD_ERRORS: Record<string, string> = {
+    password_required: 'error_password_required',
+    password_too_long: 'error_password_too_long',
+}
+
+const savePassword = async () => {
+    if (!passwordInput.value || !lobby.lobbyId) return
+    const res = await lobby.updateLobbySettings(lobby.lobbyId, { visibility: 'password' }, passwordInput.value)
+    if (res?.error) {
+        passwordError.value = t(PASSWORD_ERRORS[res.error] ?? 'error_settings_failed')
+        return
+    }
+    visibilityDraft.value = null
+    passwordInput.value = ''
+    passwordError.value = ''
+    passwordSaved.value = true
+}
+
+const visibilityOptions = computed(() => LOBBY_VISIBILITIES.map((value) => ({ value, label: t(`visibility_${value}`) })))
+const maxPlayersOptions: SelectOption[] = Array.from(
+    { length: LOBBY_SETTINGS_LIMITS.maxPlayersMax - LOBBY_SETTINGS_LIMITS.maxPlayersMin + 1 },
+    (_, i) => ({ value: LOBBY_SETTINGS_LIMITS.maxPlayersMin + i, label: `${LOBBY_SETTINGS_LIMITS.maxPlayersMin + i}` }),
+)
 
 const roundTimeOptions = buildTimeOptions([40_000, 60_000, 120_000])
 const czarPickTimeOptions = buildTimeOptions([40_000, 60_000, 120_000])
@@ -81,6 +132,20 @@ onBeforeUnmount(() => {
                     <div class="space-y-5">
                         <SettingRow :title="$t('settings_lobby_open')" :description="$t('settings_lobby_open_description')">
                             <ToggleSwitch class="mt-1" name="lobby-open-setting" v-model="keepLobbyOpenToggle" :disabled="!canEditSettings" />
+                        </SettingRow>
+                        <SettingRow :title="$t('settings_visibility')" :description="$t('settings_visibility_description')">
+                            <BaseSelect v-model="selectedVisibility" :options="visibilityOptions" :disabled="!canEditSettings" name="visibility-setting" />
+                        </SettingRow>
+                        <SettingRow v-if="showPasswordInput" :title="$t('settings_password')" :description="$t('settings_password_description')">
+                            <form class="flex flex-col gap-2" @submit.prevent="savePassword">
+                                <TextInput v-model="passwordInput" type="password" autocomplete="new-password" :maxlength="LOBBY_SETTINGS_LIMITS.passwordMaxLength" :placeholder="$t('settings_password_placeholder')" />
+                                <BaseButton size="sm" :disabled="!passwordInput">{{ $t('settings_password_save') }}</BaseButton>
+                                <p v-if="passwordError" class="text-red-600 text-sm font-bold">{{ passwordError }}</p>
+                                <p v-else-if="passwordSaved" class="text-green-700 text-sm font-bold">{{ $t('settings_password_saved') }}</p>
+                            </form>
+                        </SettingRow>
+                        <SettingRow :title="$t('settings_max_players')" :description="$t('settings_max_players_description')">
+                            <BaseSelect v-model="selectedMaxPlayers" :options="maxPlayersOptions" :disabled="!canEditSettings" name="max-players-setting" />
                         </SettingRow>
                     </div>
                 </Tab>
