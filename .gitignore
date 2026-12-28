@@ -27,3 +27,8 @@ packs/**
 *.njsproj
 *.sln
 *.sw?
+
+CLAUDE.md
+
+# local docs
+docs/
