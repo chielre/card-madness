@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BaseButton from '@/components/ui/BaseButton.vue'
 import AppLogo from '@/components/layout/AppLogo.vue'
+import HomeButton from '@/components/layout/HomeButton.vue'
 import Panel from '@/components/ui/Panel.vue'
 import TextInput from '@/components/ui/TextInput.vue'
 
@@ -14,6 +15,7 @@ const emit = defineEmits<{ join: []; 'update:nameInput': [value: string] }>()
 
 <template>
     <div>
+        <HomeButton />
         <AppLogo class="logo m-auto" />
 
         <Panel class="mt-4">

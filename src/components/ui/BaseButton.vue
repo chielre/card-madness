@@ -9,6 +9,7 @@ import ScaleBalance from 'vue-material-design-icons/ScaleBalance.vue'
 import Minus from 'vue-material-design-icons/Minus.vue'
 import Logout from 'vue-material-design-icons/Logout.vue'
 import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
+import Home from 'vue-material-design-icons/Home.vue'
 
 
 type ButtonType = 'animated' | 'block'
@@ -20,7 +21,7 @@ const props = withDefaults(defineProps<{
   color?: ButtonColor
   size?: ButtonSize
   disabled?: boolean
-  icon?: 'Plus' | 'Close' | 'Minus' | 'ScaleBalance' | 'Github' | 'Cog' | 'Logout' | 'ContentCopy'
+  icon?: 'Plus' | 'Close' | 'Minus' | 'ScaleBalance' | 'Github' | 'Cog' | 'Logout' | 'ContentCopy' | 'Home'
   iconPosition?: 'left' | 'right'
   iconClass?: string
 }>(), {
@@ -44,7 +45,8 @@ const icons = {
   Close,
   Minus,
   Logout,
-  ContentCopy
+  ContentCopy,
+  Home,
 } as const
 
 const Icon = computed(() => (props.icon ? icons[props.icon] : null))
