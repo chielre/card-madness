@@ -4,7 +4,6 @@ import fsSync from "node:fs"
 import path from "node:path"
 import os from "node:os"
 import https from "node:https"
-import { spawn } from "node:child_process"
 import chalk from "chalk"
 import dotenv from "dotenv"
 
@@ -12,28 +11,27 @@ dotenv.config({ path: path.resolve(process.cwd(), ".env"), quiet: true })
 
 const COMMUNITY_PACKS_SOURCE_URL = "https://codeload.github.com/chielre/card-madness-packs/tar.gz/main"
 const TRUTHY = new Set(["1", "true", "yes", "on"])
+const MAX_REDIRECTS = 5
+const DOWNLOAD_TIMEOUT_MS = 60_000
 
-export function resolvePacksDir(packsDirEnv) {
+export function envFlag(name, fallback = false) {
+  const raw = process.env[name]
+  return raw == null ? fallback : TRUTHY.has(String(raw).trim().toLowerCase())
+}
+
+function resolvePacksDir(packsDirEnv) {
   return path.isAbsolute(packsDirEnv) ? packsDirEnv : path.resolve(process.cwd(), packsDirEnv)
 }
 
-export function getPackFilterConfig() {
-  const includeNsfwRaw = process.env.COMMUNITY_PACKS_DOWNLOAD_INCLUDE_NSFW
-  const onlyCmRaw = process.env.COMMUNITY_PACKS_DOWNLOAD_ONLY_CM
-  const includeDeprecatedRaw = process.env.COMMUNITY_PACKS_DOWNLOAD_DEPRECATED
-  const includeNsfw = includeNsfwRaw == null ? true : TRUTHY.has(String(includeNsfwRaw).toLowerCase())
-  const onlyCm = onlyCmRaw == null ? false : TRUTHY.has(String(onlyCmRaw).toLowerCase())
-  const includeDeprecated = includeDeprecatedRaw == null ? false : TRUTHY.has(String(includeDeprecatedRaw).toLowerCase())
-
-  return { includeNsfw, onlyCm, includeDeprecated }
+function getPackFilterConfig() {
+  return {
+    includeNsfw: envFlag("COMMUNITY_PACKS_DOWNLOAD_INCLUDE_NSFW", true),
+    onlyCm: envFlag("COMMUNITY_PACKS_DOWNLOAD_ONLY_CM"),
+    includeDeprecated: envFlag("COMMUNITY_PACKS_DOWNLOAD_DEPRECATED"),
+  }
 }
 
-export function shouldCleanPacksDir() {
-  const raw = process.env.COMMUNITY_PACKS_DOWNLOAD_CLEAN_DIR
-  return raw == null ? false : TRUTHY.has(String(raw).toLowerCase())
-}
-
-export function createSpinner(label) {
+function createSpinner(label) {
   const frames = ["|", "/", "-", "\\"]
   let index = 0
   let timer = null
@@ -69,35 +67,31 @@ export function logError(err) {
   console.error(chalk.red(err?.message || err))
 }
 
-function downloadFile(url, destPath) {
+function downloadFile(url, destPath, redirectsLeft = MAX_REDIRECTS) {
   return new Promise((resolve, reject) => {
-    const request = https.get(url, (res) => {
+    const request = https.get(url, { timeout: DOWNLOAD_TIMEOUT_MS }, (res) => {
       if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        const nextUrl = new URL(res.headers.location, url).toString()
         res.resume()
-        return resolve(downloadFile(nextUrl, destPath))
+        if (redirectsLeft <= 0) return reject(new Error(`Too many redirects for ${url}`))
+        const nextUrl = new URL(res.headers.location, url).toString()
+        return resolve(downloadFile(nextUrl, destPath, redirectsLeft - 1))
       }
       if (res.statusCode !== 200) {
         res.resume()
         return reject(new Error(`Download failed (${res.statusCode}) for ${url}`))
       }
       const file = fsSync.createWriteStream(destPath)
+      const fail = (err) => {
+        file.destroy()
+        fs.rm(destPath, { force: true }).finally(() => reject(err))
+      }
       res.pipe(file)
+      res.on("error", fail)
+      file.on("error", fail)
       file.on("finish", () => file.close(resolve))
-      file.on("error", reject)
     })
+    request.on("timeout", () => request.destroy(new Error(`Download timed out for ${url}`)))
     request.on("error", reject)
-  })
-}
-
-function runCommand(cmd, args) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, { stdio: "inherit" })
-    child.on("error", reject)
-    child.on("close", (code) => {
-      if (code === 0) resolve()
-      else reject(new Error(`${cmd} exited with code ${code}`))
-    })
   })
 }
 
@@ -161,8 +155,7 @@ async function copyLicense(sourceDir, targetDir) {
   await fs.cp(licensePath, path.join(targetDir, "LICENSE"), { force: true })
 }
 
-async function fetchSource() {
-  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "card-madness-packs-"))
+async function fetchSource(tmpRoot) {
   const archivePath = path.join(tmpRoot, "packs.tar.gz")
   const extractDir = path.join(tmpRoot, "extract")
 
@@ -170,34 +163,30 @@ async function fetchSource() {
   await extractArchive(archivePath, extractDir)
 
   const topEntries = await fs.readdir(extractDir, { withFileTypes: true })
-  const rootDir = topEntries.length === 1 && topEntries[0].isDirectory()
+  return topEntries.length === 1 && topEntries[0].isDirectory()
     ? path.join(extractDir, topEntries[0].name)
     : extractDir
-
-  return { rootDir }
 }
 
 export async function installOrUpdatePacks(packsDirEnv, { label, updateOnly = false, clean } = {}) {
   const packsDir = resolvePacksDir(packsDirEnv)
   const filter = getPackFilterConfig()
-  const enabled = ["1", "true", "yes", "on"].includes(String(process.env.COMMUNITY_PACKS_ENABLED ?? "1").toLowerCase())
 
-  if (!enabled) {
-
+  if (!envFlag("COMMUNITY_PACKS_ENABLED", true)) {
     console.log([
       `${chalk.red.bold('NOTE:')} ${chalk.red('Community packs are disabled')}\n`,
       `To enable community packs set the ${chalk.bgWhite.black.bold('COMMUNITY_PACKS_ENABLED')} variable in your .env file in the root folder of this project to ${chalk.bold('1')} \n`,
     ].join("\n"))
-    process.exit()
+    return false
   }
 
   const spinner = createSpinner(label || "Downloading packs")
   spinner.start()
+  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "card-madness-packs-"))
 
   try {
-    const { rootDir } = await fetchSource()
-    const cleanDir = clean ?? shouldCleanPacksDir()
-    if (cleanDir) {
+    const rootDir = await fetchSource(tmpRoot)
+    if (clean ?? envFlag("COMMUNITY_PACKS_DOWNLOAD_CLEAN_DIR")) {
       spinner.update("Cleaning packs directory")
       await fs.rm(packsDir, { recursive: true, force: true })
     }
@@ -208,8 +197,11 @@ export async function installOrUpdatePacks(packsDirEnv, { label, updateOnly = fa
     if (deprecatedCount > 0) {
       console.log(chalk.yellow(`${deprecatedCount} deprecated pack(s).`))
     }
+    return true
   } catch (err) {
     spinner.fail("Pack install failed")
     throw err
+  } finally {
+    await fs.rm(tmpRoot, { recursive: true, force: true })
   }
 }
