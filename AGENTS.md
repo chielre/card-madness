@@ -75,7 +75,7 @@ A **single `.env` in the repo root** is shared by both sides (see [.env.example]
 - The client reads it via Vite `loadEnv` (only the keys explicitly listed in `vite.config.ts` `define`, plus `VITE_*`).
 - The server reads it via `dotenv.config({ path: "../.env" })` — i.e. relative to `server/`, pointing back at the root file.
 
-Key vars: `SERVER_WS_PORT`/`SERVER_WS_HOST`/`WS_ORIGINS` (CORS), `VITE_WS_SERVER_URL`, `PACKS_DIR`, the `COMMUNITY_PACKS_*` flags, and `DEV_SKIP_*` debug shortcuts. `STAGE=development` unlocks dev behavior.
+Key vars: `SERVER_WS_PORT`/`SERVER_WS_HOST`/`SERVER_WS_ORIGINS` (CORS allow-list; unset = localhost only in development, no browser origins otherwise), `VITE_WS_SERVER_URL`, `PACKS_DIR`, the `COMMUNITY_PACKS_*` flags, and `DEV_SKIP_*` debug shortcuts. `STAGE=development` unlocks dev behavior.
 
 ## Architecture: the big picture
 

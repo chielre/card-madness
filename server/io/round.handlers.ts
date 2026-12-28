@@ -1,70 +1,27 @@
-import { startNextTurn } from '../services/phaseFlowService.js'
-import { transitionPhase } from '../services/phaseService.js'
-import { phaseTimer } from '../utils/timers.js'
-import { finalizeRound, selectCzarCard, recordCzarRatingVote } from '../services/gameService.js'
-import { startCzarRatingFlow, resolveCzarRatingAndBroadcast } from '../services/czarRatingService.js'
+import { recordCzarRatingVote } from '../services/gameService.js'
+import { advanceTurn, completeCzarPick } from '../services/phaseFlowService.js'
+import { resolveCzarRatingAndBroadcast } from '../services/czarRatingService.js'
+import { INVALID, isId, isLobbyId, isPlainObject, isVote } from './validate.js'
+import type { HandlerCtx } from './registerHandlers.js'
 
-const phaseTimerService = phaseTimer()
-
-export const registerRoundsHandlers = ({ io, socket, games, socketRooms }) => {
-    socket.on('round:next', async ({ lobbyId }, cb) => {
-        const game = games.get(lobbyId)
-        if (!game) return cb?.({ error: 'not_found' })
-
-        if (game.phase !== 'czar-result') return cb?.({ error: 'invalid_phase' })
-
-        const currentRound = Number(game.currentRound) || 1
-        const roundState = game.rounds?.[currentRound]
-        if (!roundState) return cb?.({ error: 'round_not_found' })
-
-        if (roundState.cardSelector?.player !== socket.id) {
-            return cb?.({ error: 'not_card_selector' })
-        }
-
-        phaseTimerService.clear(lobbyId)
-        const res = startNextTurn({ io, games, lobbyId })
-        if (res && 'error' in res) return cb?.(res)
-
-        const updated = games.get(lobbyId)
-        if (updated?.phase === 'results') return cb?.({ ok: true, phase: 'results' })
-        cb?.({ ok: true, round: updated?.currentRound ?? null })
+export const registerRoundHandlers = ({ io, socket, on, games }: HandlerCtx) => {
+    on('round:next', ({ lobbyId }, reply) => {
+        if (!isLobbyId(lobbyId)) return reply(INVALID)
+        reply(advanceTurn({ io, games, lobbyId, playerId: socket.id }))
     })
 
-    socket.on('czar:card-selected', async ({ lobbyId, entry }, cb) => {
-        const res = selectCzarCard({ games, lobbyId, playerId: socket.id, entry })
-        if (res.error) return cb?.({ error: res.error })
-
-        const updatedGame = games.get(lobbyId)
-        io.to(lobbyId).emit('board:round-updated', {
-            currentRound: res.round,
-            roundNumber: updatedGame?.currentRound ?? null,
-        })
-        const finalizeRes = await finalizeRound({ games, lobbyId })
-        if (!finalizeRes?.error && finalizeRes?.game?.players?.length) {
-            finalizeRes.game.players.forEach((player) => {
-                io.to(player.id).emit("room:player-cards-updated", { cards: player.white_cards ?? [] })
-            })
-        }
-        phaseTimerService.clear(lobbyId)
-        transitionPhase({ games, io, lobbyId, to: 'czar-result' })
-
-        // start the audience rating (no-op when the setting is off / no audience)
-        startCzarRatingFlow({ io, games, lobbyId })
-        cb?.({ ok: true })
+    on('czar:card-selected', ({ lobbyId, entry }, reply) => {
+        if (!isLobbyId(lobbyId) || !isPlainObject(entry) || !isId(entry.playerId)) return reply(INVALID)
+        reply(completeCzarPick({ io, games, lobbyId, playerId: socket.id, entry: { playerId: entry.playerId } }))
     })
 
-    socket.on('czar:rating-vote', ({ lobbyId, vote }, cb) => {
+    on('czar:rating-vote', ({ lobbyId, vote }, reply) => {
+        if (!isLobbyId(lobbyId) || !isVote(vote)) return reply(INVALID)
         const res = recordCzarRatingVote({ games, lobbyId, playerId: socket.id, vote })
-        if (res.error) return cb?.({ error: res.error })
+        if ('error' in res) return reply(res)
 
-        io.to(lobbyId).emit('czar:rating-voted', {
-            playerId: socket.id,
-            vote,
-            up: res.up,
-            down: res.down,
-        })
-
+        io.to(lobbyId).emit('czar:rating-voted', { playerId: socket.id, vote, up: res.up, down: res.down })
         if (res.allVoted) resolveCzarRatingAndBroadcast({ io, games, lobbyId })
-        cb?.({ ok: true })
+        reply({ ok: true })
     })
 }

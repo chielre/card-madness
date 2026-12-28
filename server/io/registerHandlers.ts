@@ -1,39 +1,30 @@
 import { registerRoomHandlers } from './room.handlers.js'
 import { registerPlayerHandlers } from './player.handlers.js'
 import { registerPacksHandlers } from './packs.handlers.js'
-import { registerRoundsHandlers } from './round.handlers.js'
+import { registerRoundHandlers } from './round.handlers.js'
 import { registerDevHandlers } from './dev.handlers.js'
-import { leaveGame } from '../services/gameService.js'
-import { trackLeave } from '../services/socketRoomService.js'
+import { createSocketOn, type SocketOn } from './safeHandler.js'
+import { leaveOtherLobbies } from '../services/lobbyService.js'
+import { safe } from '../utils/safe.js'
+import type { Games } from '../types/Room.js'
 
-import { roundTimer, phaseTimer } from '../utils/timers.js'
+export type HandlerCtx = {
+    io: any
+    socket: any
+    on: SocketOn
+    games: Games
+    socketRooms: Map<string, Set<string>>
+}
 
-const roundTimerService = roundTimer();
-const roundPhaseService = phaseTimer();
+export const registerHandlers = ({ io, socket, games, socketRooms }: Omit<HandlerCtx, 'on'>) => {
+    const ctx: HandlerCtx = { io, socket, on: createSocketOn(socket), games, socketRooms }
+    registerRoomHandlers(ctx)
+    registerPlayerHandlers(ctx)
+    registerPacksHandlers(ctx)
+    registerRoundHandlers(ctx)
+    registerDevHandlers(ctx)
 
-
-export const registerHandlers = ({ io, socket, games, socketRooms }) => {
-    registerRoomHandlers({ io, socket, games, socketRooms })
-    registerPlayerHandlers({ io, socket, games })
-    registerPacksHandlers({ socket, games })
-    registerRoundsHandlers({ io, socket, games, socketRooms })
-    registerDevHandlers({ io, socket, games })
-
-    socket.on('disconnect', () => {
-        const rooms = socketRooms.get(socket.id)
-        if (!rooms) return
-
-        rooms.forEach(lobbyId => {
-            const res = leaveGame({ games, lobbyId, socketId: socket.id })
-            if (!res) return
-
-            socket.to(lobbyId).emit('room:player-left', { id: socket.id, players: res.game?.players ?? [] })
-            if (res.hostChangedTo) io.to(lobbyId).emit('room:host-changed', { hostId: res.hostChangedTo })
-            if (res.deleted) {
-                roundTimerService.clear(lobbyId)
-                roundPhaseService.clear(lobbyId)
-            }
-            trackLeave(socketRooms, socket.id, lobbyId)
-        })
-    })
+    socket.on('disconnect', safe('disconnect', () => {
+        leaveOtherLobbies({ io, games, socketRooms, socketId: socket.id })
+    }))
 }

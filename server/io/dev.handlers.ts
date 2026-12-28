@@ -1,19 +1,21 @@
-import { emitPlayersUpdated } from './emitters.js'
 import { ensureBotLoop, spawnBotPlayer } from '../services/botService.js'
+import { isDevStage } from '../utils/env.js'
+import { emitPlayersUpdated } from './emitters.js'
+import { INVALID, isLobbyId } from './validate.js'
+import type { HandlerCtx } from './registerHandlers.js'
 
-const isDevEnv = () => process.env.STAGE === 'development'
+export const registerDevHandlers = ({ io, socket, on, games }: HandlerCtx) => {
+    on('dev:spawn-bot', ({ lobbyId, name }, reply) => {
+        if (!isDevStage()) return reply({ error: 'not_allowed' })
+        if (!isLobbyId(lobbyId) || (name !== undefined && typeof name !== 'string')) return reply(INVALID)
+        const game = games.get(lobbyId)
+        if (!game) return reply({ error: 'not_found' })
+        if (game.host !== socket.id) return reply({ error: 'not_host' })
 
-export const registerDevHandlers = ({ io, socket, games }) => {
-    socket.on('dev:spawn-bot', async ({ lobbyId, name }, cb) => {
-        if (!isDevEnv()) return cb?.({ error: 'not_allowed' })
-        if (!lobbyId) return cb?.({ error: 'invalid_payload' })
-
-        const res = await spawnBotPlayer({ games, lobbyId, name })
-        if (res?.error) return cb?.({ error: res.error })
-        if (res?.game) {
-            emitPlayersUpdated({ io, lobbyId, game: res.game })
-        }
+        const res = spawnBotPlayer({ games, lobbyId, name: name?.trim() })
+        if ('error' in res) return reply(res)
+        emitPlayersUpdated(io, res.game)
         ensureBotLoop({ io, games, lobbyId })
-        cb?.({ ok: true, player: res.player })
+        reply({ ok: true, player: res.player })
     })
 }

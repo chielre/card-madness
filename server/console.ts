@@ -1,30 +1,26 @@
 import logUpdate from 'log-update'
 import chalk from 'chalk'
 
-export const startConsole = ({ io, games }) => {
-    const startedAt = Date.now()
+const fmtUptime = (ms: number) => {
+    const s = Math.floor(ms / 1000)
+    const pad = (n: number) => String(n).padStart(2, "0")
+    return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`
+}
 
-    const fmtUptime = (ms) => {
-        const s = Math.floor(ms / 1000)
-        const hh = String(Math.floor(s / 3600)).padStart(2, "0")
-        const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0")
-        const ss = String(s % 60).padStart(2, "0")
 
-        return `${hh}:${mm}:${ss}`
+export const startConsole = ({ io, games, intervalMs = 1000 }) => {
+    if (!process.stdout.isTTY) {
+        console.log("Card Madness server started")
+        return null
     }
-
+    const startedAt = Date.now()
     const updateConsole = () => {
-        const sockets = io.of("/").sockets.size
-        const lobbies = games.size
-        const uptime = fmtUptime(Date.now() - startedAt)
-
         logUpdate([
-            `${chalk.green("●")} ${chalk.bold("Sockets")}: ${sockets}`,
-            `${chalk.cyan("●")} ${chalk.bold("Lobbies")}: ${lobbies}`,
-            `${chalk.yellow("●")} ${chalk.bold("Uptime")}: ${uptime}`,
+            `${chalk.green("●")} ${chalk.bold("Sockets")}: ${io.of("/").sockets.size}`,
+            `${chalk.cyan("●")} ${chalk.bold("Lobbies")}: ${games.size}`,
+            `${chalk.yellow("●")} ${chalk.bold("Uptime")}: ${fmtUptime(Date.now() - startedAt)}`,
         ].join("\n"))
     }
-
     updateConsole()
-    return setInterval(updateConsole, 1000)
+    return setInterval(updateConsole, Math.max(250, intervalMs))
 }
