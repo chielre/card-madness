@@ -4,6 +4,7 @@ import AppLogo from '@/components/layout/AppLogo.vue'
 import HomeButton from '@/components/layout/HomeButton.vue'
 import Panel from '@/components/ui/Panel.vue'
 import TextInput from '@/components/ui/TextInput.vue'
+import { collapseLeave, expandEnter, popEnter, popLeave } from '@/utils/transitionHooks'
 
 withDefaults(defineProps<{
     nameInput: string
@@ -24,11 +25,17 @@ const emit = defineEmits<{ join: []; 'update:nameInput': [value: string]; 'updat
 
             <div class="text-black space-y-3">
                 <TextInput :model-value="nameInput" @update:model-value="(value) => emit('update:nameInput', value)" :placeholder="$t('your_name')" />
-                <TextInput v-if="passwordRequired" :model-value="passwordInput" @update:model-value="(value) => emit('update:passwordInput', value)" type="password" autocomplete="off" :placeholder="$t('lobby_password')" />
+                <Transition :css="false" @enter="expandEnter" @leave="collapseLeave">
+                    <div v-if="passwordRequired">
+                        <TextInput :model-value="passwordInput" @update:model-value="(value) => emit('update:passwordInput', value)" type="password" autocomplete="off" :placeholder="$t('lobby_password')" />
+                    </div>
+                </Transition>
 
 
 
-                <p v-if="errorMessage" class="text-red-600">{{ errorMessage }}</p>
+                <Transition :css="false" @enter="popEnter" @leave="popLeave">
+                    <p v-if="errorMessage" class="text-red-600">{{ errorMessage }}</p>
+                </Transition>
             </div>
 
         </Panel>

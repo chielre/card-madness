@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import gsap from 'gsap'
 import { useI18n } from 'vue-i18n'
 
@@ -13,6 +13,7 @@ import { useRouter } from 'vue-router'
 import { useLobbyStore } from '@/store/LobbyStore'
 import { devFlag } from '@/utils/env'
 import { killTweensWithin, motion, prefersReducedMotion } from '@/utils/gsap'
+import { popEnter, popLeave } from '@/utils/transitionHooks'
 
 const lobby = useLobbyStore()
 const router = useRouter();
@@ -23,7 +24,6 @@ const nameInput = ref('')
 const errorMessage = ref('')
 const isCreating = ref(false)
 const formRef = ref<HTMLElement | null>(null)
-const errorRef = ref<HTMLElement | null>(null)
 
 const shouldSkipName = computed(() => devFlag('DEV_SKIP_NAME'))
 
@@ -56,13 +56,6 @@ function animateFormIn() {
     )
 }
 
-watch(errorMessage, async (message) => {
-    if (!message || prefersReducedMotion()) return
-    await nextTick()
-    if (!errorRef.value) return
-    gsap.fromTo(errorRef.value, { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, ...motion.pop })
-})
-
 onBeforeUnmount(() => killTweensWithin(formRef.value))
 
 onMounted(() => {
@@ -85,7 +78,9 @@ onMounted(() => {
                 <div class="text-black space-y-3">
                     <TextInput v-model="nameInput" :placeholder="$t('your_name')" />
                 </div>
-                <p v-if="errorMessage" ref="errorRef" class="text-red-600">{{ errorMessage }}</p>
+                <Transition :css="false" @enter="popEnter" @leave="popLeave">
+                    <p v-if="errorMessage" class="text-red-600">{{ errorMessage }}</p>
+                </Transition>
             </Panel>
             <div v-if="!shouldSkipName" class="flex mt-4">
                 <BaseButton :disabled="isCreating" @click="createLobby" size="lg">{{ $t('create_game') }}</BaseButton>
