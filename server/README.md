@@ -79,8 +79,17 @@ The server reads the **shared `.env` in the repo root** (`dotenv.config({ path: 
 | `METRICS_ENABLED` | `0` | Start a Prometheus endpoint |
 | `METRICS_HOST` / `METRICS_PORT` | `127.0.0.1` / `9100` | Where `/metrics` is served |
 | `CONSOLE_INTERVAL` | `1000` | Dashboard refresh in ms (only on a terminal) |
+| `ADMIN_TOKEN` | empty | Token for the admin panel (`/admin` page, Socket.IO namespace `/admin`). Empty or shorter than 16 characters = admin disabled. Use a long random string, e.g. `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 
-Hard limits live in `config/limits.ts`: 2000 lobbies, 12 players per lobby, 20 events/s per socket (burst 40), 60 czar-cursor updates/s. A socket is in one lobby at a time.
+Hard limits live in `config/limits.ts`: 2000 lobbies, 20 events/s per socket (burst 40), 60 czar-cursor updates/s, 1 password attempt/s per socket (burst 5), at most 100 lobbies in `room:list`. A socket is in one lobby at a time. Players per lobby is the `maxPlayers` lobby setting (3–15, default 10).
+
+## Lobby visibility
+
+The `visibility` lobby setting is `private` (default), `public` or `password`:
+
+- `private`: only joinable with the link or code, never listed.
+- `public`: listed in `room:list`, anyone may join (only `maxPlayers` applies).
+- `password`: listed, joining needs the host's password (also via link/code). The host sends it with `room:settings-update` (`password` next to `settings`); the server stores only a scrypt hash on the lobby and never sends it back. Switching away from `password` drops the hash. Setting `password` without a password gives `password_required`.
 
 ## Card packs
 
@@ -163,13 +172,14 @@ All payloads are objects that include `lobbyId` (a 5-digit string). Events with 
 
 | Event | Payload | Ack |
 |-------|---------|-----|
-| `room:create` | `{ hostName, language, settings? }` (leaves any other lobby) | `{ lobbyId, phase, host, selectedPacks, settings }` |
-| `room:join` | `{ lobbyId, name, language }` | full state snapshot (`players` without other hands, `myCards`/`hand`, `config.points`) |
-| `room:exists` | `{ lobbyId }` | `{ ok, phase, joinable, keepLobbyOpen, playerCount }` (for the Join page) |
+| `room:create` | `{ hostName, language, settings?, password? }` (leaves any other lobby; `password` is needed for `visibility: 'password'`, otherwise the lobby becomes `private`) | `{ lobbyId, phase, host, selectedPacks, settings }` |
+| `room:join` | `{ lobbyId, name, language, password? }` (`password_required` / `wrong_password` for password lobbies, `lobby_full` at `maxPlayers`) | full state snapshot (`players` without other hands, `myCards`/`hand`, `config.points`) |
+| `room:exists` | `{ lobbyId }` | `{ ok, phase, joinable, keepLobbyOpen, playerCount, maxPlayers, passwordRequired }` (for the Join page) |
+| `room:list` | `{}` | `{ lobbies: [{ lobbyId, visibility, phase, started, joinable, playerCount, maxPlayers, packs, language }] }`: public and password lobbies, not started first, no player names |
 | `room:state` | `{ lobbyId }` (members only) | full state snapshot |
 | `room:leave` | `{ lobbyId }` | `{ ok }` |
 | `room:kick` | `{ lobbyId, playerId }` (host only) | `{ ok }` |
-| `room:settings-update` | `{ lobbyId, settings }` (host, lobby phase) | `{ ok, settings }` |
+| `room:settings-update` | `{ lobbyId, settings, password? }` (host, lobby phase; `password_required`, `password_too_long`) | `{ ok, settings }` |
 | `room:phase-set` | `{ lobbyId, phase, durationMs?, nextPhase? }` (host; `board`/`czar` only with `STAGE=development`) | full state snapshot |
 | `packs:update` | `{ lobbyId, packs: string[] }` (host, lobby phase, installed packs) | `{ ok, packs }` |
 | `player:ready` | `{ lobbyId, ready }` (lobby/starting only) | `{ ok }` |
@@ -192,7 +202,8 @@ All payloads are objects that include `lobbyId` (a 5-digit string). Events with 
 | `room:player-left` | `{ id, players }` (per player: only your own entry has `white_cards`) |
 | `room:players-changed` | `{ players }` (per player: only your own entry has `white_cards`) |
 | `room:host-changed` | `{ hostId }` |
-| `room:kicked` | `{ lobbyId }` (only to the kicked player) |
+| `room:kicked` | `{ lobbyId }` (only to the kicked player; also sent when the admin kicks) |
+| `room:closed` | `{ lobbyId }` (the admin closed the lobby; everyone is removed) |
 | `room:settings-updated` | `{ settings }` |
 | `room:phase-changed` | `{ phase }` |
 | `room:phase-timer` | `{ phase, durationMs, expiresAt }` |
@@ -212,6 +223,22 @@ All payloads are objects that include `lobbyId` (a 5-digit string). Events with 
 | `czar:rating-started` | `{ durationMs, expiresAt, startsInMs }` |
 | `czar:rating-voted` | `{ playerId, vote, up, down }` |
 | `czar:rating-result` | `{ result: 'win' \| 'lose' \| 'tie', up, down, bonus, czarId }` |
+
+## Admin panel
+
+Set `ADMIN_TOKEN` (≥ 16 characters) and open `/admin` in the client. The token is entered once and kept in the browser's localStorage ("Forget token" removes it). The client connects to the Socket.IO namespace `/admin` with `auth: { token }`; the server compares it timing-safe and refuses any other token (or every token when admin is disabled) with the same `unauthorized` connect error. The normal CORS origin check applies too.
+
+| Event (namespace `/admin`) | Payload | Ack |
+|-------|---------|-----|
+| `admin:overview` | `{}` | `{ lobbies: [{ lobbyId, phase, visibility, maxPlayers, host, createdAt, packs, players: [{ id, name, isBot, points }] }], sockets: [{ id, lobbies, connectedAt, transport, address }], stats: { startedAt, uptimeS, node, pid, memory, lobbyCount, socketCount, gcAvailable } }` |
+| `admin:lobby-create` | `{ settings?, password? }` | `{ ok, lobby }`: a lobby without players; the first human who joins becomes host. It stays until it is closed or its last human leaves |
+| `admin:lobby-close` | `{ lobbyId }` | `{ ok }`, players get `room:closed` |
+| `admin:player-kick` | `{ lobbyId, playerId }` | `{ ok }`, the player gets `room:kicked` |
+| `admin:cache-clear` | `{}` | `{ ok }`: clears the pack metadata and card caches (`utils/packs.ts`, `utils/cards.ts`) |
+| `admin:gc` | `{}` | `{ ok, before, after }`, or `{ error: 'gc_unavailable' }` unless the server runs with `node --expose-gc dist/server.js` |
+| `admin:restart` | `{}` | `{ ok, exitCode: 75 }`, then a graceful shutdown (timers and bots stopped, sockets closed) and `process.exit(75)` |
+
+**Restart needs a process manager.** The server does not start itself again: it exits with code 75 and something has to restart it, e.g. pm2 (`pm2 start dist/server.js`), systemd with `Restart=on-failure` (or `always`), or Docker with `restart: unless-stopped`. Without one, "restart" just stops the server. All lobbies are in memory and are lost on a restart.
 
 ## Monitoring
 
