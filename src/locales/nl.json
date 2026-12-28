@@ -81,6 +81,7 @@
     "lobby_closed_title": "Lobby gesloten",
     "lobby_closed_message": "Deze lobby is door de server gesloten.",
     "lobby_list_title": "Open lobbies",
+    "lobby_list_loading": "Lobbies zoeken...",
     "lobby_list_empty": "Er zijn nu geen open lobbies. Maak er een aan of join met een code.",
     "lobby_list_refresh": "Vernieuwen",
     "lobby_list_started": "Gestart",

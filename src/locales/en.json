@@ -81,6 +81,7 @@
     "lobby_closed_title": "Lobby closed",
     "lobby_closed_message": "This lobby was closed by the server.",
     "lobby_list_title": "Open lobbies",
+    "lobby_list_loading": "Looking for lobbies...",
     "lobby_list_empty": "No open lobbies right now. Create one or join with a code.",
     "lobby_list_refresh": "Refresh",
     "lobby_list_started": "Started",

@@ -6,6 +6,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import TextInput from '@/components/ui/TextInput.vue'
 import { getBasePackById, type ResolvedPack } from '@/utils/packs'
 import type { LobbyListEntry } from '@/store/LobbyStore'
+import { collapseLeave, expandEnter, popEnter, popLeave } from '@/utils/transitionHooks'
 
 const MAX_VISIBLE_PACKS = 4
 
@@ -55,7 +56,9 @@ const onJoin = () => {
 
             <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2 font-black text-xl">
-                    <Lock v-if="isLocked" :size="20" :title="$t('visibility_password')" />
+                    <Transition :css="false" @enter="popEnter" @leave="popLeave">
+                        <Lock v-if="isLocked" :size="20" :title="$t('visibility_password')" />
+                    </Transition>
                     <span class="font-mono">{{ entry.lobbyId }}</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 mt-1 text-sm font-bold">
@@ -63,16 +66,22 @@ const onJoin = () => {
                         <AccountMultiple :size="18" />
                         {{ $t('lobby_list_players', { count: entry.playerCount, max: entry.maxPlayers }) }}
                     </span>
-                    <span v-if="entry.started" class="bg-yellow-300 border-2 border-black rounded-full px-2">{{ $t('lobby_list_started') }}</span>
-                    <span v-if="isFull" class="bg-red-500 text-white border-2 border-black rounded-full px-2">{{ $t('lobby_list_full') }}</span>
+                    <Transition :css="false" @enter="popEnter" @leave="popLeave">
+                        <span v-if="entry.started" class="bg-yellow-300 border-2 border-black rounded-full px-2">{{ $t('lobby_list_started') }}</span>
+                    </Transition>
+                    <Transition :css="false" @enter="popEnter" @leave="popLeave">
+                        <span v-if="isFull" class="bg-red-500 text-white border-2 border-black rounded-full px-2">{{ $t('lobby_list_full') }}</span>
+                    </Transition>
                 </div>
             </div>
 
             <BaseButton size="sm" :disabled="!entry.joinable" @click="onJoin">{{ $t('lobby_list_join') }}</BaseButton>
         </div>
 
-        <form v-if="isLocked && passwordOpen" class="flex gap-2 mt-3" @submit.prevent="onJoin">
-            <TextInput v-model="password" type="password" autocomplete="off" :placeholder="$t('lobby_password')" />
-        </form>
+        <Transition :css="false" @enter="expandEnter" @leave="collapseLeave">
+            <form v-if="isLocked && passwordOpen" class="flex gap-2 mt-3" @submit.prevent="onJoin">
+                <TextInput v-model="password" type="password" autocomplete="off" :placeholder="$t('lobby_password')" />
+            </form>
+        </Transition>
     </li>
 </template>

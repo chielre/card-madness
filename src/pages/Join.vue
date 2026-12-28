@@ -9,12 +9,14 @@ import HomeButton from '@/components/layout/HomeButton.vue'
 import Panel from '@/components/ui/Panel.vue'
 import TextInput from '@/components/ui/TextInput.vue'
 import LobbyList from '@/components/lobby-list/LobbyList.vue'
+import { popEnter, popLeave } from '@/utils/transitionHooks'
 
 const LIST_REFRESH_MS = 5000
 
 const lobbyCode = ref('')
 const errorMessage = ref('')
 const lobbies = ref<LobbyListEntry[]>([])
+const listLoading = ref(true)
 const lobby = useLobbyStore()
 const { t } = useI18n()
 
@@ -25,6 +27,8 @@ const refreshList = async () => {
         lobbies.value = await lobby.fetchLobbyList()
     } catch {
         lobbies.value = []
+    } finally {
+        listLoading.value = false
     }
 }
 
@@ -80,7 +84,7 @@ async function submitLobbyCode() {
                     <BaseButton size="sm" @click="refreshList">{{ $t('lobby_list_refresh') }}</BaseButton>
                 </div>
                 <div class="max-h-[45vh] overflow-y-auto pr-1">
-                    <LobbyList :lobbies="lobbies" @join="joinListedLobby" />
+                    <LobbyList :lobbies="lobbies" :loading="listLoading" @join="joinListedLobby" />
                 </div>
             </Panel>
 
@@ -90,7 +94,9 @@ async function submitLobbyCode() {
                     <form @submit.prevent="submitLobbyCode">
                         <TextInput :model-value="lobbyCode" @update:model-value="onLobbyCodeInput" inputmode="numeric" pattern="[0-9]*" maxlength="5" :placeholder="$t('lobby_code')" />
                     </form>
-                    <p v-if="errorMessage" class="text-red-600">{{ errorMessage }}</p>
+                    <Transition :css="false" @enter="popEnter" @leave="popLeave">
+                        <p v-if="errorMessage" class="text-red-600">{{ errorMessage }}</p>
+                    </Transition>
                 </div>
             </Panel>
             <div class="flex ">
