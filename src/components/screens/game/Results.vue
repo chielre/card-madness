@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import gsap from "gsap"
 import "@/utils/gsap"
-import PlayerChip from "@/components/game/PlayerChip.vue"
+import PlayerChip from "@/components/ui/PlayerChip.vue"
 import ThumbUp from "vue-material-design-icons/ThumbUp.vue"
 import ThumbDown from "vue-material-design-icons/ThumbDown.vue"
 
