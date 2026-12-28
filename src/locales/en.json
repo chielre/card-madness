@@ -47,6 +47,8 @@
     "stay": "Stay",
     "leave_lobby": "Leave lobby?",
     "leave_lobby_description": "Are you sure you want to leave the lobby?",
+    "leave_lobby_action": "Leave lobby",
+    "back_home": "Back to home",
     "ok": "Ok",
     "close": "Close",
     "kicked_title": "You were kicked",

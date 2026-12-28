@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import PageShell from '@/components/layout/PageShell.vue'
 import AppLogo from '@/components/layout/AppLogo.vue'
+import HomeButton from '@/components/layout/HomeButton.vue'
 import Panel from '@/components/ui/Panel.vue'
 import TextInput from '@/components/ui/TextInput.vue'
 import { useRouter } from 'vue-router'
@@ -52,7 +53,7 @@ onMounted(() => {
 
 <template>
     <PageShell>
-
+        <HomeButton />
         <div>
             <AppLogo class="logo m-auto" />
 
