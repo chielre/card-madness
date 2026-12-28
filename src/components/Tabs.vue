@@ -1,10 +1,6 @@
 <script setup lang="ts">
-import { ref, provide, computed } from "vue";
-
-type TabDef = {
-    name: string;
-    label: string;
-};
+import { ref, provide } from "vue";
+import { TABS_KEY, type TabDef } from "./tabs";
 
 const tabs = ref<TabDef[]>([]);
 const active = ref<string | null>(null);
@@ -16,7 +12,7 @@ const registerTab = (tab: TabDef) => {
     }
 };
 
-provide("tabs", {
+provide(TABS_KEY, {
     registerTab,
     active,
 });
