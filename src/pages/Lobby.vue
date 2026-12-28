@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import type { Socket } from 'socket.io-client'
 import { useConnectionStore } from '@/store/ConnectionStore'
 import { useLobbyStore } from '@/store/LobbyStore'
@@ -32,6 +32,7 @@ let readyMapInitialized = false
 let socket: Socket | null = connection.getSocketSafe()
 let disposed = false
 let kicked = false
+let leaveConfirmed = false
 
 const lobbyId = route.params.id as string
 
@@ -221,9 +222,16 @@ onMounted(async () => {
     }
 })
 
+onBeforeRouteLeave(async () => {
+    if (kicked || leaveConfirmed || !hasJoined.value) return true
+    leaveConfirmed = await lobby.confirmLeave()
+    return leaveConfirmed
+})
+
 onBeforeUnmount(() => {
     disposed = true
     if (!kicked) lobby.leaveLobby(lobbyId)
+    else lobby.resetLobby()
     if (boundSocket) unbindSocket(boundSocket)
     boundSocket = null
 })

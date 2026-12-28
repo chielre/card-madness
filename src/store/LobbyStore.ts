@@ -416,30 +416,27 @@ export const useLobbyStore = defineStore('lobby', {
             return this.requestState('room:state', { lobbyId })
         },
 
-        async leaveLobby(lobbyId: string) {
-            const conn = useConnectionStore()
-            const res = await conn.emitWithAck<Ack>('room:leave', { lobbyId })
-            if (!res.error) {
-                const ownId = this.currentPlayerId
-                this.players = this.players.filter((p) => p.id !== ownId)
-            }
-            return res
+        resetLobby() {
+            this.$reset()
+            lockBoostLastAt.clear()
         },
-        async confirmLeaveLobby() {
-            const ui = useUiStore()
+        leaveLobby(lobbyId: string) {
+            this.resetLobby()
+            return useConnectionStore().emitWithAck<Ack>('room:leave', { lobbyId }).catch((): Ack => ({ error: 'timeout' }))
+        },
+        confirmLeave() {
             const t = i18n.global.t
-            const confirmed = await ui.confirmActionAsync({
+            return useUiStore().confirmActionAsync({
                 title: t('leave_lobby'),
                 message: t('leave_lobby_description'),
                 confirmText: t('leave'),
                 cancelText: t('stay'),
                 destructive: true,
             })
-
-            if (!confirmed) return false
-
-            router.replace({ name: 'main' })
-            return true
+        },
+        async confirmLeaveLobby() {
+            const failure = await router.replace({ name: 'main' })
+            return !failure
         },
 
         async kickPlayer(lobbyId: string, playerId: string) {
