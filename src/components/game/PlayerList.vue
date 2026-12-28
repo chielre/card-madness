@@ -8,6 +8,7 @@ import Crown from "vue-material-design-icons/Crown.vue"
 import { useLobbyStore } from "@/store/LobbyStore"
 import { sortByPoints } from "@/utils/players"
 import { useSlideVisibility } from "@/composables/useSlideVisibility"
+import { killTweensWithin } from "@/utils/gsap"
 
 const lobby = useLobbyStore()
 
@@ -144,6 +145,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener("resize", handleResize)
+  killTweensWithin(listWrapRef.value)
 })
 </script>
 
