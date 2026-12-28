@@ -385,6 +385,32 @@ describe('LobbyStore', () => {
         expect(await lobby.checkLobbyExists('')).toBe(false)
     })
 
+    it('lobby list, lobby info and passwords', async () => {
+        const lobby = useLobbyStore()
+        const entry = { lobbyId: '12345', visibility: 'public', phase: 'lobby', started: false, joinable: true, playerCount: 1, maxPlayers: 10, packs: [], language: 'nl' }
+        conn.emitWithAck.mockResolvedValueOnce({ lobbies: [entry] })
+        expect(await lobby.fetchLobbyList()).toEqual([entry])
+        expect(conn.emitWithAck).toHaveBeenLastCalledWith('room:list', {})
+
+        conn.emitWithAck.mockResolvedValueOnce({ ok: true, passwordRequired: true })
+        expect((await lobby.fetchLobbyInfo('12345'))?.passwordRequired).toBe(true)
+        conn.emitWithAck.mockResolvedValueOnce({ error: 'not_found' })
+        expect(await lobby.fetchLobbyInfo('12345')).toBeNull()
+
+        conn.emitWithAck.mockResolvedValueOnce({ error: 'wrong_password' })
+        await lobby.joinLobby('12345', 'Me', 'nl', 'pw')
+        expect(conn.emitWithAck).toHaveBeenLastCalledWith('room:join', { lobbyId: '12345', name: 'Me', language: 'nl', password: 'pw' })
+
+        conn.emitWithAck.mockResolvedValueOnce({ ok: true, settings: { visibility: 'password' } })
+        await lobby.updateLobbySettings('12345', { visibility: 'password' }, 'pw')
+        expect(conn.emitWithAck).toHaveBeenLastCalledWith('room:settings-update', { lobbyId: '12345', settings: { visibility: 'password' }, password: 'pw' })
+        expect(lobby.settings.visibility).toBe('password')
+
+        lobby.rememberJoinPassword('12345', 'secret')
+        expect(lobby.takeJoinPassword('12345')).toBe('secret')
+        expect(lobby.takeJoinPassword('12345')).toBe('')
+    })
+
     it('setSelectedPacks reverts when the server rejects it (K8)', async () => {
         const lobby = useLobbyStore()
         lobby.selectedPacks = ['a']

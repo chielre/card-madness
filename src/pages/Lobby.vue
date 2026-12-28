@@ -23,6 +23,8 @@ const ui = useUiStore()
 const { t, locale } = useI18n()
 
 const nameInput = ref('')
+const passwordInput = ref(lobby.takeJoinPassword(route.params.id as string))
+const passwordRequired = ref(false)
 const isLoading = ref(true)
 const errorMessage = ref('')
 
@@ -61,9 +63,11 @@ const loadPlayers = async () => {
         const res = await lobby.fetchState(lobbyId)
         if (disposed) return
         if (res?.error) {
-            const exists = await lobby.checkLobbyExists(lobbyId)
+            const info = await lobby.fetchLobbyInfo(lobbyId)
+            const exists = !!info || await lobby.checkLobbyExists(lobbyId)
             if (disposed) return
             if (!exists) return roomNotFound()
+            passwordRequired.value = !!info?.passwordRequired
         }
         updateReadyMap(lobby.players)
     } catch (e) {
@@ -78,13 +82,18 @@ const JOIN_ERRORS: Record<string, string> = {
     name_too_long: 'error_name_too_long',
     lobby_full: 'error_lobby_full',
     server_full: 'error_server_full',
+    password_required: 'error_password_required',
+    wrong_password: 'error_wrong_password',
+    rate_limited: 'error_rate_limited',
 }
 
 const joinWithName = async () => {
     if (!nameInput.value.trim()) return
     try {
-        const res = await lobby.joinLobby(lobbyId, nameInput.value.trim(), locale.value)
+        const password = passwordRequired.value ? passwordInput.value : undefined
+        const res = await lobby.joinLobby(lobbyId, nameInput.value.trim(), locale.value, password)
         if (res?.error === 'not_found') return roomNotFound()
+        if (res?.error === 'password_required') passwordRequired.value = true
         if (res?.error && JOIN_ERRORS[res.error]) {
             errorMessage.value = t(JOIN_ERRORS[res.error])
             return
@@ -167,6 +176,17 @@ const serverHandlers: Record<string, (payload: any) => void> = {
         ui.confirmAction({
             title: t('kicked_title'),
             message: t('kicked_message'),
+            confirmText: t('ok'),
+            cancelText: t('close'),
+        })
+        router.replace({ name: 'main' })
+    },
+    'room:closed': (payload: { lobbyId?: string }) => {
+        if (payload?.lobbyId && payload.lobbyId !== lobbyId) return
+        kicked = true
+        ui.confirmAction({
+            title: t('lobby_closed_title'),
+            message: t('lobby_closed_message'),
             confirmText: t('ok'),
             cancelText: t('close'),
         })
@@ -275,7 +295,7 @@ watchPending(
             <div class="bg-noise"></div>
             <div class="bg-grid"></div>
 
-            <JoinScreen v-if="!hasJoined && !isLoading && !shouldSkipName" v-model:name-input="nameInput" :error-message="errorMessage" @join="joinWithName" />
+            <JoinScreen v-if="!hasJoined && !isLoading && !shouldSkipName" v-model:name-input="nameInput" v-model:password-input="passwordInput" :password-required="passwordRequired" :error-message="errorMessage" @join="joinWithName" />
 
             <GameScreen v-else-if="hasJoined && !isLoading" />
         </div>

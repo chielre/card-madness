@@ -4,12 +4,14 @@ import AppLogo from '@/components/layout/AppLogo.vue'
 import Panel from '@/components/ui/Panel.vue'
 import TextInput from '@/components/ui/TextInput.vue'
 
-defineProps<{
+withDefaults(defineProps<{
     nameInput: string
     errorMessage: string
-}>()
+    passwordInput?: string
+    passwordRequired?: boolean
+}>(), { passwordInput: '', passwordRequired: false })
 
-const emit = defineEmits<{ join: []; 'update:nameInput': [value: string] }>()
+const emit = defineEmits<{ join: []; 'update:nameInput': [value: string]; 'update:passwordInput': [value: string] }>()
 </script>
 
 <template>
@@ -20,6 +22,7 @@ const emit = defineEmits<{ join: []; 'update:nameInput': [value: string] }>()
 
             <div class="text-black space-y-3">
                 <TextInput :model-value="nameInput" @update:model-value="(value) => emit('update:nameInput', value)" :placeholder="$t('your_name')" />
+                <TextInput v-if="passwordRequired" :model-value="passwordInput" @update:model-value="(value) => emit('update:passwordInput', value)" type="password" autocomplete="off" :placeholder="$t('lobby_password')" />
 
 
 
