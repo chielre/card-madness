@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { reactive } from 'vue'
 
@@ -28,6 +28,7 @@ vi.mock('@/router', () => ({ default: { push: vi.fn(), replace: vi.fn() } }))
 
 import { useLobbyStore } from '@/store/LobbyStore'
 import { POINTS, SETTINGS } from './serverFixtures'
+import { installPacks } from './packFixtures'
 import { useUiStore } from '@/store/UiStore'
 import router from '@/router'
 
@@ -44,6 +45,8 @@ const round = (czar = 'p2') => ({
 })
 
 describe('LobbyStore', () => {
+    beforeAll(installPacks)
+
     beforeEach(() => {
         setActivePinia(createPinia())
         fakeSocket.emit.mockClear()

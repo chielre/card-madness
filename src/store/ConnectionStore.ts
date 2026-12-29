@@ -3,7 +3,7 @@ import type { Socket } from 'socket.io-client'
 import { connectSocket, getSocket } from '@/ws/socket'
 import { i18n } from '@/i18n'
 import { syncServerClock } from '@/utils/serverClock'
-import { findOutdatedPacks } from '@/utils/packVersions'
+import { setPacks, type ServerPack } from '@/utils/packs'
 import type { DevFeatures, ServerRules } from '@/types/serverRules'
 
 type Hello = {
@@ -11,7 +11,7 @@ type Hello = {
     playerId?: string
     serverTime?: number
     lobbyId?: string | null
-    packs?: Record<string, string>
+    packs?: ServerPack[]
     rules?: ServerRules
     dev?: DevFeatures
 }
@@ -27,7 +27,6 @@ export const useConnectionStore = defineStore('connection', {
         reconnectTick: 0,
         playerId: null as string | null,
         sessionLobbyId: null as string | null,
-        outdatedPacks: [] as string[],
         rules: null as ServerRules | null,
         dev: null as DevFeatures | null,
         error: null as string | null,
@@ -91,7 +90,7 @@ export const useConnectionStore = defineStore('connection', {
             if (typeof hello.serverTime === 'number') syncServerClock(hello.serverTime, sentAt, Date.now())
             this.playerId = hello.playerId ?? socket.id ?? null
             this.sessionLobbyId = hello.lobbyId ?? null
-            this.outdatedPacks = findOutdatedPacks(hello.packs ?? {})
+            if (Array.isArray(hello.packs)) setPacks(hello.packs)
             this.rules = hello.rules ?? this.rules
             this.dev = hello.dev ?? null
             this.isConnected = true

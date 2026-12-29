@@ -18,7 +18,8 @@ import { useConnectionStore } from '@/store/ConnectionStore'
 import { DEV, RULES } from './serverFixtures'
 import { getSessionAuth } from '@/utils/session'
 import { serverNow, syncServerClock } from '@/utils/serverClock'
-import { findOutdatedPacks, hashText, packVersion } from '@/utils/packVersions'
+import { resolvePacks } from '@/utils/packs'
+import { PACKS } from './packFixtures'
 
 describe('session', () => {
     beforeEach(() => {
@@ -34,7 +35,7 @@ describe('session', () => {
 
     it('keeps the player during a reconnect and drops it when that fails', async () => {
         const conn = useConnectionStore()
-        hello = { playerId: 'p_1', serverTime: Date.now() + 10_000, lobbyId: '12345', packs: {}, rules: RULES, dev: DEV }
+        hello = { playerId: 'p_1', serverTime: Date.now() + 10_000, lobbyId: '12345', packs: [], rules: RULES, dev: DEV }
         await conn.connect()
         expect(conn.$state).toMatchObject({ isConnected: true, playerId: 'p_1', sessionLobbyId: '12345', rules: RULES, dev: DEV })
         expect(serverNow() - Date.now()).toBeGreaterThan(9_000)
@@ -49,10 +50,13 @@ describe('session', () => {
         expect(conn.$state).toMatchObject({ isConnected: false, isReconnecting: false, playerId: null })
     })
 
-    it('finds packs that differ from the server', () => {
-        expect(hashText('card madness')).toBe('23zsvvx58x7')
-        const version = packVersion({ nl: { black: ['a'], white: ['b'] }, en: { black: [], white: ['c'] } })
-        expect(packVersion({ en: { white: ['c'] }, nl: { white: ['b'], black: ['a'] } })).toBe(version)
-        expect(findOutdatedPacks({ a: version, b: 'x', c: 'y' }, { a: version, b: 'z' })).toEqual(['b', 'c'])
+    it('takes over the pack list of the server', async () => {
+        const conn = useConnectionStore()
+        hello = { playerId: 'p_1', packs: PACKS }
+        await conn.openSession(socket as any)
+        expect(resolvePacks().map((pack) => pack.id)).toEqual(['cm_base', 'other'])
+        hello = {}
+        await conn.openSession(socket as any)
+        expect(resolvePacks()).toHaveLength(2)
     })
 })

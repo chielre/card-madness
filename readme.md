@@ -51,9 +51,7 @@ You'll need NodeJS. Go to the [official Node.js website](https://nodejs.org/), d
     cp .env.example .env
     ```
 
-3. [Install the card packs](#install-packs)
-
-4. Build the client:
+3. Build the client:
     ```BASH
     npm run build
     ```
@@ -77,15 +75,17 @@ npm run start
 
 The server must allow the address of your client: set it in `SERVER_WS_ORIGINS` in the `.env` of the server.
 
+If the server is behind a proxy, forward `/packs/` as well as `/socket.io/`: the clients download the cards, images and music of the packs from the server.
+
 
 ## Install packs
-You are free to create, use and sell your own packs without restriction. Our official community packs are **strictly non-commercial** and therefore not bundled with this repository. In a non-commercial context, you may install [our community packs](https://github.com/chielre/card-madness-packs) via the following command: 
+You are free to create, use and sell your own packs without restriction. Our official community packs are **strictly non-commercial** and therefore not bundled with this repository. In a non-commercial context, you may install [our community packs](https://github.com/chielre/card-madness-packs) via the following command in the folder of the server: 
 
 ```BASH
 npm run install-packs
 ```
 
-The packs are built into the client, so build it again after installing or updating them. The server needs the same packs.
+Restart the server after installing or updating packs. The client gets them from the server, so you don't have to install or build anything there.
 
 
 

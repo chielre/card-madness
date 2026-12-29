@@ -32,9 +32,7 @@ jobs:
           npm install
 
       - name: Build
-        run: |
-          npm run install-packs -- --clean
-          npm run build
+        run: npm run build
         env:
           VITE_WS_SERVER_URL: ${{ secrets.SERVER_WS_URL }}
 

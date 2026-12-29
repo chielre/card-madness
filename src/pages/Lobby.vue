@@ -9,6 +9,8 @@ import type { RoundState, WhiteCard } from '@/store/LobbyStore'
 import { useAudioStore } from '@/store/AudioStore'
 import { useUiStore } from '@/store/UiStore'
 import type { LobbySettingsInput } from '@/types/lobbySettings'
+import { loadCards } from '@/utils/cards'
+import { resolvePacks } from '@/utils/packs'
 
 import JoinScreen from '@/components/screens/Join.vue'
 import GameScreen from '@/components/screens/Game.vue'
@@ -45,6 +47,14 @@ const hasJoined = computed(() => {
 })
 const shouldSkipName = computed(() => !!connection.dev?.skipName)
 
+const CARDS_WAIT_MS = 4000
+
+const loadLobbyCards = () =>
+    loadCards(lobby.selectedPacks.length ? lobby.selectedPacks : resolvePacks().map((pack) => pack.id))
+
+watch([() => lobby.selectedPacks, resolvePacks, locale], () => { if (hasJoined.value) void loadLobbyCards() })
+watch(hasJoined, (joined) => { if (joined) void loadLobbyCards() })
+
 const roomNotFound = () => {
     return router.replace({
         name: 'main',
@@ -68,6 +78,9 @@ const loadPlayers = async () => {
             if (disposed) return
             if (!exists) return roomNotFound()
             passwordRequired.value = !!info?.passwordRequired
+        } else {
+            await Promise.race([loadLobbyCards(), new Promise((resolve) => setTimeout(resolve, CARDS_WAIT_MS))])
+            if (disposed) return
         }
         updateReadyMap(lobby.players)
     } catch (e) {

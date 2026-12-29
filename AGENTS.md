@@ -14,9 +14,9 @@ The game has **two deployable parts, each in its own repository**:
 
 The **card content (packs) lives in a separate repository** ([`chielre/card-madness-packs`](https://github.com/chielre/card-madness-packs)) for licensing reasons:
 - This code is **MIT** (see [LICENSE](LICENSE)).
-- The community packs are **CC BY-NC-SA 4.0 — non-commercial** (see [packs/LICENSE](packs/LICENSE) after install).
+- The community packs are **CC BY-NC-SA 4.0 — non-commercial** (see `packs/LICENSE` in the server repo after install).
 
-Because of that split, the `packs/` directory is **git-ignored** and populated at build time by a download script. Do not commit pack content into this repo, and keep code MIT-clean (no copied card text).
+The packs are installed **only on the server**; the client downloads what it needs from there. Do not commit pack content into this repo, and keep code and tests MIT-clean (no copied card text).
 
 ## Layout
 
@@ -27,13 +27,13 @@ Because of that split, the `packs/` directory is **git-ignored** and populated a
 │   ├── components/          # game/, modals/, screens/, ui/ (shared UI library + icons.ts registry, typography classes in styles/base.css, previewed at /dev/ui in development)
 │   ├── store/               # Pinia stores: LobbyStore, ConnectionStore, AudioStore, UiStore
 │   ├── ws/socket.ts         # singleton socket.io-client connection
-│   ├── utils/cards.ts       # resolve black/white card text + :name / :answer templating
+│   ├── utils/packs.ts       # the pack list of the server (session:hello) with full links
+│   ├── utils/cards.ts       # download the card texts, resolve black/white cards + :name / :answer templating
 │   ├── types/lobbySettings.ts
 │   ├── router/index.ts
 │   ├── i18n.ts, locales/    # vue-i18n (en, nl)
 │   └── assets/              # audio, images, packs (card art)
-├── scripts/                 # install-packs.mjs, install-packs-on-build.mjs, packs-lib.mjs, check-socket-contract.mjs
-├── packs/                   # DOWNLOADED card content — git-ignored, do not commit
+├── scripts/                 # check-socket-contract.mjs
 └── .env / .env.example      # client config (the server has its own)
 ```
 
@@ -44,9 +44,8 @@ All commands run with **Node 22** and **npm**. Tested in **Git Bash** on Windows
 From the repo root:
 ```bash
 npm install
-npm run dev        # vite dev server (predev auto-runs install-packs-on-build)
-npm run build      # vite build → dist/ (prebuild auto-runs install-packs-on-build)
-npm run install-packs   # manually (re)download community packs
+npm run dev        # vite dev server
+npm run build      # vite build → dist/
 npm test           # vitest
 npm run check:contract  # compare socket events with ../card-madness-server (or SERVER_REPO_DIR)
 ```
@@ -55,7 +54,7 @@ To play you also need a running server: see AGENTS.md in the server repo.
 
 ## Configuration
 
-`.env` in the repo root (see [.env.example](.env.example)) is read via Vite `loadEnv`: only the keys explicitly listed in `vite.config.ts` `define`, plus `VITE_*`. The pack download scripts read the `COMMUNITY_PACKS_*` flags and `PACKS_DIR`.
+`.env` in the repo root (see [.env.example](.env.example)) is read via Vite `loadEnv`: only the keys explicitly listed in `vite.config.ts` `define`, plus `VITE_*`.
 
 Key vars: `VITE_WS_SERVER_URL` (address of the server) , `SKIP_MAKER_INTRO` and `DEV_SKIP_MUSIC_PRELOAD` (what this browser shows and loads). `STAGE=development` adds the `/dev` pages. Debug flags that change the game are in the server's `.env`. The server must allow the client's origin (`SERVER_WS_ORIGINS` in the server's `.env`).
 
@@ -83,7 +82,7 @@ The server decides when a phase changes; `lobby.phase` in the store follows it. 
 
 - **`pages/Lobby.vue` is the socket hub.** It owns the connection and is the **only place that registers `socket.on(...)` listeners** (set up in `onMounted`, torn down in `onBeforeUnmount`). Each listener does one thing: translate a server event into a `LobbyStore` mutation. Child components never attach their own socket listeners.
 - **`store/LobbyStore.ts` is the mirror.** It holds the client's copy of the game (players, phase, current round, timers, rating state, …) plus actions. Components read from it reactively and call its actions; they don't talk to the socket directly (with the small exception of fire-and-forget emits the store itself sends).
-- **`store/ConnectionStore.ts`** wraps the socket singleton (`ws/socket.ts`): `ensureSocket()`, `getSocketSafe()`, `emitWithAck()`, and the own `playerId`. It opens the session after every (re)connect (`session:hello`: player id, server clock, pack versions, game rules, dev flags) and bumps `reconnectTick`, on which `pages/Lobby.vue` fetches the state again.
+- **`store/ConnectionStore.ts`** wraps the socket singleton (`ws/socket.ts`): `ensureSocket()`, `getSocketSafe()`, `emitWithAck()`, and the own `playerId`. It opens the session after every (re)connect (`session:hello`: player id, server clock, pack list, game rules, dev flags) and bumps `reconnectTick`, on which `pages/Lobby.vue` fetches the state again.
 - **Screens** live in `components/screens/game/` (`Lobby`, `Intro`, `Board`, `Results`, `FinalResults`), switched by phase in `screens/Game.vue`. `Board.vue` (drag/drop card play) and `Results.vue` (czar-result reveal + scoreboard + rating) are the two heavy, animation-dense components.
 
 ### Client ↔ server communication patterns
@@ -102,7 +101,7 @@ These four patterns recur everywhere — learn them before adding features:
 ### Cards, packs, and settings
 
 - **Card templating**: `:answer` = the played white card; `:name` = a name from a pool (player names, falling back to a default list when no player names are available). Resolution logic is **mirrored** in `src/utils/cards.ts` and `utils/cards.ts` *(server repo)* — keep them in sync.
-- **Packs**: `pack.json` = metadata (`id`, `name`, `nsfw`, `language.supported_languages`, …); `cards/<lang>.json` = `{ black: [...], white: [...] }` indexed by `card_id`. The client bundles them from `packs/` at build time; the server reads its own copy. Both need the same version.
+- **Packs**: `pack.json` = metadata (`id`, `name`, `nsfw`, `language.supported_languages`, …); `cards/<lang>.json` = `{ black: [...], white: [...] }` indexed by `card_id`. Only the server has them. `session:hello` sends the pack list with links (`/packs/<id>/<hash>/<file>`, the hash is of the content, so browsers cache a file until it changes). `utils/cards.ts` downloads the cards of the lobby's packs in the active language; images load when shown and music when the pack info opens. Card data is reactive: a computed that resolves a card updates when the download is done.
 - **Lobby settings**: defaults, limits and the options to choose from live only in `config/lobbySettings.ts` *(server repo)*. The client has just the type (`src/types/lobbySettings.ts`) and reads the options from `ConnectionStore.rules`. Settings are edited in the **Game tab of `screens/game/Lobby.vue`**, sent via `LobbyStore.updateLobbySettings`, and persisted on `Room.settings`. Adding a setting means touching all of these.
 - **Lobby visibility** (`public` / `password` / `private`, default `private`) and `maxPlayers` (3–15) are lobby settings. The password itself is never a setting: it travels next to `settings` in `room:settings-update` / `room:create` and in `room:join`, and only a scrypt hash is kept on the `Room`. Public and password lobbies are listed by `room:list` (Join page).
 - **Client path aliases** (`vite.config.ts`): `@`, `@components`, `@game`, `@store`, `@ws`, `@assets`. Vite `base` is `/card-madness/` (GitHub Pages).
@@ -128,7 +127,7 @@ A new gameplay mechanic almost always touches this same chain, in order. Use it 
 
 ## Gotchas
 
-- **Don't commit `packs/`** — it's git-ignored and license-separated. Don't paste card text into source either.
+- **Don't commit pack content** — it is license-separated. Tests use the invented cards in `src/__tests__/packFixtures.ts`.
 - **`.env` is git-ignored** but its values shape the build. Use `.env.example` as the contract; update it when you add a config key. The example file and the code must use identical key names — mismatches silently disable features.
 - Lobby codes are 5-digit strings; treat lobby ids as strings throughout.
 - The tests don't play the game in a browser — manually exercise create-lobby → join → ready → play a round when touching game flow.

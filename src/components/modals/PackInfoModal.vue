@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref } from "vue";
 import gsap from "gsap"
 import { resolvePacks } from "@/utils/packs"
-import { getPackSampleCards, type SampleCard } from "@/utils/cards"
+import { getPackSampleCards, loadCards, type SampleCard } from "@/utils/cards"
 import { motion, prefersReducedMotion } from "@/utils/gsap"
 import { useAudioStore } from '@/store/AudioStore'
 import { useLobbyStore } from '@/store/LobbyStore'
@@ -60,17 +60,27 @@ const animateCardsOut = () => {
     if (cards.length) gsap.to(cards, { autoAlpha: 0, scale: 0.6, y: 40, ...motion.exit, stagger: { each: 0.03, from: 'random' } })
 }
 
-onBeforeUnmount(killCards)
+onBeforeUnmount(() => {
+    isOpen = false
+    killCards()
+})
+
+const showSampleCards = async (packId: string) => {
+    await loadCards([packId])
+    if (!isOpen || selectedPackId.value !== packId) return
+    sampleCards.value = getPackSampleCards(packId, cardSpots.length, lobby.players.map((player) => player.name))
+    void animateCardsIn()
+}
 
 const open = (packId: string) => {
     const targetPack = resolvedPacks.value.find((p) => p.id === packId)
     if (!targetPack) return
 
     selectedPackId.value = packId
-    sampleCards.value = getPackSampleCards(packId, cardSpots.length, lobby.players.map((player) => player.name))
+    sampleCards.value = []
     isOpen = true
     modalRef.value?.open()
-    void animateCardsIn()
+    void showSampleCards(packId)
 
     document.body.style.backgroundImage = `linear-gradient(135deg, ${targetPack.backgroundColors.join(', ')})`
 

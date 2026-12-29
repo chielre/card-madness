@@ -1,5 +1,6 @@
 import { io, type Socket } from 'socket.io-client'
 import { getSessionAuth } from '@/utils/session'
+import { SERVER_URL } from '@/utils/serverUrl'
 
 let socket: Socket | null = null
 let connectPromise: Promise<Socket> | null = null
@@ -13,10 +14,9 @@ export function connectSocket(): Promise<Socket> {
     if (socket && socket.connected) return Promise.resolve(socket)
 
     connectPromise = new Promise((resolve, reject) => {
-        const url = import.meta.env.VITE_WS_SERVER_URL ?? 'http://localhost:3001'
         socket?.close()
 
-        const s = io(url, {
+        const s = io(SERVER_URL, {
             transports: ['websocket'],
             auth: getSessionAuth(),
             reconnectionAttempts: 20,

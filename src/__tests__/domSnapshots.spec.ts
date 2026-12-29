@@ -41,6 +41,7 @@ import { useConnectionStore } from '@/store/ConnectionStore'
 import { useUiStore } from '@/store/UiStore'
 
 import { DEV, POINTS, RULES, SETTINGS } from './serverFixtures'
+import { installPacks } from './packFixtures'
 import GameScreen from '@/components/screens/Game.vue'
 import JoinScreen from '@/components/screens/Join.vue'
 import MainPage from '@/pages/Main.vue'
@@ -89,6 +90,7 @@ describe('DOM snapshots', () => {
     beforeAll(async () => {
         await router.push('/')
         await router.isReady()
+        await installPacks()
     })
 
     beforeEach(() => {

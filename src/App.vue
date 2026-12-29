@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { watch, onMounted, computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useConnectionStore } from '@/store/ConnectionStore'
 import { useAudioStore } from '@/store/AudioStore'
 import { useLobbyStore } from '@/store/LobbyStore'
-import { useUiStore } from '@/store/UiStore'
 import { devFlag, flag } from '@/utils/env'
 import { onPageEnter, onPageLeave } from '@/utils/pageTransition'
 
@@ -19,9 +17,7 @@ import ConnectionError from '@/pages/ConnectionError.vue'
 const connection = useConnectionStore()
 const audio = useAudioStore()
 const lobby = useLobbyStore()
-const ui = useUiStore()
 const router = useRouter()
-const { t } = useI18n()
 
 const isConnecting = computed(() => connection.isConnecting)
 const isConnected = computed(() => connection.isConnected)
@@ -84,19 +80,6 @@ const leaveAbandonedLobby = async () => {
 }
 
 watch(isConnected, (connected) => { if (connected) void leaveAbandonedLobby() })
-
-let packsNoticeShown = false
-watch(() => isConnected.value && !showIntro.value && connection.outdatedPacks.length > 0, async (outdated) => {
-    if (!outdated || packsNoticeShown) return
-    packsNoticeShown = true
-    const reload = await ui.confirmActionAsync({
-        title: t('packs_outdated_title'),
-        message: t('packs_outdated_message'),
-        confirmText: t('refresh'),
-        cancelText: t('close'),
-    })
-    if (reload) window.location.reload()
-})
 
 onMounted(() => {
     if (shouldSkipMusicPreload.value) {

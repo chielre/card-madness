@@ -1,16 +1,16 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { getBlackCardAnswerCount, hydrateCardText, resolveBlackCard, resolveWhiteCards, tryResolveWhiteCards } from '@/utils/cards'
+import { CARDS, installPacks } from './packFixtures'
 
-type CardJson = { black: string[]; white: string[] }
-const cardJsons = import.meta.glob('/packs/*/cards/*.json', { eager: true, import: 'default' }) as Record<string, CardJson>
-const nl = cardJsons['/packs/cm_base/cards/nl.json']
-const en = cardJsons['/packs/cm_base/cards/en.json']
+const { nl, en } = CARDS
 
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 const findIndex = (list: string[], fn: (t: string) => boolean) => list.findIndex(fn)
 
-describe.skipIf(!nl || !en)('utils/cards (cm_base)', () => {
+describe('utils/cards', () => {
+    beforeAll(installPacks)
+
     const plainWhite = findIndex(nl.white, (t) => !t.includes(':name') && !/[<>&]/.test(t))
     const nameWhite = findIndex(nl.white, (t) => (t.match(/:name/g) ?? []).length === 1)
     const singleBlack = findIndex(nl.black, (t) => (t.match(/:answer/g) ?? []).length === 1 && !t.includes(':name'))

@@ -4,12 +4,9 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "predev": "node scripts/install-packs-on-build.mjs",
         "dev": "vite",
-        "prebuild": "node scripts/install-packs-on-build.mjs",
         "build": "vite build",
         "preview": "vite preview",
-        "install-packs": "node scripts/install-packs.mjs",
         "test": "vitest run",
         "check:contract": "node scripts/check-socket-contract.mjs"
     },
@@ -30,11 +27,8 @@
         "@types/node": "^24.10.2",
         "@vitejs/plugin-vue": "^6.0.7",
         "@vue/test-utils": "^2.6.0",
-        "chalk": "^5.3.0",
-        "dotenv": "^17.2.3",
         "happy-dom": "^21.0.4",
         "tailwindcss": "^4.1.17",
-        "tar": "^8.2.3",
         "typescript": "^5.3.0",
         "vite": "^8.0.16",
         "vitest": "^5.1.2"

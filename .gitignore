@@ -16,8 +16,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-packs/**
-!packs/.gitignore
+/packs/
 
 # Editor directories and files
 .idea

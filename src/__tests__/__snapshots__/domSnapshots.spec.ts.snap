@@ -54,7 +54,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
         <div class="flex gap-2 justify-between">
           <div class="flex-1 flex gap-3 mb-4 bg-black/50 p-4 rounded-xl text-white"><button class="font-bold cursor-pointer">Alle packs</button><button class="font-bold cursor-pointer"> NSFW </button></div>
           <div class="mb-4 bg-black/50 p-4 rounded-xl text-white font-bold">
-            <div>Packs geselecteerd: (1/4) </div>
+            <div>Packs geselecteerd: (1/2) </div>
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 auto-rows-max lg:max-h-[calc(100vh-300px)] content-start lg:overflow-y-auto gap-3 p-3">
@@ -65,7 +65,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
                 <!--v-if-->
               </div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -77,71 +77,28 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
                 <!--v-if-->
                 <!--v-if-->
               </div>
-              <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+              <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
             </div>
           </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_nsfw" data-selected="false">
+          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="other" data-selected="false">
             <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
               <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
             </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_nsfw/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
+                <div class="flex gap-2">
+                  <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">
+                </div>
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Om een vleugje zout te geven aan je avond. Ongecensureerd en extreem persoonlijk. Verwacht rare b...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_offensive" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_offensive/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Geef je game een agresieve wending. Met de offensive pack komen harde discussies op gang en komen...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_study" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_study/logo.png">
-                <!--v-if-->
-              </div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <!--v-if-->
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Study pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Deadlines, instant noodles en plezier. De study pack!</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">extension</span></div>
+              <div class="mt-2 text-outline-black text-white font-black">other</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black"></div>
             </div>
           </div>
         </div>
@@ -284,7 +241,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
         <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
         <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
           <!--v-if-->
-          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
             <!--v-if-->
           </div>
           <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -296,8 +253,8 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
             <!--v-if-->
             <!--v-if-->
           </div>
-          <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-          <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+          <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+          <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
         </div>
       </div>
     </div>
@@ -372,7 +329,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
       <div class="relative flex items-center">
         <div class="pr-10 bg-white border-2 border-b-5 rounded-xl border-black p-6 text-black">
           <div class="relative">
-            <div class="madness-card card-black card-anim">Ik heb slecht nieuws voor je, het is <span class="card-answer">______</span></div>
+            <div class="madness-card card-black card-anim">Testvraag over <span class="card-answer">______</span>.</div>
           </div>
         </div>
         <div class="-ml-6 bg-[#4a1a7a] grid grid-cols-5 gap-8 w-3xl border-4 backdrop-blur-sm rounded-xl border-black p-6 transition-all">
@@ -389,8 +346,8 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative hand-deck--active hand-deck--czar" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">een tweedehands lollie van de snoepwinkel</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">de 1 cent die ik op straat vond</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
           <div class="hand-czar-banner">Jij bent de Card Czar</div>
           <!--v-if-->
         </div>
@@ -501,7 +458,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
         <div class="flex gap-2 justify-between">
           <div class="flex-1 flex gap-3 mb-4 bg-black/50 p-4 rounded-xl text-white"><button class="font-bold cursor-pointer">Alle packs</button><button class="font-bold cursor-pointer"> NSFW </button></div>
           <div class="mb-4 bg-black/50 p-4 rounded-xl text-white font-bold">
-            <div>Packs geselecteerd: (1/4) </div>
+            <div>Packs geselecteerd: (1/2) </div>
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 auto-rows-max lg:max-h-[calc(100vh-300px)] content-start lg:overflow-y-auto gap-3 p-3">
@@ -512,7 +469,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
                 <!--v-if-->
               </div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -524,71 +481,28 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
                 <!--v-if-->
                 <!--v-if-->
               </div>
-              <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+              <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
             </div>
           </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_nsfw" data-selected="false">
+          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="other" data-selected="false">
             <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
               <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
             </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_nsfw/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
+                <div class="flex gap-2">
+                  <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">
+                </div>
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Om een vleugje zout te geven aan je avond. Ongecensureerd en extreem persoonlijk. Verwacht rare b...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_offensive" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_offensive/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Geef je game een agresieve wending. Met de offensive pack komen harde discussies op gang en komen...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_study" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_study/logo.png">
-                <!--v-if-->
-              </div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <!--v-if-->
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Study pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Deadlines, instant noodles en plezier. De study pack!</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">extension</span></div>
+              <div class="mt-2 text-outline-black text-white font-black">other</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black"></div>
             </div>
           </div>
         </div>
@@ -731,7 +645,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
         <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
         <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
           <!--v-if-->
-          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
             <!--v-if-->
           </div>
           <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -743,8 +657,8 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
             <!--v-if-->
             <!--v-if-->
           </div>
-          <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-          <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+          <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+          <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
         </div>
       </div>
     </div>
@@ -819,7 +733,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
       <div class="relative flex items-center">
         <div class="pr-10 bg-white border-2 border-b-5 rounded-xl border-black p-6 text-black">
           <div class="relative">
-            <div class="madness-card card-black card-anim">Ik heb slecht nieuws voor je, het is <span class="card-answer">______</span></div>
+            <div class="madness-card card-black card-anim">Testvraag over <span class="card-answer">______</span>.</div>
           </div>
         </div>
         <div class="-ml-6 bg-[#4a1a7a] grid grid-cols-5 gap-8 w-3xl border-4 backdrop-blur-sm rounded-xl border-black p-6 transition-all">
@@ -845,8 +759,8 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative hand-deck--active" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">een tweedehands lollie van de snoepwinkel</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">de 1 cent die ik op straat vond</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
           <!--v-if-->
           <!--v-if-->
         </div>
@@ -957,7 +871,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
         <div class="flex gap-2 justify-between">
           <div class="flex-1 flex gap-3 mb-4 bg-black/50 p-4 rounded-xl text-white"><button class="font-bold cursor-pointer">Alle packs</button><button class="font-bold cursor-pointer"> NSFW </button></div>
           <div class="mb-4 bg-black/50 p-4 rounded-xl text-white font-bold">
-            <div>Packs geselecteerd: (1/4) </div>
+            <div>Packs geselecteerd: (1/2) </div>
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 auto-rows-max lg:max-h-[calc(100vh-300px)] content-start lg:overflow-y-auto gap-3 p-3">
@@ -968,7 +882,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
                 <!--v-if-->
               </div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -980,71 +894,28 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
                 <!--v-if-->
                 <!--v-if-->
               </div>
-              <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+              <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
             </div>
           </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_nsfw" data-selected="false">
+          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="other" data-selected="false">
             <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
               <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
             </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_nsfw/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
+                <div class="flex gap-2">
+                  <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">
+                </div>
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Om een vleugje zout te geven aan je avond. Ongecensureerd en extreem persoonlijk. Verwacht rare b...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_offensive" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_offensive/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Geef je game een agresieve wending. Met de offensive pack komen harde discussies op gang en komen...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_study" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_study/logo.png">
-                <!--v-if-->
-              </div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <!--v-if-->
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Study pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Deadlines, instant noodles en plezier. De study pack!</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">extension</span></div>
+              <div class="mt-2 text-outline-black text-white font-black">other</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black"></div>
             </div>
           </div>
         </div>
@@ -1187,7 +1058,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
         <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
         <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
           <!--v-if-->
-          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
             <!--v-if-->
           </div>
           <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -1199,8 +1070,8 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
             <!--v-if-->
             <!--v-if-->
           </div>
-          <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-          <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+          <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+          <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
         </div>
       </div>
     </div>
@@ -1275,7 +1146,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
       <div class="relative flex items-center">
         <div class="pr-10 bg-white border-2 border-b-5 rounded-xl border-black p-6 text-black">
           <div class="relative">
-            <div class="madness-card card-black card-anim">Ik heb slecht nieuws voor je, het is <span class="card-answer">______</span></div>
+            <div class="madness-card card-black card-anim">Testvraag over <span class="card-answer">______</span>.</div>
           </div>
         </div>
         <div class="-ml-6 bg-[#4a1a7a] grid grid-cols-5 gap-8 w-3xl border-4 backdrop-blur-sm rounded-xl border-black p-6 transition-all">
@@ -1291,7 +1162,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
               <div class="card-flip card-responsive card-selectable" data-selected-player-id="p2">
                 <div class="card-flip-inner">
                   <div class="madness-card card-white card-responsive card-back card-flip-back" aria-hidden="true"></div>
-                  <div class="madness-card card-white card-responsive card-flip-front">'s lieve oma</div>
+                  <div class="madness-card card-white card-responsive card-flip-front">Een vierde antwoord</div>
                 </div>
               </div>
             </div>
@@ -1299,7 +1170,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
               <div class="card-flip card-responsive card-selectable" data-selected-player-id="p3">
                 <div class="card-flip-inner">
                   <div class="madness-card card-white card-responsive card-back card-flip-back" aria-hidden="true"></div>
-                  <div class="madness-card card-white card-responsive card-flip-front">'s agenda</div>
+                  <div class="madness-card card-white card-responsive card-flip-front">Een vijfde antwoord</div>
                 </div>
               </div>
             </div>
@@ -1309,8 +1180,8 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative hand-deck--czar" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">een tweedehands lollie van de snoepwinkel</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">de 1 cent die ik op straat vond</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
           <div class="hand-czar-banner">Jij bent de Card Czar</div>
           <!--v-if-->
         </div>
@@ -1421,7 +1292,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
         <div class="flex gap-2 justify-between">
           <div class="flex-1 flex gap-3 mb-4 bg-black/50 p-4 rounded-xl text-white"><button class="font-bold cursor-pointer">Alle packs</button><button class="font-bold cursor-pointer"> NSFW </button></div>
           <div class="mb-4 bg-black/50 p-4 rounded-xl text-white font-bold">
-            <div>Packs geselecteerd: (1/4) </div>
+            <div>Packs geselecteerd: (1/2) </div>
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 auto-rows-max lg:max-h-[calc(100vh-300px)] content-start lg:overflow-y-auto gap-3 p-3">
@@ -1432,7 +1303,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
                 <!--v-if-->
               </div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -1444,71 +1315,28 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
                 <!--v-if-->
                 <!--v-if-->
               </div>
-              <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+              <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
             </div>
           </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_nsfw" data-selected="false">
+          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="other" data-selected="false">
             <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
               <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
             </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_nsfw/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
+                <div class="flex gap-2">
+                  <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">
+                </div>
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Om een vleugje zout te geven aan je avond. Ongecensureerd en extreem persoonlijk. Verwacht rare b...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_offensive" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_offensive/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Geef je game een agresieve wending. Met de offensive pack komen harde discussies op gang en komen...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_study" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_study/logo.png">
-                <!--v-if-->
-              </div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <!--v-if-->
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Study pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Deadlines, instant noodles en plezier. De study pack!</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">extension</span></div>
+              <div class="mt-2 text-outline-black text-white font-black">other</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black"></div>
             </div>
           </div>
         </div>
@@ -1651,7 +1479,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
         <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
         <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
           <!--v-if-->
-          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
             <!--v-if-->
           </div>
           <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -1663,8 +1491,8 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
             <!--v-if-->
             <!--v-if-->
           </div>
-          <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-          <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+          <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+          <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
         </div>
       </div>
     </div>
@@ -1739,7 +1567,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
       <div class="relative flex items-center">
         <div class="pr-10 bg-white border-2 border-b-5 rounded-xl border-black p-6 text-black">
           <div class="relative">
-            <div class="madness-card card-black card-anim">Ik heb slecht nieuws voor je, het is <span class="card-answer">'s lieve oma</span></div>
+            <div class="madness-card card-black card-anim">Testvraag over <span class="card-answer">Een vierde antwoord</span>.</div>
           </div>
         </div>
         <div class="-ml-6 bg-[#4a1a7a] grid grid-cols-5 gap-8 w-3xl border-4 backdrop-blur-sm rounded-xl border-black p-6 transition-all">
@@ -1765,8 +1593,8 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">een tweedehands lollie van de snoepwinkel</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">de 1 cent die ik op straat vond</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
           <!--v-if-->
           <!--v-if-->
         </div>
@@ -1912,7 +1740,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
         <div class="flex gap-2 justify-between">
           <div class="flex-1 flex gap-3 mb-4 bg-black/50 p-4 rounded-xl text-white"><button class="font-bold cursor-pointer">Alle packs</button><button class="font-bold cursor-pointer"> NSFW </button></div>
           <div class="mb-4 bg-black/50 p-4 rounded-xl text-white font-bold">
-            <div>Packs geselecteerd: (1/4) </div>
+            <div>Packs geselecteerd: (1/2) </div>
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 auto-rows-max lg:max-h-[calc(100vh-300px)] content-start lg:overflow-y-auto gap-3 p-3">
@@ -1923,7 +1751,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
                 <!--v-if-->
               </div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -1935,71 +1763,28 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
                 <!--v-if-->
                 <!--v-if-->
               </div>
-              <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+              <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
             </div>
           </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_nsfw" data-selected="false">
+          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="other" data-selected="false">
             <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
               <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
             </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_nsfw/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
+                <div class="flex gap-2">
+                  <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">
+                </div>
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Om een vleugje zout te geven aan je avond. Ongecensureerd en extreem persoonlijk. Verwacht rare b...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_offensive" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_offensive/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Geef je game een agresieve wending. Met de offensive pack komen harde discussies op gang en komen...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_study" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_study/logo.png">
-                <!--v-if-->
-              </div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <!--v-if-->
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Study pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Deadlines, instant noodles en plezier. De study pack!</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">extension</span></div>
+              <div class="mt-2 text-outline-black text-white font-black">other</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black"></div>
             </div>
           </div>
         </div>
@@ -2142,7 +1927,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
         <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
         <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
           <!--v-if-->
-          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
             <!--v-if-->
           </div>
           <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -2154,8 +1939,8 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
             <!--v-if-->
             <!--v-if-->
           </div>
-          <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-          <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+          <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+          <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
         </div>
       </div>
     </div>
@@ -2247,8 +2032,8 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">een tweedehands lollie van de snoepwinkel</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">de 1 cent die ik op straat vond</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
           <!--v-if-->
           <!--v-if-->
         </div>
@@ -2362,7 +2147,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
         <div class="flex gap-2 justify-between">
           <div class="flex-1 flex gap-3 mb-4 bg-black/50 p-4 rounded-xl text-white"><button class="font-bold cursor-pointer">Alle packs</button><button class="font-bold cursor-pointer"> NSFW </button></div>
           <div class="mb-4 bg-black/50 p-4 rounded-xl text-white font-bold">
-            <div>Packs geselecteerd: (1/4) </div>
+            <div>Packs geselecteerd: (1/2) </div>
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 auto-rows-max lg:max-h-[calc(100vh-300px)] content-start lg:overflow-y-auto gap-3 p-3">
@@ -2373,7 +2158,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
                 <!--v-if-->
               </div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -2385,71 +2170,28 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
                 <!--v-if-->
                 <!--v-if-->
               </div>
-              <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+              <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
             </div>
           </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_nsfw" data-selected="false">
+          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="other" data-selected="false">
             <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
               <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
             </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_nsfw/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
+                <div class="flex gap-2">
+                  <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">
+                </div>
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Om een vleugje zout te geven aan je avond. Ongecensureerd en extreem persoonlijk. Verwacht rare b...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_offensive" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_offensive/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Geef je game een agresieve wending. Met de offensive pack komen harde discussies op gang en komen...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_study" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_study/logo.png">
-                <!--v-if-->
-              </div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <!--v-if-->
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Study pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Deadlines, instant noodles en plezier. De study pack!</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">extension</span></div>
+              <div class="mt-2 text-outline-black text-white font-black">other</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black"></div>
             </div>
           </div>
         </div>
@@ -2581,7 +2323,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
         <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
         <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
           <!--v-if-->
-          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
             <!--v-if-->
           </div>
           <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -2593,8 +2335,8 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
             <!--v-if-->
             <!--v-if-->
           </div>
-          <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-          <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+          <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+          <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
         </div>
       </div>
     </div>
@@ -2690,8 +2432,8 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">een tweedehands lollie van de snoepwinkel</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">de 1 cent die ik op straat vond</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
           <!--v-if-->
           <!--v-if-->
         </div>
@@ -2802,7 +2544,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
         <div class="flex gap-2 justify-between">
           <div class="flex-1 flex gap-3 mb-4 bg-black/50 p-4 rounded-xl text-white"><button class="font-bold cursor-pointer">Alle packs</button><button class="font-bold cursor-pointer"> NSFW </button></div>
           <div class="mb-4 bg-black/50 p-4 rounded-xl text-white font-bold">
-            <div>Packs geselecteerd: (1/4) </div>
+            <div>Packs geselecteerd: (1/2) </div>
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 auto-rows-max lg:max-h-[calc(100vh-300px)] content-start lg:overflow-y-auto gap-3 p-3">
@@ -2813,7 +2555,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
                 <!--v-if-->
               </div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -2825,71 +2567,28 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
                 <!--v-if-->
                 <!--v-if-->
               </div>
-              <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+              <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
             </div>
           </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_nsfw" data-selected="false">
+          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="other" data-selected="false">
             <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
               <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
             </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_nsfw/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
+                <div class="flex gap-2">
+                  <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">
+                </div>
               </div>
             </div>
             <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">NSFW Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Om een vleugje zout te geven aan je avond. Ongecensureerd en extreem persoonlijk. Verwacht rare b...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_offensive" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_offensive/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span>
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Offensive Pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Geef je game een agresieve wending. Met de offensive pack komen harde discussies op gang en komen...</div>
-            </div>
-          </div>
-          <div class="madness-pack cursor-pointer shrink-0 aspect-[0.65/1] w-full select-none relative rounded-xl border-2 border-black outline-2 outline-white/50 -outline-offset-8 p-8 overflow-hidden text-left transition transform hover:-translate-y-1 active:scale-95 disabled:cursor-not-allowed group hover:scale-105 hover:-rotate-2 hover:z-20 hover:shadow-2xl" data-pack-id="cm_study" data-selected="false">
-            <div class="z-20 absolute inset-0 flex items-center justify-center backdrop-blur-xs bg-white/20 hidden">
-              <div class="-rotate-20 text-white font-bold text-outline-black text-xl">selected</div>
-            </div><button type="button" aria-label="Pack info" title="Pack info" class="group/info cursor-pointer transition-transform z-30 absolute top-0 right-0 w-16 h-16 rounded-bl-3xl flex items-center justify-center group-hover:translate-x-0 group-hover:translate-y-0 delay-100 translate-x-20 -translate-y-20"><span class="w-10 h-10 rounded-full text-xl bg-black text-white outline-1 -outline-offset-4 flex items-center justify-center transition-colors group-hover/info:bg-white group-hover/info:text-black"><span aria-hidden="true" class="material-design-icon information-symbol-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M11 9H13V7H11V9M11 17H13V11H11V17Z"><!--v-if--></path></svg></span></span></button>
-            <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
-            <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
-              <!--v-if-->
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_study/logo.png">
-                <!--v-if-->
-              </div>
-              <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
-                <div><img class="" width="75" src="/src/assets/images/logo.png" alt=""></div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-0 group-hover:opacity-100 translate-y-24 group-hover:translate-y-0 opacity-0 transition duration-250 bg-linear-to-t from-black/80 to-black/0 p-6">
-              <div class="flex gap-4 items-center">
-                <!--v-if-->
-                <!--v-if-->
-              </div>
-              <div class="mt-2 text-outline-black text-white font-black">Study pack</div>
-              <div class="text-sm text-white font-bold mt-2 text-outline-black">Deadlines, instant noodles en plezier. De study pack!</div>
+              <div class="flex gap-4 items-center"><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">NSFW</span><span class="bg-white text-black text-xs px-2 py-0.5 border-2 border-b-4 rounded-full font-bold border-black select-none">extension</span></div>
+              <div class="mt-2 text-outline-black text-white font-black">other</div>
+              <div class="text-sm text-white font-bold mt-2 text-outline-black"></div>
             </div>
           </div>
         </div>
@@ -3032,7 +2731,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
         <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
         <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
           <!--v-if-->
-          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="/packs/cm_base/logo.png">
+          <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/cm_base/5/logo.png">
             <!--v-if-->
           </div>
           <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -3044,8 +2743,8 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
             <!--v-if-->
             <!--v-if-->
           </div>
-          <div class="mt-2 text-outline-black text-white font-black">Base Pack</div>
-          <div class="text-sm text-white font-bold mt-2 text-outline-black">Gewoon leuke situaties over van alles en nog wat. De basis pack die we iedereen aanraden!</div>
+          <div class="mt-2 text-outline-black text-white font-black">Testpack</div>
+          <div class="text-sm text-white font-bold mt-2 text-outline-black">Een pack voor de tests</div>
         </div>
       </div>
     </div>
@@ -3137,8 +2836,8 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">een tweedehands lollie van de snoepwinkel</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">de 1 cent die ik op straat vond</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
           <!--v-if-->
           <!--v-if-->
         </div>

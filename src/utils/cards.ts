@@ -1,3 +1,4 @@
+import { shallowReactive } from "vue"
 import { getBasePackById } from "@/utils/packs"
 import { getActiveLanguage } from "@/utils/activeLanguage"
 
@@ -20,76 +21,59 @@ export type ResolvedCard = WhiteCardInput & {
     text: string
 }
 
-type GlobJsonMap = Record<string, CardPackRaw>
+const RETRY_DELAYS_MS = [1000, 3000, 10_000]
 
-const DEFAULT_LANGUAGE = "nl"
+const cardsByUrl = shallowReactive(new Map<string, CardPackRaw>())
+const latestCardsByPack = new Map<string, CardPackRaw>()
+const loading = new Map<string, Promise<void>>()
 
-const cardJsons = import.meta.glob("/packs/*/cards/*.json", {
-    eager: true,
-    import: "default",
-}) as GlobJsonMap
-
-type CardsByPack = Record<string, CardPackRaw>
-const cardsByLanguage: Record<string, CardsByPack> = {}
-
-function parseCardPath(filePath: string) {
-    const parts = filePath.split("/")
-    const packId = parts[2] ?? ""
-    const langFile = parts[4] ?? ""
-    const language = langFile.replace(/\.json$/i, "")
-    return { packId, language }
+const cardsUrl = (packId: string, language: string) => {
+    const urls = getBasePackById(packId)?.cardUrls ?? {}
+    return urls[language] ?? Object.values(urls)[0] ?? null
 }
 
-function buildCardsByLanguage() {
-    if (Object.keys(cardsByLanguage).length) return
+async function fetchCards(url: string): Promise<CardPackRaw> {
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const json = await res.json()
+    if (!Array.isArray(json?.black) || !Array.isArray(json?.white)) throw new Error("Invalid cards json")
+    return json
+}
 
-    for (const [path, json] of Object.entries(cardJsons)) {
-        const { packId, language } = parseCardPath(path)
-        if (!packId || !language) continue
-        cardsByLanguage[language] = cardsByLanguage[language] ?? {}
-        cardsByLanguage[language][packId] = json
+async function loadWithRetries(packId: string, url: string) {
+    for (let attempt = 0; ; attempt += 1) {
+        try {
+            const cards = await fetchCards(url)
+            latestCardsByPack.set(packId, cards)
+            cardsByUrl.set(url, cards)
+            return
+        } catch (err) {
+            console.warn("[cards] could not load", url, err)
+            if (attempt >= RETRY_DELAYS_MS.length) return
+            await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]))
+        }
     }
 }
 
-export function getCardsByLanguage() {
-    buildCardsByLanguage()
-    return cardsByLanguage
+function loadPack(packId: string, language: string): Promise<void> {
+    const url = cardsUrl(packId, language)
+    if (!url || cardsByUrl.has(url)) return Promise.resolve()
+    if (!loading.has(url)) loading.set(url, loadWithRetries(packId, url).finally(() => loading.delete(url)))
+    return loading.get(url)!
 }
 
-const cardsByPackCache = new Map<string, Record<string, CardPackRaw>>()
+export async function loadCards(packIds: string[], language = getActiveLanguage()) {
+    await Promise.all(packIds.map((packId) => loadPack(packId, language)))
+}
 
-function getCardsByPack(language = DEFAULT_LANGUAGE): Record<string, CardPackRaw> {
-    const cached = cardsByPackCache.get(language)
-    if (cached) return cached
-
-    buildCardsByLanguage()
-    const result: Record<string, CardPackRaw> = {}
-    const packIds = new Set<string>()
-
-    for (const packMap of Object.values(cardsByLanguage)) {
-        Object.keys(packMap).forEach((packId) => packIds.add(packId))
-    }
-
-    for (const packId of packIds) {
-        const pack = getBasePackById(packId)
-        const supported = pack?.language?.supported_languages
-        const allowRequested = !supported || supported.includes(language)
-        const fallbackLanguage = pack?.language?.fallback?.trim() || DEFAULT_LANGUAGE
-        const candidates = [
-            allowRequested ? language : "",
-            fallbackLanguage,
-            DEFAULT_LANGUAGE,
-        ].filter(Boolean)
-
-        const picked = candidates
-            .map((lang) => cardsByLanguage[lang]?.[packId])
-            .find(Boolean)
-
-        if (picked) result[packId] = picked
-    }
-
-    cardsByPackCache.set(language, result)
-    return result
+// Starts the download when needed. Until it is done the pack keeps its previous texts, so a hand does not disappear when the language changes.
+function getPackCards(packId: string, language: string): CardPackRaw | null {
+    const url = cardsUrl(packId, language)
+    if (!url) return null
+    const cards = cardsByUrl.get(url)
+    if (cards) return cards
+    void loadPack(packId, language)
+    return latestCardsByPack.get(packId) ?? null
 }
 
 function escapeHtml(value: string) {
@@ -134,20 +118,17 @@ export function hydrateCardText(text: string, name?: string, names?: string[], a
 
 /** Number of :answer slots a black card has (= the size of the set it expects). */
 export function getBlackCardAnswerCount(card: BlackCardInput, language = getActiveLanguage()): number {
-    const cardsByPack = getCardsByPack(language)
-    const text = cardsByPack[card.pack]?.black?.[card.card_id]
+    const text = getPackCards(card.pack, language)?.black[card.card_id]
     if (!text) return 0
     return (text.match(/:answer/g) ?? []).length
 }
 
 export function resolveWhiteCards(cards: WhiteCardInput[], language = getActiveLanguage()): ResolvedCard[] {
-    const cardsByPack = getCardsByPack(language)
-
     return cards.map(({ pack, card_id, name, names }) => {
         if (!getBasePackById(pack)) throw new Error(`Unknown pack: ${pack}`)
 
-        const packJson = cardsByPack[pack]
-        if (!packJson) throw new Error(`Missing cards json for pack: ${pack}`)
+        const packJson = getPackCards(pack, language)
+        if (!packJson) throw new Error(`Cards not loaded for pack: ${pack}`)
 
         const text = packJson.white?.[card_id]
         if (!text) throw new Error(`Unknown white card_id ${card_id} in pack ${pack}`)
@@ -159,6 +140,7 @@ export function resolveWhiteCards(cards: WhiteCardInput[], language = getActiveL
 export function tryResolveWhiteCards(cards: WhiteCardInput[], language = getActiveLanguage()): ResolvedCard[] {
     const resolved: ResolvedCard[] = []
     for (const card of cards) {
+        if (getBasePackById(card.pack) && !getPackCards(card.pack, language)) continue
         try {
             resolved.push(...resolveWhiteCards([card], language))
         } catch (err) {
@@ -169,12 +151,10 @@ export function tryResolveWhiteCards(cards: WhiteCardInput[], language = getActi
 }
 
 export function resolveBlackCard(card: BlackCardInput, answerHtml?: string | string[], language = getActiveLanguage()): ResolvedCard {
-    const cardsByPack = getCardsByPack(language)
-
     if (!getBasePackById(card.pack)) throw new Error(`Unknown pack: ${card.pack}`)
 
-    const packJson = cardsByPack[card.pack]
-    if (!packJson) throw new Error(`Missing cards json for pack: ${card.pack}`)
+    const packJson = getPackCards(card.pack, language)
+    if (!packJson) throw new Error(`Cards not loaded for pack: ${card.pack}`)
 
     const text = packJson.black?.[card.card_id]
     if (!text) throw new Error(`Unknown black card_id ${card.card_id} in pack ${card.pack}`)
@@ -194,7 +174,7 @@ function shuffled<T>(items: T[]): T[] {
 }
 
 export function getPackSampleCards(packId: string, count = 10, names: string[] = [], language = getActiveLanguage()): SampleCard[] {
-    const packJson = getCardsByPack(language)[packId]
+    const packJson = getPackCards(packId, language)
     if (!packJson) return []
     const name = () => (names.length ? names[Math.floor(Math.random() * names.length)] : undefined)
     const blackCount = Math.min(Math.ceil(count * 0.4), packJson.black?.length ?? 0)

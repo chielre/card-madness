@@ -1,10 +1,15 @@
+import { shallowRef } from "vue"
+import { getActiveLanguage } from "@/utils/activeLanguage"
+import { serverFileUrl } from "@/utils/serverUrl"
+
 export type PackTranslation = {
     name?: string
     description?: string
 }
 
-type PackMeta = {
-    id?: string
+/** A pack as the server sends it in session:hello. Mirrored in types/Pack.ts of the server repository. */
+export type ServerPack = {
+    id: string
     name?: string
     author?: {
         name?: string
@@ -21,119 +26,64 @@ type PackMeta = {
     background?: string[]
     gradient_from?: string
     gradient_to?: string
+    deprecatedNote: string | null
+    assets: { background?: string; logo?: string; partner?: string; music?: string }
+    cards: Record<string, string>
 }
 
-export type Pack = {
-    id: string
+export type ResolvedPack = Pick<ServerPack, "id" | "author" | "translations" | "extension" | "language"> & {
     name: string
-    author?: {
-        name?: string
-        link?: string | null
-    }
-    description?: string
-    translations?: Record<string, PackTranslation>
-    nsfw?: boolean
-    extension?: { base_pack?: string }
-    language?: {
-        fallback?: string
-        supported_languages?: string[]
-    }
-    gradient_from: string
-    gradient_to: string
-}
-
-export type ResolvedPack = Pack & {
+    description: string
+    nsfw: boolean
     bgUrl: string
     logoUrl: string
     partnerUrl: string
     musicUrl: string
+    cardUrls: Record<string, string>
     backgroundColors: string[]
     deprecated: boolean
     deprecatedNote: string
 }
 
-import { getActiveLanguage } from "@/utils/activeLanguage"
-
-type GlobMap = Record<string, string>
-
-const packJsons = import.meta.glob("/packs/*/pack.json", {
-    eager: true,
-    import: "default",
-}) as Record<string, PackMeta>
-
-const bgImages = import.meta.glob("/packs/*/background.png", {
-    eager: true,
-    import: "default",
-}) as GlobMap
-
-const logoImages = import.meta.glob("/packs/*/logo.png", {
-    eager: true,
-    import: "default",
-}) as GlobMap
-
-const partnerImages = import.meta.glob("/packs/*/partner.png", {
-    eager: true,
-    import: "default",
-}) as GlobMap
-
-const musicFiles = import.meta.glob("/packs/*/music.mp3", {
-    eager: true,
-    import: "default",
-}) as GlobMap
-
-const deprecatedFiles = import.meta.glob("/packs/*/DEPRECATED.*", {
-    eager: true,
-    import: "default",
-    query: "?raw",
-}) as Record<string, string>
-
 const DEFAULT_GRADIENT_FROM = "#111827"
 const DEFAULT_GRADIENT_TO = "#4b5563"
 
-let _cache: ResolvedPack[] | null = null
+const packs = shallowRef<ResolvedPack[]>([])
 
-function packIdFromPath(filePath: string) {
-    return filePath.split("/")[2] ?? ""
-}
-
-function mapAssetsByPack(globMap: GlobMap) {
-    return Object.fromEntries(
-        Object.entries(globMap)
-            .map(([path, url]) => [packIdFromPath(path), url])
-            .filter(([packId]) => Boolean(packId))
-    ) as Record<string, string>
-}
-
-function normalizeBackgroundColors(meta: PackMeta): string[] {
+function normalizeBackgroundColors(meta: ServerPack): string[] {
     const input = Array.isArray(meta.background) ? meta.background : []
     const colors = input.map((value) => String(value).trim()).filter(Boolean)
     if (colors.length >= 2) return colors
     if (colors.length === 1) return [colors[0], colors[0]]
 
-    const fallbackFrom = meta.gradient_from ?? DEFAULT_GRADIENT_FROM
-    const fallbackTo = meta.gradient_to ?? DEFAULT_GRADIENT_TO
-    return [fallbackFrom, fallbackTo]
+    return [meta.gradient_from ?? DEFAULT_GRADIENT_FROM, meta.gradient_to ?? DEFAULT_GRADIENT_TO]
 }
 
-function clampDeprecatedNote(raw: string, maxWords = 500) {
-    const words = raw.trim().split(/\s+/).filter(Boolean)
-    if (words.length <= maxWords) return words.join(" ")
-    return `${words.slice(0, maxWords).join(" ")}...`
+const fileUrl = (path?: string) => (path ? serverFileUrl(path) : "")
+
+const toResolvedPack = (meta: ServerPack): ResolvedPack => ({
+    id: meta.id,
+    name: meta.name ?? meta.id,
+    author: meta.author,
+    description: meta.description ?? "",
+    translations: meta.translations,
+    nsfw: meta.nsfw ?? false,
+    extension: meta.extension,
+    language: meta.language,
+    bgUrl: fileUrl(meta.assets.background),
+    logoUrl: fileUrl(meta.assets.logo),
+    partnerUrl: fileUrl(meta.assets.partner),
+    musicUrl: fileUrl(meta.assets.music),
+    cardUrls: Object.fromEntries(Object.entries(meta.cards).map(([language, path]) => [language, fileUrl(path)])),
+    backgroundColors: normalizeBackgroundColors(meta),
+    deprecated: meta.deprecatedNote !== null,
+    deprecatedNote: meta.deprecatedNote ?? "",
+})
+
+export function setPacks(list: ServerPack[]) {
+    packs.value = list.map(toResolvedPack)
 }
 
-function getResolvedBase(): ResolvedPack[] {
-    if (!_cache) _cache = buildBasePacks()
-    return _cache
-}
-
-/**
- * Overlays the name/description for the user's active language on top of a
- * pack. The top-level `name`/`description` act as the fallback, so a pack
- * without a matching translation keeps showing its default text. We try the
- * active language first, then the pack's own fallback language, then the
- * baked-in fallback. Reading the active language here (not at build time)
- * keeps pack text reactive when the locale switches.
- */
 function localizePack(pack: ResolvedPack): ResolvedPack {
     const language = getActiveLanguage()
     const fallbackLanguage = pack.language?.fallback?.trim()
@@ -147,52 +97,14 @@ function localizePack(pack: ResolvedPack): ResolvedPack {
     return {
         ...pack,
         name: pick("name", pack.name),
-        description: pick("description", pack.description ?? ""),
+        description: pick("description", pack.description),
     }
 }
 
 export function getBasePackById(id: string): ResolvedPack | null {
-    return getResolvedBase().find(p => p.id === id) ?? null
-}
-
-function buildBasePacks(): ResolvedPack[] {
-    const bgMap = mapAssetsByPack(bgImages)
-    const logoMap = mapAssetsByPack(logoImages)
-    const partnerMap = mapAssetsByPack(partnerImages)
-    const musicMap = mapAssetsByPack(musicFiles)
-    const deprecatedMap = Object.fromEntries(
-        Object.entries(deprecatedFiles).map(([path, raw]) => [packIdFromPath(path), raw])
-    ) as Record<string, string>
-
-    return Object.entries(packJsons).map(([path, meta]) => {
-        const packId = packIdFromPath(path)
-        const name = meta.name ?? packId
-        const backgroundColors = normalizeBackgroundColors(meta)
-
-        return {
-            id: packId,
-            name,
-            author: meta.author,
-            description: meta.description ?? "",
-            translations: meta.translations,
-            nsfw: meta.nsfw ?? false,
-            extension: meta.extension,
-            language: meta.language,
-            gradient_from: meta.gradient_from ?? DEFAULT_GRADIENT_FROM,
-            gradient_to: meta.gradient_to ?? DEFAULT_GRADIENT_TO,
-            bgUrl: bgMap[packId] ?? "",
-            logoUrl: logoMap[packId] ?? "",
-            partnerUrl: partnerMap[packId] ?? "",
-            musicUrl: musicMap[packId] ?? "",
-            backgroundColors,
-            deprecated: Boolean(deprecatedMap[packId]),
-            deprecatedNote: deprecatedMap[packId]
-                ? clampDeprecatedNote(deprecatedMap[packId])
-                : "",
-        }
-    })
+    return packs.value.find((p) => p.id === id) ?? null
 }
 
 export function resolvePacks(): ResolvedPack[] {
-    return getResolvedBase().map(localizePack)
+    return packs.value.map(localizePack)
 }
