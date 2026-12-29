@@ -64,7 +64,18 @@ You'll need NodeJS. Go to the [official Node.js website](https://nodejs.org/), d
     ```
 
 ### Server installation
-Follow the steps in the [card-madness-server readme](https://github.com/chielre/card-madness-server#readme). The server must allow the address of your client (`SERVER_WS_ORIGINS`).
+Clone [card-madness-server](https://github.com/chielre/card-madness-server) and start it (Node.js 20 or newer):
+
+```BASH
+git clone https://github.com/chielre/card-madness-server.git
+cd card-madness-server
+npm install
+cp .env.example .env
+npm run install-packs
+npm run start
+```
+
+The server must allow the address of your client: set it in `SERVER_WS_ORIGINS` in the `.env` of the server.
 
 
 ## Install packs
