@@ -4,6 +4,7 @@ import { connectSocket, getSocket } from '@/ws/socket'
 import { i18n } from '@/i18n'
 import { syncServerClock } from '@/utils/serverClock'
 import { findOutdatedPacks } from '@/utils/packVersions'
+import type { DevFeatures, ServerRules } from '@/types/serverRules'
 
 type Hello = {
     error?: string
@@ -11,6 +12,8 @@ type Hello = {
     serverTime?: number
     lobbyId?: string | null
     packs?: Record<string, string>
+    rules?: ServerRules
+    dev?: DevFeatures
 }
 
 let connecting: Promise<void> | null = null
@@ -25,6 +28,8 @@ export const useConnectionStore = defineStore('connection', {
         playerId: null as string | null,
         sessionLobbyId: null as string | null,
         outdatedPacks: [] as string[],
+        rules: null as ServerRules | null,
+        dev: null as DevFeatures | null,
         error: null as string | null,
     }),
 
@@ -87,6 +92,8 @@ export const useConnectionStore = defineStore('connection', {
             this.playerId = hello.playerId ?? socket.id ?? null
             this.sessionLobbyId = hello.lobbyId ?? null
             this.outdatedPacks = findOutdatedPacks(hello.packs ?? {})
+            this.rules = hello.rules ?? this.rules
+            this.dev = hello.dev ?? null
             this.isConnected = true
             this.isReconnecting = false
             this.error = null

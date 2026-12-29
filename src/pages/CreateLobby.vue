@@ -11,11 +11,12 @@ import Panel from '@/components/ui/Panel.vue'
 import TextInput from '@/components/ui/TextInput.vue'
 import { useRouter } from 'vue-router'
 import { useLobbyStore } from '@/store/LobbyStore'
-import { devFlag } from '@/utils/env'
+import { useConnectionStore } from '@/store/ConnectionStore'
 import { killTweensWithin, motion, prefersReducedMotion } from '@/utils/gsap'
 import { popEnter, popLeave } from '@/utils/transitionHooks'
 
 const lobby = useLobbyStore()
+const connection = useConnectionStore()
 const router = useRouter();
 const { locale, t } = useI18n()
 
@@ -25,16 +26,16 @@ const errorMessage = ref('')
 const isCreating = ref(false)
 const formRef = ref<HTMLElement | null>(null)
 
-const shouldSkipName = computed(() => devFlag('DEV_SKIP_NAME'))
+const shouldSkipName = computed(() => !!connection.dev?.skipName)
 
 const createLobby = async () => {
     if (isCreating.value) return
-    if (!nameInput.value.trim()) return
+    if (!shouldSkipName.value && !nameInput.value.trim()) return
     isCreating.value = true
     try {
         const res = await lobby.createLobby(nameInput.value, locale.value);
         if ((res as any)?.error === 'name_too_long') {
-            errorMessage.value = t('error_name_too_long')
+            errorMessage.value = t('error_name_too_long', { max: connection.rules?.limits.nameMaxLength ?? '' })
             return
         }
         errorMessage.value = ''
@@ -60,9 +61,7 @@ onBeforeUnmount(() => killTweensWithin(formRef.value))
 
 onMounted(() => {
     animateFormIn()
-    if (!shouldSkipName.value) return
-    nameInput.value = 'Player 1'
-    createLobby()
+    if (shouldSkipName.value) createLobby()
 })
 
 </script>

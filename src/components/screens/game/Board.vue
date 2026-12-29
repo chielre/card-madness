@@ -49,11 +49,11 @@ const isWaitingForRound = computed(() => lobby.isWaitingForRound)
 
 const showTrash = computed(() => lobby.isCardSwapEnabled && isRoundActive.value && !isCurrentPlayerCzar.value && !isWaitingForRound.value)
 const canSwapCard = computed(() => lobby.canSwapCard)
+const swapCost = computed(() => lobby.points?.cardSwapCost ?? 0)
 
 const blackCardHtml = computed(() => lobby.blackCardHtml || "...")
 const blackCardTemplateHtml = computed(() => lobby.blackCardTemplateHtml)
 
-const CARD_LOCK_WINDOW_MS = 10000
 const LOCK_BOOST_PULSE_MS = 220
 
 let czarHoverPlayerId: string | null = null
@@ -65,6 +65,7 @@ const {
     startPendingSelection,
     refreshPendingSelection,
     clearPendingSelection,
+    lockPendingSelection,
     resetPendingSelections,
     pulsePendingCard,
 } = usePendingSelections({
@@ -72,7 +73,6 @@ const {
     playRef,
     boardGridRef,
     getCurrentPlayerId: () => currentPlayerId.value,
-    cardLockWindowMs: CARD_LOCK_WINDOW_MS,
     lockBoostPulseMs: LOCK_BOOST_PULSE_MS,
 })
 
@@ -196,8 +196,6 @@ function reconcileSet() {
         lastEmittedSetKey = key
         lastEmittedCards = placed
         lobby.queueSelectedCards(placed)
-        const durationMs = lobby.selectionLockDurationMs || CARD_LOCK_WINDOW_MS
-        startPendingSelection(currentId, durationMs)
         return
     }
 
@@ -581,10 +579,8 @@ function handleSelectedCardAnim(tick: number) {
             const isSelf = playerId === currentPlayerId.value
             const staleSelfEcho = isSelf && !isSync && lastEmittedSetKey === null
             if (!staleSelfEcho) {
-                const durationMs = lobby.selectionLockDurationMs || CARD_LOCK_WINDOW_MS
-                const expiresAt = lobby.selectionLockExpiresAt
-                const remainingMs = expiresAt ? Math.max(0, expiresAt - serverNow()) : durationMs
-                startPendingSelection(playerId, remainingMs, durationMs)
+                const remainingMs = Math.max(0, lobby.selectionLockExpiresAt - serverNow())
+                startPendingSelection(playerId, remainingMs, lobby.selectionLockDurationMs)
             }
         }
         if (action === "unselected") clearPendingSelection(playerId)
@@ -619,6 +615,7 @@ watch(() => lobby.roundStartedTick, handleRoundStarted)
 watch(() => lobby.phase, handlePhaseChange)
 watch(() => lobby.selectedCardAnimTick, handleSelectedCardAnim)
 watch(() => lobby.selectionLockBoostTick, handleSelectionLockBoost)
+watch(() => lobby.lockedPlayerIds, (ids) => ids.forEach(lockPendingSelection))
 watch(() => lobby.ownSelectionConfirmedTick, () => nextTick(restoreOwnSelection))
 watch(() => lobby.ownSelectionMissingTick, () => nextTick(returnOwnSelection))
 
@@ -820,9 +817,9 @@ onBeforeUnmount(() => {
                     <SelectedCardsGrid :is-card-locked="isCardLocked" :play-ref="playRef" :board-grid-ref="boardGridRef" @reveal-ready="onCzarRevealReady" @reveal-start="onCzarRevealStart" />
                 </div>
 
-                <div v-show="showTrash" ref="trashRef" class="trash-zone absolute left-full top-1/2 ml-8" :class="{ 'trash-zone--disabled': !canSwapCard }" :title="canSwapCard ? $t('swap_hint') : $t('swap_need_points')">
+                <div v-show="showTrash" ref="trashRef" class="trash-zone absolute left-full top-1/2 ml-8" :class="{ 'trash-zone--disabled': !canSwapCard }" :title="canSwapCard ? $t('swap_hint', swapCost) : $t('swap_need_points', swapCost)">
                     <TrashCan :size="44" />
-                    <span class="trash-zone__label">{{ $t('swap') }}<br />{{ $t('swap_cost') }}</span>
+                    <span class="trash-zone__label">{{ $t('swap') }}<br />{{ $t('swap_cost', swapCost) }}</span>
                 </div>
             </div>
 

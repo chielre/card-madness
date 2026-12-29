@@ -2,27 +2,17 @@
 import { computed } from "vue"
 import { useLobbyStore } from "@/store/LobbyStore"
 import BaseButton from "@/components/ui/BaseButton.vue"
-import { devFlag, isDev } from "@/utils/env"
+import { useConnectionStore } from "@/store/ConnectionStore"
 
 const lobby = useLobbyStore()
+const connection = useConnectionStore()
 
-const showDebugPhaseButtons = computed(() => devFlag("DEV_PHASE_BUTTONS"))
-const showDevTools = computed(() => isDev)
+const showDebugPhaseButtons = computed(() => !!connection.dev?.phaseButtons)
+const showDevTools = computed(() => !!connection.dev?.spawnBots)
 
 async function onDebugNextPhase() {
   if (!showDebugPhaseButtons.value) return
-  const nextMap: Record<string, string> = {
-    lobby: "starting",
-    starting: "intro",
-    intro: "board",
-    board: "czar",
-    czar: "czar-result",
-    "czar-result": "board",
-    results: "lobby",
-  }
-  const nextPhase = nextMap[lobby.phase]
-  if (!nextPhase) return
-  await lobby.setServerPhase(nextPhase)
+  await lobby.skipPhase()
 }
 
 async function onDebugNextRound() {

@@ -26,9 +26,8 @@ const conn = reactive({
 vi.mock('@/store/ConnectionStore', () => ({ useConnectionStore: () => conn }))
 vi.mock('@/router', () => ({ default: { push: vi.fn(), replace: vi.fn() } }))
 
-import { useLobbyStore, DEFAULT_POINTS } from '@/store/LobbyStore'
-const CARD_SWAP_COST = DEFAULT_POINTS.cardSwapCost
-import { DEFAULT_LOBBY_SETTINGS } from '@/types/lobbySettings'
+import { useLobbyStore } from '@/store/LobbyStore'
+import { POINTS, SETTINGS } from './serverFixtures'
 import { useUiStore } from '@/store/UiStore'
 import router from '@/router'
 
@@ -59,14 +58,14 @@ describe('LobbyStore', () => {
         const lobby = useLobbyStore()
         lobby.applyServerState({
             lobbyId: '12345', host: 'me', phase: 'board', players: players() as any, selectedPacks: ['cm_base'] as any,
-            settings: { roundCount: 3 }, config: { lockBoostCooldownMs: 500 },
+            settings: { ...SETTINGS, roundCount: 3 }, config: { lockBoostCooldownMs: 500 },
             currentRound: round() as any, currentRoundNumber: 2, gameRound: 1,
             phaseTimerPhase: 'board', phaseTimerDurationMs: 1000, phaseTimerExpiresAt: 5,
             roundTimerDurationMs: 2000, roundTimerExpiresAt: 7,
         })
         expect(lobby.lobbyId).toBe('12345')
         expect(lobby.players[2]).toMatchObject({ ready: false, points: 0, pointsLost: 0, pointsLostThisRound: 0 })
-        expect(lobby.settings).toEqual({ ...DEFAULT_LOBBY_SETTINGS, roundCount: 3 })
+        expect(lobby.settings).toEqual({ ...SETTINGS, roundCount: 3 })
         expect(lobby.config.lockBoostCooldownMs).toBe(500)
         expect(lobby.currentRoundNumber).toBe(2)
         expect(lobby.currentGameRound).toBe(1)
@@ -79,7 +78,7 @@ describe('LobbyStore', () => {
 
     it('derives current-player flags', () => {
         const lobby = useLobbyStore()
-        lobby.applyServerState({ lobbyId: '1', host: 'me', phase: 'board', players: players() as any, selectedPacks: [], currentRound: round() as any, currentRoundNumber: 1 })
+        lobby.applyServerState({ lobbyId: '1', host: 'me', phase: 'board', players: players() as any, selectedPacks: [], currentRound: round() as any, currentRoundNumber: 1, settings: SETTINGS, config: { points: POINTS } })
         expect(lobby.currentPlayer?.name).toBe('Me')
         expect(lobby.currentPlayerId).toBe('me')
         expect(lobby.isHost).toBe(true)
@@ -93,9 +92,9 @@ describe('LobbyStore', () => {
         expect(lobby.canCurrentPlayerKickPlayer('me')).toBe(false)
         expect(lobby.isWaitingForRound).toBe(false)
 
-        lobby.updatePlayer('me', { points: CARD_SWAP_COST - 1 })
+        lobby.updatePlayer('me', { points: POINTS.cardSwapCost - 1 })
         expect(lobby.canSwapCard).toBe(false)
-        lobby.updatePlayer('me', { points: CARD_SWAP_COST })
+        lobby.updatePlayer('me', { points: POINTS.cardSwapCost })
         lobby.setLobbySettings({ cardSwapEnabled: false })
         expect(lobby.canSwapCard).toBe(false)
 
@@ -142,8 +141,8 @@ describe('LobbyStore', () => {
         lobby.setPhaseTimer('board', 1, 2)
         lobby.setPhase('lobby')
         expect(lobby.phase).toBe('lobby')
-        expect(lobby.players.every((p) => p.points === 0 && p.ready === false && p.white_cards.length === 0 && p.eligibleFromRound === 1)).toBe(true)
-        expect(lobby.selectedPacks).toEqual([])
+        expect(lobby.players[0]).toMatchObject({ points: 3, ready: true })
+        expect(lobby.selectedPacks).toEqual(['cm_base'])
         expect(lobby.currentRound).toBeNull()
         expect(lobby.currentRoundNumber).toBe(0)
         expect(lobby.currentGameRound).toBe(0)
@@ -152,12 +151,9 @@ describe('LobbyStore', () => {
         expect(lobby.pendingSelectedCardTick).toBe(0)
         expect(lobby.czarCursor).toBeNull()
         expect(lobby.czarRating.active).toBe(false)
-        expect(lobby.selectionLockDurationMs).toBe(5000)
+        expect(lobby.selectionLockDurationMs).toBe(0)
         expect(lobby.phaseTimerPhase).toBe('')
         expect(lobby.czarRatingStartedTick).toBe(1)
-        lobby.selectedPacks = ['x']
-        lobby.setPhase('lobby')
-        expect(lobby.selectedPacks).toEqual(['x'])
     })
 
     it('pending queues bump ticks', () => {
@@ -258,7 +254,9 @@ describe('LobbyStore', () => {
         lobby.recordCzarRatingVote({ playerId: 'me', vote: 'up', up: 1, down: 1 })
         expect(lobby.czarRating.myVote).toBe('up')
 
-        lobby.resolveCzarRating({ result: 'tie', up: 1, down: 1, bonus: 0 })
+        const scores = [{ playerId: 'p2', from: 0, to: 3 }]
+        lobby.resolveCzarRating({ result: 'tie', up: 1, down: 1, bonus: 0, scores })
+        expect(lobby.currentRound?.scores).toEqual(scores)
         expect(lobby.czarRating).toMatchObject({ active: false, resolved: true, result: 'tie', bonus: 0 })
         expect(lobby.czarRatingResolvedTick).toBe(1)
         expect(lobby.canRate).toBe(false)
@@ -317,15 +315,12 @@ describe('LobbyStore', () => {
         conn.emitWithAck.mockResolvedValueOnce({ ok: true })
         await lobby.setReady('55555', false)
         expect(conn.emitWithAck).toHaveBeenLastCalledWith('player:ready', { lobbyId: '55555', ready: false })
-        expect(lobby.getPlayer('me')?.ready).toBe(false)
+        expect(lobby.getPlayer('me')?.ready).toBe(true)
 
         expect(await lobby.updateLobbySettings('', {})).toEqual({ error: 'invalid_payload' })
         conn.emitWithAck.mockResolvedValueOnce({ ok: true, settings: { roundCount: 5 } })
         await lobby.updateLobbySettings('55555', { roundCount: 5 })
         expect(lobby.settings.roundCount).toBe(5)
-
-        await lobby.setSelectedPacks('55555', ['cm_nsfw'])
-        expect(lobby.selectedPacks).toEqual(['cm_nsfw'])
     })
 
     it('a refused action resyncs with the server state', async () => {
@@ -390,9 +385,9 @@ describe('LobbyStore', () => {
 
     it('reads point values from config.points (K6)', () => {
         const lobby = useLobbyStore()
-        expect(lobby.points).toEqual(DEFAULT_POINTS)
-        lobby.applyServerState({ lobbyId: '1', host: 'me', phase: 'lobby', players: [], selectedPacks: [], config: { points: { cardSwapCost: 3 } } })
-        expect(lobby.points).toEqual({ ...DEFAULT_POINTS, cardSwapCost: 3 })
+        expect(lobby.points).toBeNull()
+        lobby.applyServerState({ lobbyId: '1', host: 'me', phase: 'lobby', players: [], selectedPacks: [], config: { points: { ...POINTS, cardSwapCost: 3 } } })
+        expect(lobby.points).toEqual({ ...POINTS, cardSwapCost: 3 })
     })
 
     it('keeps cardCount for face-down entries (S3)', () => {
@@ -445,18 +440,17 @@ describe('LobbyStore', () => {
         expect(lobby.takeJoinPassword('12345')).toBe('')
     })
 
-    it('setSelectedPacks reverts when the server rejects it (K8)', async () => {
+    it('packs only change when the server says so, quick clicks add up (K8)', async () => {
         const lobby = useLobbyStore()
+        lobby.lobbyId = '1'
         lobby.selectedPacks = ['a']
-        fakeSocket.ackResponse = { error: 'not_host' }
-        await lobby.setSelectedPacks('1', ['a', 'b'])
+        conn.emitWithAck.mockResolvedValue({ ok: true })
+        await Promise.all([lobby.togglePack('b'), lobby.togglePack('c'), lobby.togglePack('a')])
+        expect(conn.emitWithAck.mock.calls.map((c) => (c[1] as any).packs)).toEqual([['a', 'b'], ['a', 'b', 'c'], ['b', 'c']])
         expect(lobby.selectedPacks).toEqual(['a'])
-        fakeSocket.ackResponse = { ok: true }
-        await lobby.setSelectedPacks('1', ['c'])
-        expect(lobby.selectedPacks).toEqual(['c'])
-        fakeSocket.ackResponse = undefined
-        await lobby.setSelectedPacks('1', ['d'])
-        expect(lobby.selectedPacks).toEqual(['d'])
+        lobby.setPacks(['b', 'c'])
+        await lobby.togglePack('b')
+        expect(conn.emitWithAck).toHaveBeenLastCalledWith('packs:update', { lobbyId: '1', packs: ['c'] })
     })
 
     it('blackCardTemplateHtml has empty answers; blackCardHtml fills the pick', () => {
@@ -478,7 +472,7 @@ describe('LobbyStore', () => {
         expect([lobby.lobbyId, lobby.phase, lobby.host]).toEqual(['', 'lobby', ''])
         expect(lobby.players).toEqual([])
         expect(lobby.selectedPacks).toEqual([])
-        expect(lobby.settings).toEqual(DEFAULT_LOBBY_SETTINGS)
+        expect(lobby.settings).toEqual({})
     })
 
     it('leaveLobby resolves with an error when the ack times out', async () => {

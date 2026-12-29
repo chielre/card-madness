@@ -5,7 +5,6 @@ import type { ResolvedCard } from "@/utils/cards"
 import router from '@/router'
 import { i18n } from '@/i18n'
 import { useUiStore } from './UiStore'
-import { DEFAULT_LOBBY_SETTINGS, normalizeLobbySettings } from '@/types/lobbySettings'
 import type { LobbySettings, LobbySettingsInput } from '@/types/lobbySettings'
 
 export type WhiteCard = {
@@ -48,20 +47,16 @@ export type RoundState = {
     }
     blackCard: { pack: string; card_id: number; names?: string[] } | null
     playerSelectedCards: SelectedCardEntry[]
+    scores?: RoundScore[]
 }
+
+export type RoundScore = { playerId: string; from: number; to: number }
 
 export type PointsConfig = {
     czarPicked: number
     czarSelect: number
     cardSwapCost: number
     czarRatingBonus: number
-}
-
-export const DEFAULT_POINTS: PointsConfig = {
-    czarPicked: 5,
-    czarSelect: 1,
-    cardSwapCost: 1,
-    czarRatingBonus: 2,
 }
 
 export type CzarRatingVote = 'up' | 'down'
@@ -101,7 +96,7 @@ type Game = {
     settings?: LobbySettingsInput,
     config?: {
         lockBoostCooldownMs?: number,
-        points?: Partial<PointsConfig>,
+        points?: PointsConfig,
     },
     currentRound?: RoundState | null,
     currentRoundNumber?: number,
@@ -134,6 +129,7 @@ export type LobbyListEntry = {
     phase: string
     started: boolean
     joinable: boolean
+    full: boolean
     playerCount: number
     maxPlayers: number
     packs: string[]
@@ -151,17 +147,7 @@ const normalizePlayer = (player: PlayerInput): Player => ({
     pointsLostThisRound: Number(player.pointsLostThisRound) || 0,
 })
 
-const resetPlayerForLobby = (player: Player): Player => ({
-    ...player,
-    ready: false,
-    points: 0,
-    pointsLost: 0,
-    pointsLostThisRound: 0,
-    white_cards: [],
-    eligibleFromRound: 1,
-})
-
-const initialRuntimeState = (selectionLockTimeMs: number = DEFAULT_LOBBY_SETTINGS.selectionLockTimeMs) => ({
+const initialRuntimeState = () => ({
     phaseTimeoutTick: 0,
     phaseTimerPhase: '',
     phaseTimerDurationMs: 0,
@@ -185,7 +171,7 @@ const initialRuntimeState = (selectionLockTimeMs: number = DEFAULT_LOBBY_SETTING
     pendingCzarSelectedTick: 0,
     lastSelectedCard: null as { playerId: string; card?: WhiteCard | null; action: 'selected' | 'unselected'; sync?: boolean } | null,
     selectedCardAnimTick: 0,
-    selectionLockDurationMs: selectionLockTimeMs,
+    selectionLockDurationMs: 0,
     selectionLockExpiresAt: 0,
     lastSelectionLockBoost: null as { playerId: string; selectionLockDurationMs?: number; selectionLockExpiresAt?: number } | null,
     selectionLockBoostTick: 0,
@@ -197,6 +183,7 @@ const initialRuntimeState = (selectionLockTimeMs: number = DEFAULT_LOBBY_SETTING
 
 const lockBoostLastAt = new Map<string, number>()
 let packsUpdateSeq = 0
+let requestedPacks: string[] | null = null
 
 const safeResolveBlackCard = (round: RoundState | null, answers?: string[]) => {
     const blackCard = round?.blackCard
@@ -213,7 +200,7 @@ export const useLobbyStore = defineStore('lobby', {
         lobbyId: '',
         players: [] as Player[],
         selectedPacks: [] as string[],
-        settings: { ...DEFAULT_LOBBY_SETTINGS } as LobbySettings,
+        settings: {} as LobbySettings,
         host: '' as string,
         phase: 'lobby' as string,
         lastSwappedPlayerId: null as string | null,
@@ -222,9 +209,9 @@ export const useLobbyStore = defineStore('lobby', {
         czarRatingVotedTick: 0,
         czarRatingResolvedTick: 0,
         config: {
-            lockBoostCooldownMs: 120,
+            lockBoostCooldownMs: 0,
         },
-        points: { ...DEFAULT_POINTS } as PointsConfig,
+        points: null as PointsConfig | null,
         ...initialRuntimeState(),
     }),
 
@@ -262,12 +249,15 @@ export const useLobbyStore = defineStore('lobby', {
         ownSelection(): SelectedCardEntry | null {
             return this.currentRound?.playerSelectedCards?.find((e) => e.playerId === this.currentPlayerId) ?? null
         },
+        lockedPlayerIds(): string[] {
+            return (this.currentRound?.playerSelectedCards ?? []).filter((e) => e.locked).map((e) => e.playerId)
+        },
         isCardSwapEnabled(): boolean {
-            return this.settings.cardSwapEnabled !== false
+            return !!this.settings.cardSwapEnabled
         },
         canSwapCard(): boolean {
             if (!this.isCardSwapEnabled) return false
-            if (!this.canPlayCard) return false
+            if (!this.canPlayCard || !this.points) return false
             return (Number(this.currentPlayer?.points) || 0) >= this.points.cardSwapCost
         },
         canRate(): boolean {
@@ -374,9 +364,7 @@ export const useLobbyStore = defineStore('lobby', {
             }
         },
         resetGameRuntimeStateForLobby() {
-            this.players = this.players.map(resetPlayerForLobby)
-            this.selectedPacks = []
-            Object.assign(this, initialRuntimeState(this.settings?.selectionLockTimeMs ?? DEFAULT_LOBBY_SETTINGS.selectionLockTimeMs))
+            Object.assign(this, initialRuntimeState())
             lockBoostLastAt.clear()
         },
         async createLobby(hostName: string, language?: string, settings?: LobbySettingsInput) {
@@ -386,7 +374,7 @@ export const useLobbyStore = defineStore('lobby', {
 
             this.lobbyId = res.lobbyId ?? ''
             this.selectedPacks = res.selectedPacks ?? []
-            this.settings = normalizeLobbySettings({ ...this.settings, ...(res.settings ?? {}) })
+            this.setLobbySettings(res.settings)
             return res
         },
 
@@ -395,14 +383,14 @@ export const useLobbyStore = defineStore('lobby', {
             this.lobbyId = res.lobbyId ?? this.lobbyId
             this.setPlayers(res.players ?? [], res.myCards ?? res.hand)
             this.selectedPacks = res.selectedPacks ?? []
-            this.settings = normalizeLobbySettings({ ...this.settings, ...(res.settings ?? {}) })
+            this.setLobbySettings(res.settings)
             this.host = res.host ?? ''
             this.phase = res.phase ?? this.phase
             if (res.config?.lockBoostCooldownMs != null) {
                 this.config.lockBoostCooldownMs = res.config.lockBoostCooldownMs
             }
             if (res.config?.points) {
-                this.points = { ...DEFAULT_POINTS, ...res.config.points }
+                this.points = res.config.points
             }
 
             if (typeof res.currentRoundNumber === 'number') {
@@ -505,19 +493,17 @@ export const useLobbyStore = defineStore('lobby', {
             return conn.emitWithAck<Ack>('room:kick', { lobbyId, playerId })
         },
 
-        async setSelectedPacks(lobbyId: string, packs: string[]) {
-            const previous = this.selectedPacks
+        async togglePack(packId: string) {
+            const current = requestedPacks ?? this.selectedPacks
+            const packs = current.includes(packId) ? current.filter((id) => id !== packId) : [...current, packId]
             const seq = ++packsUpdateSeq
-            this.selectedPacks = packs
-            const socket = await useConnectionStore().ensureSocket()
-            socket.timeout(5000).emit('packs:update', { lobbyId, packs }, (err: Error | null, res?: Ack) => {
-                if (err || !res?.error) return
-                if (seq === packsUpdateSeq) this.selectedPacks = previous
-            })
+            requestedPacks = packs
+            await this.resyncOnError(useConnectionStore().emitWithAck<Ack>('packs:update', { lobbyId: this.lobbyId, packs }))
+            if (seq === packsUpdateSeq) requestedPacks = null
         },
 
         setLobbySettings(settings?: LobbySettingsInput) {
-            this.settings = normalizeLobbySettings({ ...this.settings, ...(settings ?? {}) })
+            this.settings = { ...this.settings, ...(settings ?? {}) }
         },
 
         async updateLobbySettings(lobbyId: string, settings: LobbySettingsInput, password?: string) {
@@ -529,22 +515,13 @@ export const useLobbyStore = defineStore('lobby', {
                 { lobbyId, settings, ...(password ? { password } : {}) }
             )
 
-            if (!res?.error && res?.settings) {
-                this.settings = normalizeLobbySettings({ ...this.settings, ...(res.settings ?? {}) })
-            }
+            if (!res?.error) this.setLobbySettings(res?.settings)
 
             return res
         },
 
         async setReady(lobbyId: string, ready = true) {
-            const conn = useConnectionStore()
-            const res = await conn.emitWithAck<Ack>('player:ready', { lobbyId, ready })
-
-            if (!res.error && this.currentPlayerId) {
-                this.updatePlayer(this.currentPlayerId, { ready })
-            }
-
-            return res
+            return useConnectionStore().emitWithAck<Ack>('player:ready', { lobbyId, ready })
         },
 
         async setPlayerLanguage(lobbyId: string, language: string) {
@@ -552,10 +529,6 @@ export const useLobbyStore = defineStore('lobby', {
             try {
                 await useConnectionStore().emit('player:language', { lobbyId, language })
             } catch {
-            }
-
-            if (this.currentPlayerId) {
-                this.updatePlayer(this.currentPlayerId, { language })
             }
         },
 
@@ -714,7 +687,8 @@ export const useLobbyStore = defineStore('lobby', {
             this.lastCzarRatingVote = { playerId: payload.playerId, vote: payload.vote }
             this.czarRatingVotedTick += 1
         },
-        resolveCzarRating(payload: { result: 'win' | 'lose' | 'tie'; up?: number; down?: number; bonus?: number }) {
+        resolveCzarRating(payload: { result: 'win' | 'lose' | 'tie'; up?: number; down?: number; bonus?: number; scores?: RoundScore[] }) {
+            if (this.currentRound && payload.scores) this.currentRound.scores = payload.scores
             this.czarRating.active = false
             this.czarRating.resolved = true
             this.czarRating.result = payload.result
@@ -792,6 +766,7 @@ export const useLobbyStore = defineStore('lobby', {
                 { id: 'dev-3', name: 'Player Three', ready: false },
             ].map(normalizePlayer)
             this.selectedPacks = []
+            this.setLobbySettings(useConnectionStore().rules?.settings.defaults)
         },
 
         async startGame() {
@@ -808,6 +783,10 @@ export const useLobbyStore = defineStore('lobby', {
 
         setServerPhase(phase: string) {
             return this.resyncOnError(useConnectionStore().emitWithAck<Ack>('room:phase-set', { lobbyId: this.lobbyId, phase }))
+        },
+
+        skipPhase() {
+            return this.resyncOnError(useConnectionStore().emitWithAck<Ack>('dev:next-phase', { lobbyId: this.lobbyId }))
         },
 
         async spawnBot() {

@@ -163,20 +163,18 @@ async function open() {
     pulse(cards, { startAt: 6, repeats: 19, every: 1, duration: 0.18 })
     pulse(cards, { startAt: 26, repeats: 2, every: 2, duration: 0.5 })
     pulse(cards, { startAt: 36, repeats: 14, every: 1, duration: 0.18, pickTwo: true })
-
-    tl
-        .call(() => setReadyText(t("everybody_ready_timeout")), [], 50)
-        .call(() => playOutro(cards), [], 50)
-        .call(() => {
-            tl = null
-        }, [], 52)
 }
 
 function close() {
     playOutro(getCards())
 }
 
-defineExpose({ open, close })
+function timeout() {
+    setReadyText(t("everybody_ready_timeout"))
+    close()
+}
+
+defineExpose({ open, close, timeout })
 </script>
 
 <template>

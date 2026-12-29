@@ -3,7 +3,7 @@ import { devFlag, flag, isDev } from '@/utils/env'
 
 describe('utils/env', () => {
     it('devFlag is flag gated by STAGE=development', () => {
-        for (const key of ['DEV_SKIP_INTRO', 'DEV_SKIP_MUSIC_PRELOAD', 'DEV_SKIP_NAME', 'DEV_PHASE_BUTTONS'] as const) {
+        for (const key of ['DEV_SKIP_MUSIC_PRELOAD'] as const) {
             expect(devFlag(key)).toBe(isDev && flag(key))
         }
     })

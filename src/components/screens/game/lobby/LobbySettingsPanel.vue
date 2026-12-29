@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
 import { useLobbyStore } from '@/store/LobbyStore'
-import { buildTimeOptions, useLobbySettingModel, type SelectOption } from '@/composables/useLobbySettingModel'
+import { buildNumberOptions, buildTimeOptions, useLobbySettingModel } from '@/composables/useLobbySettingModel'
 import Tabs from '@/components/ui/Tabs.vue'
 import Tab from '@/components/ui/Tab.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
@@ -11,12 +11,15 @@ import BaseSelect from '@/components/ui/BaseSelect.vue'
 import SettingRow from '@/components/ui/SettingRow.vue'
 import TextInput from '@/components/ui/TextInput.vue'
 import IconButton from '@/components/ui/IconButton.vue'
-import { LOBBY_SETTINGS_LIMITS, LOBBY_VISIBILITIES, type LobbyVisibility } from '@/types/lobbySettings'
+import { useConnectionStore } from '@/store/ConnectionStore'
+import type { LobbyVisibility } from '@/types/lobbySettings'
 
 const lobby = useLobbyStore()
 const lobbySettings = computed(() => lobby.settings)
 const { canEditSettings, applyLobbySettings, toggleModel, numberModel } = useLobbySettingModel()
 const { t } = useI18n()
+const connection = useConnectionStore()
+const settingOptions = computed(() => connection.rules?.settings.options)
 
 const keepLobbyOpenToggle = toggleModel('keepLobbyOpen')
 const cardSwapEnabledToggle = toggleModel('cardSwapEnabled')
@@ -68,20 +71,13 @@ const savePassword = async () => {
     passwordSaved.value = true
 }
 
-const visibilityOptions = computed(() => LOBBY_VISIBILITIES.map((value) => ({ value, label: t(`visibility_${value}`) })))
-const maxPlayersOptions: SelectOption[] = Array.from(
-    { length: LOBBY_SETTINGS_LIMITS.maxPlayersMax - LOBBY_SETTINGS_LIMITS.maxPlayersMin + 1 },
-    (_, i) => ({ value: LOBBY_SETTINGS_LIMITS.maxPlayersMin + i, label: `${LOBBY_SETTINGS_LIMITS.maxPlayersMin + i}` }),
-)
-
-const roundTimeOptions = buildTimeOptions([40_000, 60_000, 120_000])
-const czarPickTimeOptions = buildTimeOptions([40_000, 60_000, 120_000])
-const roundCountOptions: SelectOption[] = [1, 2, 3, 4, 5, 6, 7, 8].map((value) => ({
-    value,
-    label: `${value}`,
-}))
-const czarRatingTimeOptions = buildTimeOptions([10_000, 30_000, 60_000, 120_000])
-const selectionLockTimeOptions = buildTimeOptions([3_000, 5_000, 10_000, 15_000])
+const visibilityOptions = computed(() => (settingOptions.value?.visibility ?? []).map((value) => ({ value, label: t(`visibility_${value}`) })))
+const maxPlayersOptions = computed(() => buildNumberOptions(settingOptions.value?.maxPlayers))
+const roundTimeOptions = computed(() => buildTimeOptions(settingOptions.value?.roundTimeMs))
+const czarPickTimeOptions = computed(() => buildTimeOptions(settingOptions.value?.czarPickTimeMs))
+const roundCountOptions = computed(() => buildNumberOptions(settingOptions.value?.roundCount))
+const czarRatingTimeOptions = computed(() => buildTimeOptions(settingOptions.value?.czarRatingTimeMs))
+const selectionLockTimeOptions = computed(() => buildTimeOptions(settingOptions.value?.selectionLockTimeMs))
 
 const settingsScrollRef = ref<HTMLElement | null>(null)
 const settingsCanScroll = ref(false)
@@ -147,7 +143,7 @@ onBeforeUnmount(() => {
                         <SettingRow v-if="showPasswordInput" :title="$t('settings_password')" :description="$t('settings_password_description')">
                             <form class="flex flex-col gap-2 w-full" @submit.prevent="savePassword">
                                 <div class="flex items-center gap-2">
-                                    <TextInput v-model="passwordInput" size="sm" type="password" autocomplete="new-password" :maxlength="LOBBY_SETTINGS_LIMITS.passwordMaxLength" :placeholder="$t('settings_password_placeholder')" />
+                                    <TextInput v-model="passwordInput" size="sm" type="password" autocomplete="new-password" :maxlength="connection.rules?.limits.passwordMaxLength" :placeholder="$t('settings_password_placeholder')" />
                                     <IconButton icon="ContentSave" size="sm" color="black" :label="$t('settings_password_save')" :disabled="!passwordInput" @click="savePassword" />
                                 </div>
                                 <p v-if="passwordError" class="text-red-600 text-sm font-bold">{{ passwordError }}</p>
@@ -174,7 +170,7 @@ onBeforeUnmount(() => {
                         <SettingRow :title="$t('settings_selection_lock_time')" :description="$t('settings_selection_lock_time_description')">
                             <BaseSelect v-model="selectedSelectionLockTimeMs" :options="selectionLockTimeOptions" :disabled="!canEditSettings" name="selection-lock-time-setting" />
                         </SettingRow>
-                        <SettingRow :title="$t('settings_card_swap')" :description="$t('settings_card_swap_description')">
+                        <SettingRow :title="$t('settings_card_swap')" :description="$t('settings_card_swap_description', lobby.points?.cardSwapCost ?? 0)">
                             <ToggleSwitch class="mt-1" name="card-swap-setting" v-model="cardSwapEnabledToggle" :disabled="!canEditSettings" />
                         </SettingRow>
                         <SettingRow :title="$t('settings_czar_rating')" :description="$t('settings_czar_rating_description')">

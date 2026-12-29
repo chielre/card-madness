@@ -1,5 +1,5 @@
 import { cssAttr } from '@/utils/dom'
-import { nextTick, ref } from "vue"
+import { nextTick } from "vue"
 import type { Ref } from "vue"
 import gsap from "gsap"
 
@@ -10,7 +10,6 @@ type PendingConfig = {
   playRef: Ref<HTMLElement | null>
   boardGridRef: Ref<HTMLElement | null>
   getCurrentPlayerId: () => string | null
-  cardLockWindowMs: number
   lockBoostPulseMs: number
 }
 
@@ -19,27 +18,15 @@ export function usePendingSelections({
   playRef,
   boardGridRef,
   getCurrentPlayerId,
-  cardLockWindowMs,
   lockBoostPulseMs,
 }: PendingConfig) {
-  const pendingCardState = ref(new Map<string, { status: "pending" | "locked" }>())
-  const pendingCardTimers = new Map<string, number>()
   const pendingCardTotals = new Map<string, number>()
   const pendingCountdownTimers = new Map<string, number>()
   const pendingCountdownExpiresAt = new Map<string, number>()
   const pendingProgressTweens = new WeakMap<HTMLElement, gsap.core.Tween>()
   const pulseTimers = new Map<number, HTMLElement>()
 
-  function setPendingState(playerId: string, status: "pending" | "locked" | null) {
-    const next = new Map(pendingCardState.value)
-    if (!status) next.delete(playerId)
-    else next.set(playerId, { status })
-    pendingCardState.value = next
-  }
-
   function isCardLocked(playerId: string) {
-    const state = pendingCardState.value.get(playerId)
-    if (state?.status === "locked") return true
     return !!lobby.currentRound?.playerSelectedCards?.find(
       (entry) => entry.playerId === playerId && entry.locked
     )
@@ -145,8 +132,8 @@ export function usePendingSelections({
   }
 
   function applyPendingVisuals(playerId: string, durationMs: number) {
-    const totalMs = pendingCardTotals.get(playerId) ?? durationMs
-    pendingCardTotals.set(playerId, totalMs)
+    const totalMs = pendingCardTotals.get(playerId)
+    if (totalMs === undefined) return
     getPendingSetEls(playerId).forEach((el) => {
       el.classList.add("set-pending")
       ensurePendingProgressBar(el)
@@ -203,8 +190,8 @@ export function usePendingSelections({
 
   function startPendingSelection(
     playerId: string,
-    durationMs = cardLockWindowMs,
-    totalMs = durationMs
+    durationMs: number,
+    totalMs: number
   ) {
     if (!playerId) return
     if (isCardLocked(playerId)) return
@@ -212,40 +199,28 @@ export function usePendingSelections({
     refreshPendingSelection(playerId, durationMs)
   }
 
-  function refreshPendingSelection(playerId: string, durationMs = cardLockWindowMs) {
+  function refreshPendingSelection(playerId: string, durationMs: number) {
     if (!playerId) return
     if (isCardLocked(playerId)) return
-    const existing = pendingCardTimers.get(playerId)
-    if (existing) window.clearTimeout(existing)
-
-    setPendingState(playerId, "pending")
+    if (!pendingCardTotals.has(playerId)) pendingCardTotals.set(playerId, durationMs)
     startPendingCountdown(playerId, durationMs)
     nextTick(() => applyPendingVisuals(playerId, durationMs))
+  }
 
-    const timeout = window.setTimeout(() => {
-      pendingCardTimers.delete(playerId)
-      stopPendingCountdown(playerId)
-      setPendingState(playerId, "locked")
-      clearPendingVisuals(playerId)
-      nextTick(() => slamSelectedCard(playerId))
-    }, durationMs)
-
-    pendingCardTimers.set(playerId, timeout)
+  function lockPendingSelection(playerId: string) {
+    if (!pendingCardTotals.has(playerId)) return
+    clearPendingSelection(playerId)
+    nextTick(() => slamSelectedCard(playerId))
   }
 
   function clearPendingSelection(playerId: string) {
-    const timeout = pendingCardTimers.get(playerId)
-    if (timeout) window.clearTimeout(timeout)
-    pendingCardTimers.delete(playerId)
     pendingCardTotals.delete(playerId)
     stopPendingCountdown(playerId)
-    setPendingState(playerId, null)
     clearPendingVisuals(playerId)
   }
 
   function resetPendingSelections() {
-    Array.from(pendingCardTimers.values()).forEach((timer) => window.clearTimeout(timer))
-    pendingCardTimers.clear()
+    pendingCardTotals.forEach((_total, playerId) => clearPendingVisuals(playerId))
     pendingCardTotals.clear()
     pendingCountdownTimers.forEach((timer) => window.clearInterval(timer))
     pendingCountdownTimers.clear()
@@ -255,8 +230,6 @@ export function usePendingSelections({
       el.classList.remove("card-lock-boost")
     })
     pulseTimers.clear()
-    pendingCardState.value.forEach((_value, key) => clearPendingVisuals(key))
-    pendingCardState.value = new Map()
   }
 
   return {
@@ -264,6 +237,7 @@ export function usePendingSelections({
     startPendingSelection,
     refreshPendingSelection,
     clearPendingSelection,
+    lockPendingSelection,
     resetPendingSelections,
     pulsePendingCard,
   }

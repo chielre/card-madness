@@ -36,8 +36,9 @@ So far, I haven’t found a good, modern, and easy way to play Cards Against Hum
 
 
 ## Getting Started
-This repository consists of a client and a server. To build them you'll need NodeJS. Go to the [official Node.js website](https://nodejs.org/), download the installer and follow the steps to install NodeJS on your device. 
+This repository contains the client. The game server lives in its own repository: [card-madness-server](https://github.com/chielre/card-madness-server). You need both to play.
 
+You'll need NodeJS. Go to the [official Node.js website](https://nodejs.org/), download the installer and follow the steps to install NodeJS on your device.
 
 ### Client installation
 1. Install dependencies
@@ -45,23 +46,25 @@ This repository consists of a client and a server. To build them you'll need Nod
     npm install
     ```
 
-2. Build the client:
+2. Copy `.env.example` to `.env` and set `VITE_WS_SERVER_URL` to the address of your server (default: `http://localhost:3001`)
+    ```BASH
+    cp .env.example .env
+    ```
+
+3. [Install the card packs](#install-packs)
+
+4. Build the client:
     ```BASH
     npm run build
     ```
 
-
+    Or start a development server:
+    ```BASH
+    npm run dev
+    ```
 
 ### Server installation
-1. Install dependencies
-    ```BASH
-    cd card-madness/server
-    npm install
-    ```
-2. Start the server
-    ```BASH
-    npm run start
-    ```
+Follow the steps in the [card-madness-server readme](https://github.com/chielre/card-madness-server#readme). The server must allow the address of your client (`SERVER_WS_ORIGINS`).
 
 
 ## Install packs
@@ -70,6 +73,8 @@ You are free to create, use and sell your own packs without restriction. Our off
 ```BASH
 npm run install-packs
 ```
+
+The packs are built into the client, so build it again after installing or updating them. The server needs the same packs.
 
 
 

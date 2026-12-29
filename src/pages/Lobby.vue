@@ -8,7 +8,6 @@ import { useLobbyStore } from '@/store/LobbyStore'
 import type { RoundState, WhiteCard } from '@/store/LobbyStore'
 import { useAudioStore } from '@/store/AudioStore'
 import { useUiStore } from '@/store/UiStore'
-import { devFlag } from '@/utils/env'
 import type { LobbySettingsInput } from '@/types/lobbySettings'
 
 import JoinScreen from '@/components/screens/Join.vue'
@@ -44,7 +43,7 @@ const hasJoined = computed(() => {
     if (!playerId) return false
     return !!players.value.find((p) => p.id === playerId)
 })
-const shouldSkipName = computed(() => devFlag('DEV_SKIP_NAME'))
+const shouldSkipName = computed(() => !!connection.dev?.skipName)
 
 const roomNotFound = () => {
     return router.replace({
@@ -90,14 +89,14 @@ const JOIN_ERRORS: Record<string, string> = {
 }
 
 const joinWithName = async () => {
-    if (!nameInput.value.trim()) return
+    if (!shouldSkipName.value && !nameInput.value.trim()) return
     try {
         const password = passwordRequired.value ? passwordInput.value : undefined
         const res = await lobby.joinLobby(lobbyId, nameInput.value.trim(), locale.value, password)
         if (res?.error === 'not_found') return roomNotFound()
         if (res?.error === 'password_required') passwordRequired.value = true
         if (res?.error && JOIN_ERRORS[res.error]) {
-            errorMessage.value = t(JOIN_ERRORS[res.error])
+            errorMessage.value = t(JOIN_ERRORS[res.error], { max: connection.rules?.limits.nameMaxLength ?? '' })
             return
         }
         errorMessage.value = ''
@@ -205,7 +204,7 @@ const serverHandlers: Record<string, (payload: any) => void> = {
     'czar:cursor-update': (payload: { playerId?: string; x: number; y: number; visible?: boolean }) => lobby.recordCzarCursor(payload),
     'czar:rating-started': (payload: { durationMs?: number; expiresAt?: number }) => lobby.startCzarRating(payload),
     'czar:rating-voted': (payload: Parameters<typeof lobby.recordCzarRatingVote>[0]) => lobby.recordCzarRatingVote(payload),
-    'czar:rating-result': (payload: { result: 'win' | 'lose' | 'tie'; up?: number; down?: number; bonus?: number }) => lobby.resolveCzarRating(payload),
+    'czar:rating-result': (payload: Parameters<typeof lobby.resolveCzarRating>[0]) => lobby.resolveCzarRating(payload),
 }
 
 const bindSocket = (s: Socket) => Object.entries(serverHandlers).forEach(([event, fn]) => s.on(event, fn))
@@ -227,7 +226,6 @@ onMounted(async () => {
     if (!socket) return
 
     if (shouldSkipName.value && !hasJoined.value) {
-        nameInput.value = `Player ${players.value.length + 1}`
         await joinWithName()
     }
 })

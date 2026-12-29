@@ -15,6 +15,7 @@ const socket = {
 vi.mock('@/ws/socket', () => ({ connectSocket: vi.fn(async () => socket), getSocket: () => socket }))
 
 import { useConnectionStore } from '@/store/ConnectionStore'
+import { DEV, RULES } from './serverFixtures'
 import { getSessionAuth } from '@/utils/session'
 import { serverNow, syncServerClock } from '@/utils/serverClock'
 import { findOutdatedPacks, hashText, packVersion } from '@/utils/packVersions'
@@ -33,9 +34,9 @@ describe('session', () => {
 
     it('keeps the player during a reconnect and drops it when that fails', async () => {
         const conn = useConnectionStore()
-        hello = { playerId: 'p_1', serverTime: Date.now() + 10_000, lobbyId: '12345', packs: {} }
+        hello = { playerId: 'p_1', serverTime: Date.now() + 10_000, lobbyId: '12345', packs: {}, rules: RULES, dev: DEV }
         await conn.connect()
-        expect(conn.$state).toMatchObject({ isConnected: true, playerId: 'p_1', sessionLobbyId: '12345' })
+        expect(conn.$state).toMatchObject({ isConnected: true, playerId: 'p_1', sessionLobbyId: '12345', rules: RULES, dev: DEV })
         expect(serverNow() - Date.now()).toBeGreaterThan(9_000)
 
         listeners.disconnect()

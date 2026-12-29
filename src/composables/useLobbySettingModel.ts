@@ -10,10 +10,8 @@ export function useLobbySettingModel() {
     const canEditSettings = computed(() => lobby.isHost && lobby.phase === 'lobby')
 
     const applyLobbySettings = async (partial: Partial<LobbySettings>) => {
-        lobby.setLobbySettings(partial)
-
         if (!canEditSettings.value || !lobby.lobbyId) return
-        await lobby.updateLobbySettings(lobby.lobbyId, partial)
+        await lobby.resyncOnError(lobby.updateLobbySettings(lobby.lobbyId, partial))
     }
 
     const toggleModel = (key: BoolKey) => computed<'on' | 'off'>({
@@ -39,5 +37,8 @@ export type SelectOption = { value: number; label: string }
 
 const formatSeconds = (ms: number) => `${Math.round(ms / 1000)}s`
 
-export const buildTimeOptions = (valuesMs: number[]): SelectOption[] =>
+export const buildNumberOptions = (values: number[] = []): SelectOption[] =>
+    values.map((value) => ({ value, label: `${value}` }))
+
+export const buildTimeOptions = (valuesMs: number[] = []): SelectOption[] =>
     valuesMs.map((value) => ({ value, label: formatSeconds(value) }))

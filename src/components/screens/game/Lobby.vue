@@ -68,7 +68,7 @@ watch(
 watch(
     () => lobby.phaseTimeoutTick,
     () => {
-        readyModalRef.value?.close()
+        readyModalRef.value?.timeout()
     }
 )
 

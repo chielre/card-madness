@@ -17,7 +17,6 @@ const passwordOpen = ref(false)
 const password = ref('')
 
 const isLocked = computed(() => props.entry.visibility === 'password')
-const isFull = computed(() => props.entry.playerCount >= props.entry.maxPlayers)
 const packs = computed(() => props.entry.packs.map(getBasePackById).filter((pack): pack is ResolvedPack => !!pack))
 const visiblePacks = computed(() => packs.value.slice(0, MAX_VISIBLE_PACKS))
 const hiddenPackCount = computed(() => packs.value.length - visiblePacks.value.length)
@@ -70,7 +69,7 @@ const onJoin = () => {
                         <span v-if="entry.started" class="bg-yellow-300 border-2 border-black rounded-full px-2">{{ $t('lobby_list_started') }}</span>
                     </Transition>
                     <Transition :css="false" @enter="popEnter" @leave="popLeave">
-                        <span v-if="isFull" class="bg-red-500 text-white border-2 border-black rounded-full px-2">{{ $t('lobby_list_full') }}</span>
+                        <span v-if="entry.full" class="bg-red-500 text-white border-2 border-black rounded-full px-2">{{ $t('lobby_list_full') }}</span>
                     </Transition>
                 </div>
             </div>

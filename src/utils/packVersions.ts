@@ -2,7 +2,7 @@ import { getCardsByLanguage } from '@/utils/cards'
 
 type Cards = { black?: string[]; white?: string[] }
 
-// Mirrored in server/utils/packVersions.ts: both sides must produce the same value for the same cards.
+// Mirrored in utils/packVersions.ts of the server repository (card-madness-server): both sides must produce the same value for the same cards.
 export const hashText = (text: string) => {
     let h1 = 0xdeadbeef
     let h2 = 0x41c6ce57

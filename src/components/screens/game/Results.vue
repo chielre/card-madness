@@ -10,7 +10,6 @@ import { resolveWhiteCards } from "@/utils/cards"
 import { useI18n } from "vue-i18n"
 import { serverNow } from "@/utils/serverClock"
 import { useLobbyStore } from "@/store/LobbyStore"
-import { getRoundPointDelta as getRoundPointDeltaFor } from "@/utils/scoring"
 import { makeRefSetter } from "@/utils/dom"
 import { sortByPoints } from "@/utils/players"
 import { useBlackCardTypewriter } from "@/composables/useBlackCardTypewriter"
@@ -112,8 +111,6 @@ const scoreRowRefs = new Map<string, HTMLElement>()
 const scoreValueRefs = new Map<string, HTMLElement>()
 const scoreAwardRefs = new Map<string, HTMLElement>()
 
-const roundPointsSnapshot = ref(new Map<string, number>())
-
 let scoreboardTl: gsap.core.Timeline | null = null
 let scoreboardReorderRunning = false
 
@@ -145,40 +142,23 @@ function formatDelta(delta: number) {
   return `${delta > 0 ? "+" : "−"}${Math.abs(delta)} pts`
 }
 
-function getRoundPointDelta(playerId: string) {
-  return getRoundPointDeltaFor(playerId, {
-    winnerId: selectedEntry.value?.playerId ?? null,
-    czarId: lobby.currentCzar?.id ?? null,
-    autoPicked: !!lobby.currentRound?.cardSelector?.autoPicked,
-    ratingResolved: !!lobby.czarRating.resolved,
-    ratingBonus: Number(lobby.czarRating.bonus) || 0,
-    points: lobby.points,
-  })
-}
-
 function buildScoreboardEntries() {
   const czarId = lobby.currentCzar?.id ?? ""
   const winnerId = selectedEntry.value?.playerId ?? null
-  const fallbackSnapshot = new Map(lobby.players.map((player) => [player.id, Number(player.points) || 0]))
-  const snapshot = roundPointsSnapshot.value.size ? roundPointsSnapshot.value : fallbackSnapshot
-  const entries = lobby.players.map((player) => {
-    const lost = Number(player.pointsLostThisRound) || 0
-    const award = getRoundPointDelta(player.id)
-    const snapPoints = snapshot.get(player.id) ?? (Number(player.points) || 0)
-    const oldPoints = snapPoints + lost
-    const pointsDelta = award - lost
-    const newPoints = snapPoints + award
-    return {
-      id: player.id,
+  const entries = (lobby.currentRound?.scores ?? []).flatMap(({ playerId, from, to }) => {
+    const player = lobby.getPlayer(playerId)
+    if (!player) return []
+    return [{
+      id: playerId,
       name: player.name,
-      oldPoints,
-      newPoints,
-      pointsDelta,
-      displayPoints: oldPoints,
-      isCzar: player.id === czarId,
-      isWinner: Boolean(winnerId && player.id === winnerId),
-      pointsLostThisRound: lost,
-    }
+      oldPoints: from,
+      newPoints: to,
+      pointsDelta: to - from,
+      displayPoints: from,
+      isCzar: playerId === czarId,
+      isWinner: playerId === winnerId,
+      pointsLostThisRound: Number(player.pointsLostThisRound) || 0,
+    }]
   })
 
   return sortEntriesByPoints(entries, "oldPoints")
@@ -311,7 +291,6 @@ function resetScoreboardAnimation() {
   scoreValueRefs.clear()
   scoreAwardRefs.clear()
   scoreboardReorderRunning = false
-  roundPointsSnapshot.value = new Map()
 }
 
 function positionCzarResultPlayer() {
@@ -559,10 +538,6 @@ async function startCzarResultAnimation() {
   resultsVisible.value = true
   czarResultStarting = true
   await nextTick()
-
-  roundPointsSnapshot.value = new Map(
-    lobby.players.map((player) => [player.id, Number(player.points) || 0])
-  )
 
   czarResultOutroTl?.kill()
   czarResultOutroTl = null
@@ -826,9 +801,8 @@ function stopRatingCountdown() {
 function startRatingCountdown() {
   stopRatingCountdown()
   const fill = ratingBarFillRef.value
-  if (!fill) return
-  const durationMs = lobby.czarRating.durationMs || 30000
-  const expiresAt = lobby.czarRating.expiresAt || (serverNow() + durationMs)
+  const { durationMs, expiresAt } = lobby.czarRating
+  if (!fill || !durationMs) return
 
   const step = () => {
     const remaining = Math.max(0, expiresAt - serverNow())
@@ -1056,7 +1030,7 @@ onBeforeUnmount(() => {
               <div
                 :ref="(el) => setScoreValueRef(el, entry.id)"
                 class="text-xl font-black tabular-nums"
-                :title="entry.isCzar ? $t('czar_point_hint') : undefined"
+                :title="entry.isCzar ? $t('czar_point_hint', lobby.points?.czarSelect ?? 0) : undefined"
               >
                 {{ $t('points_short', { points: entry.displayPoints }) }}
               </div>
@@ -1065,7 +1039,7 @@ onBeforeUnmount(() => {
                 :ref="(el) => setScoreAwardRef(el, entry.id)"
                 class="absolute -right-3 top-1/2 -translate-y-1/2 px-2 py-0.5 text-xs font-black uppercase border-2 border-b-4 border-black rounded-md opacity-0"
                 :class="entry.pointsDelta > 0 ? 'bg-black text-white' : 'bg-red-500 text-white'"
-                :title="entry.pointsLostThisRound > 0 ? $t('swapped_hint') : undefined"
+                :title="entry.pointsLostThisRound > 0 ? $t('swapped_hint', entry.pointsLostThisRound) : undefined"
               >
                 {{ formatDelta(entry.pointsDelta) }}
               </div>

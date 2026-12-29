@@ -28,10 +28,7 @@ interface ImportMetaEnv {
     readonly VITE_WS_SERVER_URL?: string
     readonly STAGE?: string
     readonly SKIP_MAKER_INTRO?: string
-    readonly DEV_SKIP_INTRO?: string
     readonly DEV_SKIP_MUSIC_PRELOAD?: string
-    readonly DEV_SKIP_NAME?: string
-    readonly DEV_PHASE_BUTTONS?: string
 }
 
 interface ImportMeta {

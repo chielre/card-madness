@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useConnectionStore } from '@/store/ConnectionStore'
 import { useLobbyStore, type LobbyListEntry } from '@/store/LobbyStore'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import PageShell from '@/components/layout/PageShell.vue'
@@ -19,6 +20,8 @@ const lobbies = ref<LobbyListEntry[]>([])
 const listLoading = ref(true)
 const lobby = useLobbyStore()
 const { t } = useI18n()
+const connection = useConnectionStore()
+const codeLength = computed(() => connection.rules?.limits.lobbyCodeLength)
 
 let refreshTimer: ReturnType<typeof setInterval> | null = null
 
@@ -46,7 +49,7 @@ const joinListedLobby = (lobbyId: string, password: string) => {
     void lobby.goToGame(lobbyId)
 }
 
-const normalizeLobbyCode = (value: string) => value.replace(/\D/g, '').slice(0, 5)
+const normalizeLobbyCode = (value: string) => value.replace(/\D/g, '').slice(0, codeLength.value)
 
 const onLobbyCodeInput = (value: string) => {
     lobbyCode.value = normalizeLobbyCode(value)
@@ -56,8 +59,8 @@ const onLobbyCodeInput = (value: string) => {
 async function submitLobbyCode() {
     const code = lobbyCode.value
     if (!code) return
-    if (code.length !== 5) {
-        errorMessage.value = t("error_code_length")
+    if (codeLength.value && code.length !== codeLength.value) {
+        errorMessage.value = t("error_code_length", { length: codeLength.value })
         return
     }
 
@@ -92,7 +95,7 @@ async function submitLobbyCode() {
                 <div class="text-black space-y-3">
                     <h2 class="text-xl font-black">{{ $t('lobby_list_code_title') }}</h2>
                     <form @submit.prevent="submitLobbyCode">
-                        <TextInput :model-value="lobbyCode" @update:model-value="onLobbyCodeInput" inputmode="numeric" pattern="[0-9]*" maxlength="5" :placeholder="$t('lobby_code')" />
+                        <TextInput :model-value="lobbyCode" @update:model-value="onLobbyCodeInput" inputmode="numeric" pattern="[0-9]*" :maxlength="codeLength" :placeholder="$t('lobby_code')" />
                     </form>
                     <Transition :css="false" @enter="popEnter" @leave="popLeave">
                         <p v-if="errorMessage" class="text-red-600">{{ errorMessage }}</p>

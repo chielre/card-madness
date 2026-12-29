@@ -42,13 +42,7 @@ const filteredPacks = computed(() => {
 
 const selectPack = (packId: string) => {
     if (!lobby.isHost) return
-
-    const exists = selectedPackIds.value.includes(packId)
-    const next = exists
-        ? selectedPackIds.value.filter((id) => id !== packId)
-        : [...selectedPackIds.value, packId]
-
-    lobby.setSelectedPacks(lobby.lobbyId, next)
+    void lobby.togglePack(packId)
 }
 
 defineExpose({ resetFilters })

@@ -2,7 +2,6 @@
 import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'
 import gsap from 'gsap'
 import { useLobbyStore } from '@/store/LobbyStore'
-import { devFlag } from '@/utils/env'
 
 import LobbyScreen from '@/components/screens/game/Lobby.vue'
 import IntroScreen from '@/components/screens/game/Intro.vue'
@@ -13,8 +12,8 @@ import DebugControls from '@/components/game/DebugControls.vue'
 
 const lobby = useLobbyStore()
 
-const showLobbyScreen = computed(() => ['lobby', 'starting'].includes(lobby.phase) || (lobby.phase === 'intro' && !shouldSkipIntro.value))
-const showIntroScreen = computed(() => lobby.phase === 'intro' && !shouldSkipIntro.value)
+const showLobbyScreen = computed(() => ['lobby', 'starting', 'intro'].includes(lobby.phase))
+const showIntroScreen = computed(() => lobby.phase === 'intro')
 const showBoardScreen = computed(() => ['intro', 'board', 'czar', 'czar-result'].includes(lobby.phase))
 const showCzarResultsScreen = computed(() => ['board', 'czar', 'czar-result'].includes(lobby.phase))
 const showResultsScreen = computed(() => lobby.phase === 'results')
@@ -27,7 +26,6 @@ const ResultsScreenRef = ref<InstanceType<typeof ResultsScreen> | null>(null)
 
 let introAnimationTl: gsap.core.Timeline | null = null
 
-const shouldSkipIntro = computed(() => devFlag('DEV_SKIP_INTRO'))
 
 
 
@@ -59,7 +57,6 @@ watch(
         if (phase === 'starting') {
             LobbyScreenRef.value?.openReadyModal();
         } else if (phase === 'intro') {
-            if (shouldSkipIntro.value) return
             introPhaseAnimation()
         }
 

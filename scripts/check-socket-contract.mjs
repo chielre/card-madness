@@ -1,7 +1,12 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, extname } from 'node:path'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, extname, resolve } from 'node:path'
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
+const SERVER = resolve(ROOT, process.env.SERVER_REPO_DIR || '../card-madness-server')
+if (!existsSync(join(SERVER, 'server.ts'))) {
+    console.error(`Server repository not found in ${SERVER}. Clone card-madness-server next to this folder or set SERVER_REPO_DIR.`)
+    process.exit(1)
+}
 const BUILTIN = new Set(['connect', 'disconnect', 'connect_error', 'error', 'connection', 'disconnecting'])
 
 const ALLOW = {
@@ -45,9 +50,9 @@ const SERVER_ON = new RegExp(String.raw`(?:\bsocket\.|[^.\w])(?:on|once)\(\s*['"
 const HANDLER_KEY = new RegExp(String.raw`^\s*['"]([a-z][a-z-]*:[a-z][a-z-]*)['"]\s*:\s*(?:[A-Za-z_(]|async\b)`, 'gm')
 
 const clientFiles = walk(join(ROOT, 'src'), ['.ts', '.vue'])
-const serverDirs = ['io', 'services', 'utils', 'state', 'debug'].map((d) => join(ROOT, 'server', d))
+const serverDirs = ['io', 'services', 'utils', 'state', 'debug'].map((d) => join(SERVER, d))
 const serverFiles = serverDirs.flatMap((d) => { try { return walk(d, ['.ts']) } catch { return [] } })
-serverFiles.push(join(ROOT, 'server', 'server.ts'))
+serverFiles.push(join(SERVER, 'server.ts'))
 
 const clientOn = collect(clientFiles, [ON, HANDLER_KEY])
 const clientEmit = collect(clientFiles, [EMIT])

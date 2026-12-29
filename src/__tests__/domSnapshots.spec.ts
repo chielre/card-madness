@@ -40,6 +40,7 @@ import { useLobbyStore } from '@/store/LobbyStore'
 import { useConnectionStore } from '@/store/ConnectionStore'
 import { useUiStore } from '@/store/UiStore'
 
+import { DEV, POINTS, RULES, SETTINGS } from './serverFixtures'
 import GameScreen from '@/components/screens/Game.vue'
 import JoinScreen from '@/components/screens/Join.vue'
 import MainPage from '@/pages/Main.vue'
@@ -72,7 +73,7 @@ const seed = (phase: string, extra: Record<string, unknown> = {}) => {
     const lobby = useLobbyStore()
     lobby.applyServerState({
         lobbyId: '12345', host: 'me', phase, players: players() as any, selectedPacks: ['cm_base'] as any,
-        currentRoundNumber: 1, gameRound: 1,
+        currentRoundNumber: 1, gameRound: 1, settings: SETTINGS, config: { points: POINTS },
         ...extra,
     } as any)
     return lobby
@@ -94,7 +95,7 @@ describe('DOM snapshots', () => {
         pinia = createPinia()
         setActivePinia(pinia)
         ;(i18n.global.locale as any).value = 'nl'
-        useConnectionStore().$patch({ isConnected: true, playerId: 'me' })
+        useConnectionStore().$patch({ isConnected: true, playerId: 'me', rules: RULES, dev: DEV })
         vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['nl'])
     })
 

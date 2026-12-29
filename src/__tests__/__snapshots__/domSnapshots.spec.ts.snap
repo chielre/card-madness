@@ -3241,8 +3241,16 @@ exports[`DOM snapshots > pages 2`] = `
   <div class="bg-grid"></div>
   <div class="fixed top-4 right-4 z-40" data-page-fixed=""><button type="button" title="Terug naar home" aria-label="Terug naar home" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon home-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"><!--v-if--></path></svg></span></button></div>
   <div><img width="300" src="/src/assets/images/logo.png" alt="" class="logo m-auto">
-    <!--v-if-->
-    <!--v-if-->
+    <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-8 mt-4">
+      <div class="text-black space-y-3"><input type="text" class="field w-full bg-white font-black border-black rounded-xl border-4 text-xl px-4 py-2" placeholder="Jouw naam"></div>
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
+    </div>
+    <div class="flex mt-4"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
+        <!--v-if-->Game creëren
+        <!--v-if-->
+      </button></div>
   </div>
 </div>"
 `;
