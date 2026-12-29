@@ -1,7 +1,7 @@
 import {
-    AmbientLight, BoxGeometry, BufferGeometry, CanvasTexture, CircleGeometry, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Float32BufferAttribute,
-    Group, HemisphereLight, InstancedMesh, LatheGeometry, Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PCFSoftShadowMap,
-    Path, PerspectiveCamera, PlaneGeometry, RepeatWrapping, Scene, ShadowMaterial, Shape, SphereGeometry, SRGBColorSpace, Texture, Vector2, WebGLRenderer,
+    AmbientLight, BackSide, BoxGeometry, BufferGeometry, CanvasTexture, CircleGeometry, DataTexture, DirectionalLight, ExtrudeGeometry, Float32BufferAttribute,
+    Group, InstancedMesh, LatheGeometry, Material, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter, Object3D,
+    Path, PerspectiveCamera, PlaneGeometry, RedFormat, Scene, Shape, ShapeGeometry, SRGBColorSpace, Texture, Vector2, WebGLRenderer,
 } from 'three'
 import gsap from 'gsap'
 import cardPatternUrl from '@/assets/images/card_background.png'
@@ -17,9 +17,11 @@ const THICKNESS = 62
 const CARD_THICKNESS = 3
 const RECESS_PADDING = 4
 const UNDER_HUB = 7
+const OUTLINE = 4
+const MAX_PIXEL_RATIO = 1.5
 const RAD = Math.PI / 180
 
-const COLORS = { stone: '#9184b6', body: '#5f5287', floor: '#483a6c', hub: '#a99bcb', metal: '#3b3252', dark: '#0c0616', bolt: '#d8c9ff' }
+const COLORS = { stone: '#a698cc', side: '#8576b3', floor: '#4b3d72', hub: '#b9acdb', crack: '#6c5d99', shine: '#c9beea', slit: '#120a22' }
 
 const roundedRect = <T extends Path>(path: T, x: number, y: number, width: number, height: number, r: number): T => {
     path.moveTo(x + r, y)
@@ -41,18 +43,19 @@ const turned = (points: Vector2[], angle: number, distance: number) => {
 
 const slab = (shape: Shape, height: number, bevel: number, curveSegments = 12) => {
     const geometry = new ExtrudeGeometry(shape, {
-        depth: height - 2 * bevel, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 3, curveSegments,
+        depth: height - 2 * bevel, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 1, curveSegments,
     })
     geometry.translate(0, 0, bevel)
     return geometry
 }
 
-const flatUv = (geometry: BufferGeometry, size = 360) => {
+// Stretches one drawing over the whole top of a round stone.
+const topUv = (geometry: BufferGeometry, radius: number) => {
     const position = geometry.getAttribute('position')
     const uv = new Float32Array(position.count * 2)
     for (let i = 0; i < position.count; i += 1) {
-        uv[i * 2] = position.getX(i) / size
-        uv[i * 2 + 1] = (position.getY(i) + position.getZ(i)) / size
+        uv[i * 2] = position.getX(i) / (2 * radius) + 0.5
+        uv[i * 2 + 1] = position.getY(i) / (2 * radius) + 0.5
     }
     geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2))
     return geometry
@@ -68,26 +71,55 @@ const paint = (width: number, height: number, draw: (context: CanvasRenderingCon
     return texture
 }
 
-const stoneTexture = () => {
-    const size = 512
+const stoneDrawing = (color: string, details: number) => {
+    const size = 1024
     const texture = paint(size, size, (context) => {
-        context.fillStyle = '#e4e4e4'
-        context.fillRect(0, 0, size, size)
-        const wrapped = (x: number, y: number, r: number, color: string) => {
-            for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) {
-                if (x + dx + r < 0 || x + dx - r > size || y + dy + r < 0 || y + dy - r > size) continue
-                const gradient = context.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r)
-                gradient.addColorStop(0, color)
-                gradient.addColorStop(1, color.replace(/[\d.]+\)$/, '0)'))
-                context.fillStyle = gradient
-                context.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r)
-            }
-        }
         const random = gsap.utils.random
-        for (let i = 0; i < 90; i += 1) wrapped(random(0, size), random(0, size), random(30, 90), i % 2 ? 'rgba(255,255,255,0.22)' : 'rgba(80,80,100,0.24)')
-        for (let i = 0; i < 2600; i += 1) wrapped(random(0, size), random(0, size), random(0.8, 2.6), i % 3 ? 'rgba(70,65,85,0.5)' : 'rgba(255,255,255,0.8)')
+        const half = size / 2
+        context.fillStyle = color
+        context.fillRect(0, 0, size, size)
+        context.strokeStyle = COLORS.shine
+        context.lineWidth = 9
+        context.beginPath()
+        context.arc(half, half, half * 0.95, 0, Math.PI * 2)
+        context.stroke()
+        context.lineCap = context.lineJoin = 'round'
+        for (let i = 0; i < details; i += 1) {
+            const angle = ((i + random(0.1, 0.9)) / details) * Math.PI * 2
+            const distance = half * random(0.4, 0.92)
+            context.save()
+            context.translate(half + Math.cos(angle) * distance, half + Math.sin(angle) * distance)
+            context.rotate(random(0, Math.PI * 2))
+            if (i % 3) {
+                const r = random(4, 10)
+                context.fillStyle = COLORS.crack
+                context.beginPath()
+                context.ellipse(0, 0, r, r * 0.65, 0, 0, Math.PI * 2)
+                context.ellipse(r * 2.4, r * 0.8, r * 0.45, r * 0.35, 0, 0, Math.PI * 2)
+                context.fill()
+            } else {
+                context.strokeStyle = COLORS.crack
+                context.lineWidth = 6
+                context.beginPath()
+                context.moveTo(-34, 0)
+                context.lineTo(-12, random(6, 14))
+                context.lineTo(8, random(-12, -4))
+                context.lineTo(34, random(0, 10))
+                context.moveTo(8, -8)
+                context.lineTo(16, -28)
+                context.stroke()
+            }
+            context.restore()
+        }
     })
-    texture.wrapS = texture.wrapT = RepeatWrapping
+    texture.colorSpace = SRGBColorSpace
+    return texture
+}
+
+const toonSteps = () => {
+    const texture = new DataTexture(new Uint8Array([120, 175, 255]), 3, 1, RedFormat)
+    texture.minFilter = texture.magFilter = NearestFilter
+    texture.needsUpdate = true
     return texture
 }
 
@@ -136,24 +168,14 @@ const cardTexture = async () => {
 /** Draws in the same space as the CSS around it: same tilt, same perspective, y pointing up instead of down. */
 export async function createStoneScene(canvas: HTMLCanvasElement) {
     const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true })
-    renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = PCFSoftShadowMap
 
     const scene = new Scene()
     const camera = new PerspectiveCamera((2 * Math.atan(CANVAS_UNITS / 2 / PERSPECTIVE)) / RAD, 1, 500, 5000)
     camera.position.z = PERSPECTIVE
 
-    const sun = new DirectionalLight('#fff3df', 2.5)
-    sun.position.set(-420, 900, 760)
-    sun.castShadow = true
-    sun.shadow.mapSize.set(2048, 2048)
-    sun.shadow.radius = 5
-    sun.shadow.bias = -0.0006
-    sun.shadow.normalBias = 1.2
-    Object.assign(sun.shadow.camera, { left: -620, right: 620, top: 620, bottom: -620, near: 200, far: 2400 })
-    const glow = new DirectionalLight('#c77dff', 0.8)
-    glow.position.set(700, -100, 500)
-    scene.add(sun, glow, new HemisphereLight('#efe6ff', '#4b2a86', 1.1), new AmbientLight('#ffffff', 0.25))
+    const sun = new DirectionalLight('#ffffff', Math.PI * 0.85)
+    sun.position.set(-500, 700, 800)
+    scene.add(sun, new AmbientLight('#ffffff', Math.PI * 0.15))
 
     const plane = new Group()
     plane.rotation.x = -STONE_TILT * RAD
@@ -162,22 +184,23 @@ export async function createStoneScene(canvas: HTMLCanvasElement) {
     plane.add(rotor, hub)
     scene.add(plane)
 
-    const texture = stoneTexture()
-    const stone = (color: string) => new MeshStandardMaterial({ color, map: texture, bumpMap: texture, bumpScale: 3, roughness: 0.88 })
+    const steps = toonSteps()
     const materials = {
-        stone: stone(COLORS.stone), body: stone(COLORS.body), floor: stone(COLORS.floor), hub: stone(COLORS.hub),
-        metal: new MeshStandardMaterial({ color: COLORS.metal, roughness: 0.42, metalness: 0.35 }),
-        dark: new MeshStandardMaterial({ color: COLORS.dark, roughness: 1 }),
-        bolt: new MeshStandardMaterial({ color: COLORS.bolt, roughness: 0.35, metalness: 0.4 }),
-        lamp: new MeshStandardMaterial({ color: '#4a3a12', emissive: '#facc15', emissiveIntensity: 0 }),
-        ghost: new MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
-        cardEdge: new MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.8 }),
-        card: new MeshStandardMaterial({ map: await cardTexture(), roughness: 0.7 }),
+        stone: new MeshBasicMaterial({ map: stoneDrawing(COLORS.stone, 34) }),
+        hub: new MeshBasicMaterial({ map: stoneDrawing(COLORS.hub, 9) }),
+        block: new MeshBasicMaterial({ color: COLORS.hub }),
+        side: new MeshToonMaterial({ color: COLORS.side, gradientMap: steps }),
+        floor: new MeshBasicMaterial({ color: COLORS.floor }),
+        crack: new MeshBasicMaterial({ color: COLORS.crack }),
+        slit: new MeshBasicMaterial({ color: COLORS.slit }),
+        line: new MeshBasicMaterial({ color: '#000000' }),
+        outline: new MeshBasicMaterial({ color: '#000000', side: BackSide }),
+        shade: new MeshBasicMaterial({ color: '#12021f', transparent: true, opacity: 0.4 }),
+        card: new MeshBasicMaterial({ map: await cardTexture() }),
     }
 
-    const ground = new Mesh(new PlaneGeometry(1500, 1500), new ShadowMaterial({ opacity: 0.45 }))
-    ground.position.z = -THICKNESS - 14
-    ground.receiveShadow = true
+    const ground = new Mesh(new CircleGeometry(STONE_RADIUS + 4, 64), materials.shade)
+    ground.position.set(0, -26, -THICKNESS - 14)
     plane.add(ground)
 
     let frame = 0
@@ -193,7 +216,6 @@ export async function createStoneScene(canvas: HTMLCanvasElement) {
     const solid = (parent: Object3D, geometry: BufferGeometry, material: Material | Material[], z = 0, y = 0, x = 0) => {
         const mesh = new Mesh(geometry, material)
         mesh.position.set(x, y, z)
-        mesh.castShadow = mesh.receiveShadow = true
         parent.add(mesh)
         return mesh
     }
@@ -212,35 +234,40 @@ export async function createStoneScene(canvas: HTMLCanvasElement) {
     }
 
     let layout: SceneLayout | null = null
-    let shadowCard: Mesh | null = null
-    let rollers: Mesh[] = []
     const played = new Map<string, Playable>()
 
     const buildRotor = ({ seats, grooves, hubRadius, people, cards }: SceneLayout) => {
-        const top = new Shape().absarc(0, 0, STONE_RADIUS - 4, 0, Math.PI * 2)
+        const top = new Shape().absarc(0, 0, STONE_RADIUS, 0, Math.PI * 2)
+        const lines: Shape[] = []
         seats.forEach(({ angle, distance, cardWidth }) => {
             const height = cardWidth / CARD_RATIO
             const setWidth = cards * cardWidth + (cards - 1) * SLOT_GAP
             for (let i = 0; i < cards; i += 1) {
-                const x = -setWidth / 2 + i * (cardWidth + SLOT_GAP) - RECESS_PADDING
-                const outline = roundedRect(new Path(), x, -height / 2 - RECESS_PADDING, cardWidth + 2 * RECESS_PADDING, height + 2 * RECESS_PADDING, 11)
-                top.holes.push(new Path(turned(outline.getPoints(6), angle, distance)))
+                const x = -setWidth / 2 + i * (cardWidth + SLOT_GAP)
+                const recess = (padding: number) => turned(
+                    roundedRect(new Path(), x - padding, -height / 2 - padding, cardWidth + 2 * padding, height + 2 * padding, 8 + padding).getPoints(5), angle, distance)
+                top.holes.push(new Path(recess(RECESS_PADDING)))
+                const border = new Shape(recess(RECESS_PADDING + 3))
+                border.holes.push(new Path(recess(RECESS_PADDING)))
+                lines.push(border)
             }
         })
-        const inner = hubRadius + 16
-        const outer = STONE_RADIUS - 24
-        grooves.forEach((angle) => {
-            const outline = [[-2, inner], [2, inner], [3.4, outer], [0, outer + 5], [-3.4, outer]].map(([x, r]) => new Vector2(x, -r))
-            top.holes.push(new Path(turned(outline, angle, 0)))
-        })
-        solid(rotor, flatUv(slab(top, RECESS_DEPTH, 2, 96)), materials.stone, -RECESS_DEPTH)
+        solid(rotor, topUv(slab(top, RECESS_DEPTH, 2.5, 48), STONE_RADIUS), [materials.stone, materials.side], -RECESS_DEPTH)
+        solid(rotor, new ShapeGeometry(lines), materials.line, 0.4)
 
-        const side = [[0, -THICKNESS], [STONE_RADIUS - 16, -THICKNESS], [STONE_RADIUS - 5, -THICKNESS + 9], [STONE_RADIUS - 5, -THICKNESS + 20], [STONE_RADIUS - 10, -THICKNESS + 24],
-            [STONE_RADIUS - 10, -THICKNESS + 28], [STONE_RADIUS, -THICKNESS + 32], [STONE_RADIUS, -7], [STONE_RADIUS - 3, -2], [STONE_RADIUS - 7, 0.5], [STONE_RADIUS - 11, -1], [STONE_RADIUS - 12, -RECESS_DEPTH]]
-        const body = new LatheGeometry(side.map(([r, z]) => new Vector2(r, z)), 128)
-        body.rotateX(Math.PI / 2)
-        solid(rotor, flatUv(body), materials.body)
-        solid(rotor, flatUv(new CircleGeometry(STONE_RADIUS - 8, 96)), materials.floor, -RECESS_DEPTH - 0.4)
+        const inner = hubRadius + 18
+        const outer = STONE_RADIUS - 30
+        const groove = [[-2.5, inner], [0, inner - 3], [2.5, inner], [4, outer], [0, outer + 5], [-4, outer]].map(([x, r]) => new Vector2(x, -r))
+        solid(rotor, new ShapeGeometry(grooves.map((angle) => new Shape(turned(groove, angle, 0)))), materials.crack, 0.4)
+
+        const lathe = (points: number[][], material: Material) => {
+            const geometry = new LatheGeometry(points.map(([r, z]) => new Vector2(r, z)), 64)
+            geometry.rotateX(Math.PI / 2)
+            solid(rotor, geometry, material)
+        }
+        lathe([[0, -THICKNESS], [STONE_RADIUS - 12, -THICKNESS], [STONE_RADIUS - 6, -THICKNESS + 8], [STONE_RADIUS, -THICKNESS + 24], [STONE_RADIUS, -RECESS_DEPTH + 4]], materials.side)
+        lathe([[0, -THICKNESS - OUTLINE], [STONE_RADIUS - 10, -THICKNESS - OUTLINE], [STONE_RADIUS + OUTLINE, -THICKNESS + 22], [STONE_RADIUS + OUTLINE, -2], [STONE_RADIUS - 6, 1]], materials.outline)
+        solid(rotor, new CircleGeometry(STONE_RADIUS - 8, 48), materials.floor, -RECESS_DEPTH - 0.4)
 
         seats.forEach(({ angle, distance, cardWidth }, i) => {
             const holder = new Group()
@@ -255,71 +282,67 @@ export async function createStoneScene(canvas: HTMLCanvasElement) {
         })
     }
 
-    const buildHub = ({ hubRadius, cardWidth }: SceneLayout) => {
-        const circle = (r: number) => new Shape().absarc(0, 0, r, 0, Math.PI * 2)
-        const base = new CylinderGeometry(hubRadius - 10, hubRadius - 10, UNDER_HUB, 64)
-        base.rotateX(Math.PI / 2)
-        solid(hub, base, materials.dark, UNDER_HUB / 2)
-        solid(hub, flatUv(slab(circle(hubRadius), 15, 3, 96)), materials.body, UNDER_HUB)
-        solid(hub, flatUv(slab(circle(hubRadius - 9), HUB_HEIGHT - UNDER_HUB - 15, 2.5, 96)), materials.hub, UNDER_HUB + 15)
+    const outlined = (parent: Object3D, shape: (grow: number) => Shape, height: number, z: number, materialsOf: Material[], y = 0, x = 0, curveSegments = 12) => {
+        solid(parent, slab(shape(0), height, 2.5, curveSegments), materialsOf, z, y, x)
+        const shell = new ExtrudeGeometry(shape(OUTLINE), { depth: height + OUTLINE / 2, bevelEnabled: false, curveSegments })
+        solid(parent, shell, materials.outline, z + 0.5, y, x)
+    }
 
-        const count = 28
-        const teeth = new InstancedMesh(flatUv(slab(roundedRect(new Shape(), -7, -6, 14, 14, 3), 12, 1.5)), materials.body, count)
+    const buildHub = ({ hubRadius, cardWidth }: SceneLayout) => {
+        const circle = (r: number) => (grow: number) => new Shape().absarc(0, 0, r + grow, 0, Math.PI * 2)
+        const box = (width: number, from: number, to: number, r: number) => (grow: number) =>
+            roundedRect(new Shape(), -width / 2 - grow, from - grow, width + 2 * grow, to - from + 2 * grow, r + grow)
+
+        const count = 18
+        const tooth = box(26, -8, 10, 5)
+        const teeth = [
+            new InstancedMesh(slab(tooth(0), 14, 2.5, 3), [materials.block, materials.side], count),
+            new InstancedMesh(new ExtrudeGeometry(tooth(OUTLINE), { depth: 16, bevelEnabled: false, curveSegments: 3 }), materials.outline, count),
+        ]
         const place = new Object3D()
         for (let i = 0; i < count; i += 1) {
             const angle = (i / count) * Math.PI * 2
-            place.position.set(Math.sin(angle) * (hubRadius + 1), Math.cos(angle) * (hubRadius + 1), UNDER_HUB + 1.5)
+            place.position.set(Math.sin(angle) * hubRadius, Math.cos(angle) * hubRadius, UNDER_HUB)
             place.rotation.z = -angle
             place.updateMatrix()
-            teeth.setMatrixAt(i, new Matrix4().copy(place.matrix))
+            teeth.forEach((mesh) => mesh.setMatrixAt(i, place.matrix))
         }
-        teeth.castShadow = teeth.receiveShadow = true
-        hub.add(teeth)
+        hub.add(...teeth)
 
-        const slot = cardWidth + 10
-        const width = slot + 26
-        const back = 24
-        const front = 42
-        const depth = back + front
+        solid(hub, new CircleGeometry(hubRadius + 2, 48), materials.line, UNDER_HUB - 1)
+        outlined(hub, circle(hubRadius - 2), HUB_HEIGHT - UNDER_HUB, UNDER_HUB, [materials.block, materials.side], 0, 0, 48)
+        solid(hub, topUv(new CircleGeometry(hubRadius - 8, 48), hubRadius - 8), materials.hub, HUB_HEIGHT + 0.3)
+
         const y = -SLOT_Y
-        const housing = roundedRect(new Shape(), -width / 2, -front, width, depth, 12)
-        housing.holes.push(roundedRect(new Path(), -slot / 2, -14, slot, 25, 5))
-        const vents = Math.floor((width / 2 - 34) / 9)
-        for (let i = 0; i < vents; i += 1) for (const side of [-1, 1]) {
-            housing.holes.push(roundedRect(new Path(), side * (18 + i * 9) - 2, -front + 8, 4, 13, 1.9))
-        }
-        solid(hub, slab(roundedRect(new Shape(), -width / 2 - 5, -front - 5, width + 10, depth + 10, 15), 5, 1.5), materials.bolt, HUB_HEIGHT - 1, y)
-        solid(hub, slab(housing, SLOT_HEIGHT - HUB_HEIGHT - 3, 2.5), materials.metal, HUB_HEIGHT + 3, y)
-        solid(hub, new PlaneGeometry(width - 10, depth - 10), materials.dark, HUB_HEIGHT + 4.2, y - (front - back) / 2)
+        const slot = cardWidth + 10
+        const width = slot + 34
+        const front = 38
+        const back = 22
+        outlined(hub, box(width + 16, -front - 9, back + 8, 12), 6, HUB_HEIGHT, [materials.block, materials.side], y)
+        outlined(hub, box(width, -front, back, 9), SLOT_HEIGHT - HUB_HEIGHT - 6, HUB_HEIGHT + 6, [materials.block, materials.side], y)
 
-        rollers = [-8.5, 5.5].map((offset) => {
-            const roller = new CylinderGeometry(5, 5, slot - 4, 10)
-            roller.rotateZ(Math.PI / 2)
-            const mesh = solid(hub, roller, new MeshStandardMaterial({ color: '#7b6ba6', roughness: 0.6, flatShading: true }), SLOT_HEIGHT - 3, y + offset)
-            mesh.userData.ownMaterial = true
-            return mesh
-        })
-        for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
-            const bolt = new CylinderGeometry(4, 4.4, 4, 6)
-            bolt.rotateX(Math.PI / 2)
-            solid(hub, bolt, materials.bolt, SLOT_HEIGHT + 1.5, y + (sy > 0 ? back - 8 : -front + 8), sx * (width / 2 - 9))
-        }
-        solid(hub, new SphereGeometry(4.2, 16, 12), materials.lamp, SLOT_HEIGHT, y - front + 14)
+        const top = SLOT_HEIGHT + 0.4
+        solid(hub, new ShapeGeometry(box(slot, -10, 10, 5)(3)), materials.line, top, y)
+        solid(hub, new ShapeGeometry(box(slot, -10, 10, 5)(0)), materials.slit, top + 0.3, y)
+
+        const notch = (x: number) => new Shape([[-5, -9], [5, -9], [0, 0]].map(([dx, dy]) => new Vector2(x + dx, dy - 17)))
+        const carved = [-2, -1, 0, 1, 2].map((i) => notch((i * slot) / 6))
+        const crack = (x: number, side: number) => new Shape([[0, -front + 3], [side * 7, -front + 11], [side * 4, -front + 13], [side * 13, -front + 22], [side * 3, -front + 15], [side * 5, -front + 12], [-side * 3, -front + 3]]
+            .map(([dx, dy]) => new Vector2(x + dx, dy)))
+        solid(hub, new ShapeGeometry([...carved, crack(-width / 2 + 16, 1), crack(width / 2 - 20, -1)]), materials.crack, top, y)
+
         for (const side of [-1, 1]) {
-            const rail = new Group()
-            rail.position.set(side * (slot / 2 + 3), y, SLOT_HEIGHT - 4)
-            rail.rotation.x = STONE_TILT * RAD
-            hub.add(rail)
-            solid(rail, new BoxGeometry(7, 58, 9).translate(0, 29, 0), materials.metal)
-            solid(rail, new BoxGeometry(9, 6, 11).translate(0, 58, 0), materials.bolt)
+            const pillar = new Group()
+            pillar.position.set(side * (slot / 2 + 7), y, SLOT_HEIGHT - 2)
+            pillar.rotation.x = STONE_TILT * RAD
+            hub.add(pillar)
+            const block = (w: number, h: number, d: number, bottom: number) => {
+                solid(pillar, new BoxGeometry(w, h, d).translate(0, bottom + h / 2, 0), materials.side)
+                solid(pillar, new BoxGeometry(w + 2 * OUTLINE, h + 2 * OUTLINE, d + 2 * OUTLINE).translate(0, bottom + h / 2, 0), materials.outline)
+            }
+            block(10, 40, 12, 0)
+            block(15, 10, 16, 40)
         }
-
-        const height = cardWidth * 1.5
-        shadowCard = new Mesh(new BoxGeometry(cardWidth, height, 2).translate(0, height / 2, 0), materials.ghost)
-        shadowCard.position.set(0, y, SLOT_HEIGHT)
-        shadowCard.rotation.x = STONE_TILT * RAD
-        shadowCard.castShadow = true
-        hub.add(shadowCard)
     }
 
     const cardGeometry = (width: number) => {
@@ -348,7 +371,7 @@ export async function createStoneScene(canvas: HTMLCanvasElement) {
         group.position.set(0, -distance, REST)
         holder.add(group)
         for (let i = 0; i < count; i += 1) {
-            const card = solid(group, cardGeometry(cardWidth), [materials.card, materials.cardEdge], 0, 0, (i - (count - 1) / 2) * (cardWidth + SLOT_GAP))
+            const card = solid(group, cardGeometry(cardWidth), [materials.card, materials.line], 0, 0, (i - (count - 1) / 2) * (cardWidth + SLOT_GAP))
             card.rotation.z = gsap.utils.random(-1.4, 1.4) * RAD
             if (!animate) continue
             const at = i * 0.12
@@ -416,16 +439,6 @@ export async function createStoneScene(canvas: HTMLCanvasElement) {
         invalidate()
     }
 
-    const setPrinted = (progress: number, busy: boolean) => {
-        if (shadowCard) {
-            shadowCard.visible = progress > 0.01
-            shadowCard.scale.y = Math.max(0.01, progress)
-        }
-        rollers.forEach((roller, i) => { roller.rotation.x = progress * 14 * (i ? 1 : -1) })
-        materials.lamp.emissiveIntensity = busy ? 1 + Math.sin(progress * 60) : 0
-        invalidate()
-    }
-
     const nudge = (id: string, strength = 1) => {
         const entry = played.get(id)
         if (!entry) return
@@ -436,10 +449,13 @@ export async function createStoneScene(canvas: HTMLCanvasElement) {
     }
 
     const resize = (unit: number) => {
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO))
         renderer.setSize(CANVAS_UNITS * unit, CANVAS_UNITS * unit, false)
         invalidate()
     }
+
+    // The first picture compiles the shaders and uploads the drawings, so nothing hitches later on.
+    const warmUp = () => renderer.render(scene, camera)
 
     const dispose = () => {
         disposed = true
@@ -449,16 +465,17 @@ export async function createStoneScene(canvas: HTMLCanvasElement) {
         clear(rotor)
         clear(hub)
         ground.geometry.dispose()
-        ground.material.dispose()
+        steps.dispose()
         Object.values(materials).forEach((material) => {
-            const map = (material as MeshStandardMaterial).map as Texture | null
+            const map = (material as MeshBasicMaterial).map as Texture | null
             map?.dispose()
             material.dispose()
         })
         renderer.dispose()
+        renderer.forceContextLoss()
     }
 
-    return { setLayout, setPlayed, grind, reset, setPrinted, nudge, resize, dispose }
+    return { setLayout, setPlayed, grind, reset, nudge, warmUp, resize, dispose }
 }
 
 export type StoneScene = Awaited<ReturnType<typeof createStoneScene>>

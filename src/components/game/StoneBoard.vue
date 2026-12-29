@@ -75,10 +75,7 @@ const playedCards = computed(() => {
 
 const syncCards = (animate: boolean) => scene.value?.setPlayed(playedCards.value, animate && !prefersReducedMotion())
 
-watch(layoutKey, () => {
-    scene.value?.setLayout(sceneLayout.value)
-    scene.value?.setPrinted(printed, false)
-})
+watch(layoutKey, () => scene.value?.setLayout(sceneLayout.value))
 watch(playedCards, () => syncCards(lobby.phase === 'board'))
 watch(() => props.unit, (unit) => scene.value?.resize(unit))
 watch(() => lobby.selectionLockBoostTick, () => {
@@ -87,42 +84,41 @@ watch(() => lobby.selectionLockBoostTick, () => {
 })
 watch(() => lobby.lockedPlayerIds, (ids, before) => ids.filter((id) => !before.includes(id)).forEach((id) => scene.value?.nudge(id)))
 
+const state = ref<'loading' | 'ready' | 'flat'>('loading')
 let isUnmounted = false
 let markSceneLoaded = () => {}
 const sceneLoaded = new Promise<void>((resolve) => { markSceneLoaded = resolve })
 
 const loadScene = async () => {
-    if (!canvasRef.value || !('WebGL2RenderingContext' in window)) return
     try {
+        if (!canvasRef.value || !('WebGL2RenderingContext' in window)) throw new Error('No WebGL')
         const { createStoneScene } = await import('@/three/stoneScene')
         if (isUnmounted) return
         const created = await createStoneScene(canvasRef.value)
         if (isUnmounted) return created.dispose()
         created.resize(props.unit)
         created.setLayout(sceneLayout.value)
-        created.setPrinted(printed, false)
         scene.value = created
         syncCards(false)
+        created.warmUp()
+        state.value = 'ready'
     } catch (error) {
+        state.value = 'flat'
         console.warn('[stone] 3D is not available, showing the flat board', error)
     }
 }
 
 onMounted(() => loadScene().finally(markSceneLoaded))
 
-let printed = 1
 let printTl: gsap.core.Timeline | null = null
 
-const showPrinted = (progress: number, busy = false) => {
-    printed = progress
+const showPrinted = (progress: number) => {
     const card = printRef.value
-    if (card) {
-        const rest = (1 - progress) * 100
-        card.style.visibility = progress > 0.005 ? '' : 'hidden'
-        card.style.transform = rest ? `translateY(${rest}%)` : ''
-        card.style.clipPath = rest ? `inset(-10% -10% ${rest}% -10%)` : ''
-    }
-    scene.value?.setPrinted(progress, busy)
+    if (!card) return
+    const rest = (1 - progress) * 100
+    card.style.visibility = progress > 0.005 ? '' : 'hidden'
+    card.style.transform = rest ? `translateY(${rest}%)` : ''
+    card.style.clipPath = rest ? `inset(-10% -10% ${rest}% -10%)` : ''
 }
 
 const unprint = () => {
@@ -133,20 +129,23 @@ const unprint = () => {
 const shake = (amount: number) => ({ x: () => gsap.utils.random(-amount, amount), y: () => gsap.utils.random(-amount, amount) })
 
 /** Pushes the black card out of the slot in short jerks that slip back a little. */
-const print = (delay = 0) => {
+const print = async (delay = 0) => {
     unprint()
+    await sceneLoaded
+    if (isUnmounted) return
+    printTl?.kill()
     if (prefersReducedMotion()) return showPrinted(1)
-    const state = { progress: 0 }
-    const tl = gsap.timeline({ delay, onUpdate: () => showPrinted(state.progress, state.progress < 1), onComplete: () => showPrinted(1) })
+    const card = { progress: 0 }
+    const tl = gsap.timeline({ delay, onUpdate: () => showPrinted(card.progress), onComplete: () => showPrinted(1) })
     printTl = tl
     for (let step = 1; step <= PRINT_STEPS; step += 1) {
         const target = step / PRINT_STEPS
         const isLast = step === PRINT_STEPS
         const pause = gsap.utils.random(0.05, 0.16)
-        tl.to(state, { progress: target, duration: isLast ? 0.16 : gsap.utils.random(0.12, 0.24), ease: isLast ? 'power3.in' : 'power1.in' })
+        tl.to(card, { progress: target, duration: isLast ? 0.16 : gsap.utils.random(0.12, 0.24), ease: isLast ? 'power3.in' : 'power1.in' })
             .to(rootRef.value, { ...shake(1.6), duration: 0.05, repeat: 2, repeatRefresh: true, ease: 'none' }, '<')
         if (isLast) tl.call(() => { audio.playPop() })
-        else tl.to(state, { progress: target - 0.018, duration: 0.07, ease: 'power1.out' }).to(state, { duration: pause })
+        else tl.to(card, { progress: target - 0.018, duration: 0.07, ease: 'power1.out' }).to(card, { duration: pause })
     }
     tl.to(rootRef.value, { x: 0, y: 0, duration: 0.05 })
 }
@@ -189,7 +188,7 @@ onBeforeUnmount(() => {
     scene.value?.dispose()
 })
 
-defineExpose({ grind, reset, print, unprint, slotPosition, rootEl: rootRef, skipGrind: () => { isGround.value = true } })
+defineExpose({ grind, reset, print, unprint, slotPosition, rootEl: rootRef, loaded: sceneLoaded, skipGrind: () => { isGround.value = true } })
 
 const spaceStyle = {
     '--perspective': PERSPECTIVE,
@@ -204,7 +203,7 @@ const spaceStyle = {
 </script>
 
 <template>
-    <div ref="rootRef" class="mill" :class="{ 'mill--flat': !scene, 'mill--dimmed': dimmed }" :style="spaceStyle">
+    <div ref="rootRef" class="mill" :class="[`mill--${state}`, { 'mill--dimmed': dimmed }]" :style="spaceStyle">
         <canvas ref="canvasRef" class="mill__canvas" aria-hidden="true"></canvas>
         <div class="mill__veil"></div>
         <div class="stone">

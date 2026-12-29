@@ -98,6 +98,8 @@ const HAND_CARD = { width: 150, height: 225 }
 const HEADER_HEIGHT = 158
 const PLAYER_STRIP_HEIGHT = 48
 export const LIST_WIDTH = 300
+const LIST_SCALE = 0.8
+const MIN_LIST_SCALE = 0.6
 const LIST_ROW_HEIGHT = 53
 const LIST_TOP = 120
 const BLACK_CARD_HEIGHT = 300
@@ -133,7 +135,7 @@ export function boardScale(width: number, height: number, handSize: number, play
     const handWidth = handSize * cardWidth - (handSize - 1) * overlap
     const handBesideList = narrow || (width - handWidth) / 2 > LIST_WIDTH * ui
     const listBottom = height - 16 - (handBesideList ? 0 : HAND_CARD.height * hand + HAND_PADDING - handSink)
-    const list = Math.min(ui, (listBottom - LIST_TOP * ui) / (players * LIST_ROW_HEIGHT + 32))
+    const list = Math.min(Math.max(ui * LIST_SCALE, Math.min(ui, MIN_LIST_SCALE)), (listBottom - LIST_TOP * ui) / (players * LIST_ROW_HEIGHT + 32))
     const listY = (LIST_TOP * ui + listBottom) / 2
     return { ui, list, listY, hand, u, blackCard, stoneY: top + spare / 2 + above, handOverlap: overlap, handSink }
 }

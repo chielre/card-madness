@@ -524,9 +524,11 @@ function playEntrance() {
     if (!lobby.currentRound?.blackCard) stoneRef.value?.unprint()
     if (prefersReducedMotion() || !stoneEl.value) return
     entranceTl?.kill()
-    entranceTl = gsap.timeline({ delay: 0.45 })
-        .from(stoneEl.value, { y: window.innerHeight * 0.9, rotate: 7, autoAlpha: 0, duration: 1, ease: "cardBounce", clearProps: "opacity,visibility,transform" }, 0)
-        .from(handAreaRef.value, { y: 260, autoAlpha: 0, duration: 0.6, ease: "cardBounce", clearProps: "opacity,visibility,transform" }, 0.25)
+    const tl = gsap.timeline({ paused: true })
+        .from(stoneEl.value, { y: window.innerHeight * 0.9, rotate: 7, autoAlpha: 0, duration: 1, ease: "cardBounce", clearProps: "opacity,visibility,transform" }, 0.45)
+        .from(handAreaRef.value, { y: 260, autoAlpha: 0, duration: 0.6, ease: "cardBounce", clearProps: "opacity,visibility,transform" }, 0.7)
+    entranceTl = tl
+    void stoneRef.value?.loaded.then(() => { tl.play() })
 }
 
 defineExpose({ playEntrance })

@@ -295,11 +295,18 @@ body {
 .mill__veil {
     position: absolute;
     inset: 0;
-    background: rgba(20, 2, 44, 0.45);
-    backdrop-filter: blur(7px);
+    background: rgba(20, 2, 44, 0.55);
     opacity: 0;
     visibility: hidden;
     transition: opacity 500ms ease, visibility 0s linear 500ms;
+}
+
+.mill--loading {
+    visibility: hidden !important;
+}
+
+.mill--dimmed .mill__canvas {
+    filter: blur(6px);
 }
 
 .mill--dimmed .mill__veil {
