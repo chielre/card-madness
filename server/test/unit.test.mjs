@@ -199,16 +199,6 @@ test('getListedLobbies: public and password lobbies only, open lobbies first', (
     assert.deepEqual(listed.map((g) => g.lobbyId), [locked.lobbyId, pub.lobbyId])
 })
 
-test('a lobby without players gets the first human joiner as host', () => {
-    const games = new Map()
-    const { game } = gs.createGame({ games, settings: { visibility: 'public' } })
-    assert.equal(game.host, null)
-    gs.joinGame({ games, lobbyId: game.lobbyId, player: { id: 'bot-1', name: 'Bot', isBot: true } })
-    assert.equal(game.host, null)
-    gs.joinGame({ games, lobbyId: game.lobbyId, player: { id: 'H', name: 'H' } })
-    assert.equal(game.host, 'H')
-})
-
 test('leaveGame: host goes to a human, a bot-only lobby is deleted', () => {
     const games = new Map()
     const game = newLobby(games, ['A'])

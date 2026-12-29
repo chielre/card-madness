@@ -27,11 +27,6 @@ const routes: RouteRecordRaw[] = [
         component: Join,
     },
     {
-        path: '/admin',
-        name: 'admin',
-        component: () => import('@/pages/Admin.vue'),
-    },
-    {
         path: '/error',
         name: 'error',
         component: ConnectionError,

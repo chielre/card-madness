@@ -1,4 +1,4 @@
-import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto"
+import { randomBytes, scrypt, timingSafeEqual } from "node:crypto"
 
 const SALT_BYTES = 16
 const KEY_BYTES = 32
@@ -19,7 +19,3 @@ export const verifyPassword = async (password: string, stored: string | null) =>
     const actual = await deriveKey(password, salt, key.length)
     return timingSafeEqual(actual, key)
 }
-
-const digest = (value: string) => createHash("sha256").update(value).digest()
-
-export const safeEqual = (a: string, b: string) => timingSafeEqual(digest(a), digest(b))

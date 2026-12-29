@@ -116,20 +116,20 @@ const getBoardContext = (games: Games, lobbyId: string, playerId: string) => {
 const withoutUnprotectedPassword = (settings: Room['settings'], passwordHash: string | null) =>
     settings.visibility === 'password' && !passwordHash ? { ...settings, visibility: 'private' as const } : settings
 
-export const createGame = ({ games, hostId = null, hostName = '', language, settings, passwordHash = null }: {
-    games: Games, hostId?: string | null, hostName?: string, language?: unknown, settings?: unknown, passwordHash?: string | null
+export const createGame = ({ games, hostId, hostName, language, settings, passwordHash = null }: {
+    games: Games, hostId: string, hostName: string, language?: unknown, settings?: unknown, passwordHash?: string | null
 }) => {
     if (games.size >= MAX_LOBBIES) return { error: 'server_full' }
     const lobbyId = createUniqueLobbyCode(games)
     if (!lobbyId) return { error: 'server_full' }
 
-    const host = hostId ? newPlayer({ id: hostId, name: hostName, language: language as string }) : null
+    const host = newPlayer({ id: hostId, name: hostName, language: language as string })
     const normalized = normalizeLobbySettings(settings as any)
     const game: Room = {
         lobbyId,
-        host: host?.id ?? null,
-        players: host ? [host] : [],
-        language: host?.language ?? normalizeLanguage(language),
+        host: hostId,
+        players: [host],
+        language: host.language,
         phase: 'lobby',
         currentRound: 0,
         gameRound: 0,
@@ -157,7 +157,6 @@ export const joinGame = ({ games, lobbyId, player }: {
     const eligibleFromRound = ACTIVE_TURN_PHASES.has(game.phase) && game.currentRound > 0 ? game.currentRound + 1 : 1
     const joined = newPlayer(player, eligibleFromRound)
     game.players.push(joined)
-    if (!game.host && !joined.isBot) game.host = joined.id
     return { game, player: joined, alreadyJoined: false }
 }
 

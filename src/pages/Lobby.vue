@@ -182,17 +182,6 @@ const serverHandlers: Record<string, (payload: any) => void> = {
         })
         router.replace({ name: 'main' })
     },
-    'room:closed': (payload: { lobbyId?: string }) => {
-        if (payload?.lobbyId && payload.lobbyId !== lobbyId) return
-        kicked = true
-        ui.confirmAction({
-            title: t('lobby_closed_title'),
-            message: t('lobby_closed_message'),
-            confirmText: t('ok'),
-            cancelText: t('close'),
-        })
-        router.replace({ name: 'main' })
-    },
     'room:settings-updated': (payload: { settings?: LobbySettingsInput }) => lobby.setLobbySettings(payload?.settings),
     'packs:updated': (payload: { packs: string[] }) => lobby.setPacks(payload.packs),
 

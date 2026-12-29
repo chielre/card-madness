@@ -75,7 +75,7 @@ A **single `.env` in the repo root** is shared by both sides (see [.env.example]
 - The client reads it via Vite `loadEnv` (only the keys explicitly listed in `vite.config.ts` `define`, plus `VITE_*`).
 - The server reads it via `dotenv.config({ path: "../.env" })` — i.e. relative to `server/`, pointing back at the root file.
 
-Key vars: `SERVER_WS_PORT`/`SERVER_WS_HOST`/`SERVER_WS_ORIGINS` (CORS allow-list; unset = localhost only in development, no browser origins otherwise), `VITE_WS_SERVER_URL`, `PACKS_DIR`, the `COMMUNITY_PACKS_*` flags, `ADMIN_TOKEN` (admin panel at `/admin`; empty = disabled, see `server/README.md`), and `DEV_SKIP_*` debug shortcuts. `STAGE=development` unlocks dev behavior.
+Key vars: `SERVER_WS_PORT`/`SERVER_WS_HOST`/`SERVER_WS_ORIGINS` (CORS allow-list; unset = localhost only in development, no browser origins otherwise), `VITE_WS_SERVER_URL`, `PACKS_DIR`, the `COMMUNITY_PACKS_*` flags, and `DEV_SKIP_*` debug shortcuts. `STAGE=development` unlocks dev behavior.
 
 ## Architecture: the big picture
 
@@ -85,7 +85,7 @@ Key vars: `SERVER_WS_PORT`/`SERVER_WS_HOST`/`SERVER_WS_ORIGINS` (CORS allow-list
 
 The server is layered by responsibility — respect the layering when adding code:
 
-- **`io/*.handlers.ts` — socket entry points.** One file per domain (`room`, `player`, `packs`, `round`, `dev`), all wired in `registerHandlers.ts` (called once per connection). `admin.handlers.ts` is separate: it registers the token-protected `/admin` namespace once at startup. A handler's job is thin: validate the payload, call a service, then `emit` results and/or reply through the ack callback `cb`. Don't put game rules here.
+- **`io/*.handlers.ts` — socket entry points.** One file per domain (`room`, `player`, `packs`, `round`, `dev`), all wired in `registerHandlers.ts` (called once per connection). A handler's job is thin: validate the payload, call a service, then `emit` results and/or reply through the ack callback `cb`. Don't put game rules here.
 - **`services/` — the brains.**
   - `gameService.ts` — (mostly) pure state mutations on a lobby: create/join/leave, deal cards, select/unselect/lock cards, `selectCzarCard`, `swapPlayerCard`, the czar-rating tally, and `setPhase` (the **phase transition validator** — the legal-transition map lives here). Functions return `{ error }` or `{ game, ... }`; they mutate the `Map` and don't emit.
   - `phaseService.ts` — `transitionPhase()` is the **single gate** that changes phase: it calls `setPhase`, emits `room:phase-changed`, and runs phase side effects (start the round timer on `board`, reset the lobby on `lobby`). Always change phase through this, never by mutating `game.phase` directly.

@@ -45,7 +45,7 @@ export interface LobbySettings {
 
 export interface Room {
     lobbyId: string
-    host: string | null
+    host: string
     players: RoomPlayer[]
     language: string
     phase: Phase
