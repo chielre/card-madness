@@ -32,7 +32,7 @@ const introStack = ref<HTMLElement | null>(null)
 const logoWrapper = ref<HTMLElement | null>(null)
 const logoSvg = ref<HTMLElement | null>(null)
 const tagline = ref<HTMLElement | null>(null)
-const gameScene = ref<HTMLElement | null>(null)
+const curtain = ref<HTMLElement | null>(null)
 const gameLogo = ref<HTMLElement | null>(null)
 const controls = ref<HTMLElement | null>(null)
 
@@ -83,11 +83,11 @@ onMounted(async () => {
     const svgRoot = logoSvg.value?.querySelector('svg')
     const logoPath = logoSvg.value?.querySelector('path')
     const taglineElement = tagline.value
-    const scene = gameScene.value
+    const curtainElement = curtain.value
     const sceneLogo = gameLogo.value
     const controlsElement = controls.value
 
-    if (!stack || !wrapper || !svgRoot || !logoPath || !taglineElement || !scene || !sceneLogo || !controlsElement) return
+    if (!stack || !wrapper || !svgRoot || !logoPath || !taglineElement || !curtainElement || !sceneLogo || !controlsElement) return
 
     const pathLength = (logoPath as SVGPathElement).getTotalLength()
     const typingState = { length: 0 }
@@ -113,10 +113,6 @@ onMounted(async () => {
         autoAlpha: 1,
     })
 
-    gsap.set(scene, {
-        autoAlpha: 0,
-    })
-
     gsap.set(sceneLogo, {
         autoAlpha: 0,
         y: -120,
@@ -136,8 +132,8 @@ onMounted(async () => {
             autoAlpha: 0,
             pointerEvents: 'none',
         })
-        gsap.set(scene, {
-            autoAlpha: 1,
+        gsap.set(curtainElement, {
+            autoAlpha: 0,
         })
         gsap.set(sceneLogo, {
             autoAlpha: 1,
@@ -194,8 +190,8 @@ onMounted(async () => {
             ease: 'power3.in',
             transformOrigin: '50% 50%',
         })
-        .to(scene, {
-            autoAlpha: 1,
+        .to(curtainElement, {
+            autoAlpha: 0,
             duration: 0.7,
             ease: 'power2.out',
         }, '<+0.03')
@@ -216,11 +212,7 @@ onMounted(async () => {
 
 <template>
     <section class="intro-page">
-        <div ref="gameScene" class="intro-game-scene" aria-hidden="true">
-            <div class="intro-game-gradient"></div>
-            <div class="intro-game-grid"></div>
-            <div class="intro-game-noise"></div>
-        </div>
+        <div ref="curtain" class="intro-curtain" aria-hidden="true"></div>
 
         <div class="intro-content">
             <div class="intro-main-stack">
@@ -270,7 +262,6 @@ onMounted(async () => {
     position: relative;
     min-height: 100vh;
     overflow: hidden;
-    background: #000;
     color: #fff;
     display: flex;
     align-items: center;
@@ -278,36 +269,10 @@ onMounted(async () => {
     padding: 2rem;
 }
 
-.intro-game-scene {
+.intro-curtain {
     position: absolute;
     inset: 0;
-    overflow: hidden;
-}
-
-.intro-game-gradient,
-.intro-game-grid,
-.intro-game-noise {
-    position: absolute;
-    inset: 0;
-}
-
-.intro-game-gradient {
-    background: linear-gradient(20deg, #5c0672, #570191, #330191);
-}
-
-.intro-game-grid {
-    background: url('../../../assets/images/grid.png') repeat 0 0;
-    background-size: 150px;
-    animation: intro-grid-scroll 10s linear infinite;
-    opacity: 0.95;
-}
-
-.intro-game-noise {
-    inset: -50%;
-    background: url('../../../assets/images/noise-transparent.png') repeat 0 0;
-    background-size: 800px;
-    opacity: 0.7;
-    animation: intro-noise-shift .2s infinite;
+    background: #000;
 }
 
 .intro-content {
@@ -440,58 +405,6 @@ onMounted(async () => {
     .intro-tagline {
         white-space: normal;
         line-height: 1.5;
-    }
-}
-
-@keyframes intro-grid-scroll {
-    100% {
-        background-position: 150px 150px;
-    }
-}
-
-@keyframes intro-noise-shift {
-    0% {
-        transform: translate(0, 0);
-    }
-
-    10% {
-        transform: translate(-5%, -5%);
-    }
-
-    20% {
-        transform: translate(-10%, 5%);
-    }
-
-    30% {
-        transform: translate(5%, -10%);
-    }
-
-    40% {
-        transform: translate(-5%, 15%);
-    }
-
-    50% {
-        transform: translate(-10%, 5%);
-    }
-
-    60% {
-        transform: translate(15%, 0);
-    }
-
-    70% {
-        transform: translate(0, 10%);
-    }
-
-    80% {
-        transform: translate(-15%, 0);
-    }
-
-    90% {
-        transform: translate(10%, 5%);
-    }
-
-    100% {
-        transform: translate(5%, 0);
     }
 }
 </style>

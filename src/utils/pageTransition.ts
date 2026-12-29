@@ -1,15 +1,14 @@
 import gsap from 'gsap'
 import { motion, prefersReducedMotion } from '@/utils/gsap'
 
-const BACKGROUND_SELECTOR = '.bg-noise, .bg-grid'
-const FIXED_SELECTOR = `${BACKGROUND_SELECTOR}, [data-page-fixed]`
+const FIXED_SELECTOR = '[data-page-fixed]'
+const WRAPPER_SELECTOR = '[data-page-wrapper]'
 
 // A transform on an ancestor would unpin position: fixed children, so only animate below or beside them.
 function pageContent(root: Element): HTMLElement[] {
     return Array.from(root.children).flatMap((child) => {
-        if (child.matches(BACKGROUND_SELECTOR)) return []
-        if (child.matches('[data-page-fixed]')) return [child as HTMLElement]
-        if (child.querySelector(FIXED_SELECTOR)) return pageContent(child)
+        if (child.matches(FIXED_SELECTOR)) return [child as HTMLElement]
+        if (child.matches(WRAPPER_SELECTOR) || child.querySelector(FIXED_SELECTOR)) return pageContent(child)
         return [child as HTMLElement]
     })
 }

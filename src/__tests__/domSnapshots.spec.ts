@@ -46,7 +46,7 @@ import GameScreen from '@/components/screens/Game.vue'
 import JoinScreen from '@/components/screens/Join.vue'
 import MainPage from '@/pages/Main.vue'
 import CreateLobbyPage from '@/pages/CreateLobby.vue'
-import JoinPage from '@/pages/Join.vue'
+import PublicLobbiesPage from '@/pages/PublicLobbies.vue'
 import ConnectionErrorPage from '@/pages/ConnectionError.vue'
 import SettingsModal from '@/components/modals/SettingsModal.vue'
 import ConfirmModal from '@/components/modals/ConfirmModal.vue'
@@ -197,7 +197,7 @@ describe('DOM snapshots', () => {
     })
 
     it('pages', async () => {
-        for (const page of [MainPage, CreateLobbyPage, JoinPage, ConnectionErrorPage]) {
+        for (const page of [MainPage, CreateLobbyPage, PublicLobbiesPage, ConnectionErrorPage]) {
             const w = mountWith(page)
             await flushPromises()
             expect(clean(w.html())).toMatchSnapshot()

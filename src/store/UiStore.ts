@@ -6,6 +6,7 @@ let settlePendingConfirm: ((result: boolean) => void) | null = null
 export const useUiStore = defineStore('ui', {
   state: () => ({
     isSettingsOpen: false,
+    isJoinLobbyOpen: false,
     isConfirmOpen: false,
     confirmTitle: 'Are you sure?',
     confirmMessage: '',
@@ -22,6 +23,12 @@ export const useUiStore = defineStore('ui', {
     },
     closeSettings() {
       this.isSettingsOpen = false
+    },
+    openJoinLobby() {
+      this.isJoinLobbyOpen = true
+    },
+    closeJoinLobby() {
+      this.isJoinLobbyOpen = false
     },
     confirmAction(payload?: {
       title?: string

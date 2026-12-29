@@ -48,6 +48,9 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
         </ul>
         <div class="p-4 bg-gray-100 rounded-xl"><button class="btn btn-animated btn-white btn-sm gap-2 inline-flex items-center justify-center w-full"><span class="h-5 w-5 material-design-icon content-copy-icon h-5 w-5" aria-hidden="true" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"><!--v-if--></path></svg></span>Kopieer link
             <!--v-if-->
+            <transition-stub appear="false" persisted="false" css="false">
+              <!--v-if-->
+            </transition-stub>
           </button></div>
       </div>
       <div class="w-full max-w-5xl bg-black/50 backdrop-blur-sm rounded-xl border-black p-4 transition-all">
@@ -224,6 +227,9 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
         <div><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center w-full lg:w-auto">
             <!--v-if-->Start game
             <!--v-if-->
+            <transition-stub appear="false" persisted="false" css="false">
+              <!--v-if-->
+            </transition-stub>
           </button></div>
       </div>
     </div>
@@ -388,18 +394,30 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
       <div class="mt-8 flex justify-center"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
           <!--v-if-->Terug naar lobby
           <!--v-if-->
+          <transition-stub appear="false" persisted="false" css="false">
+            <!--v-if-->
+          </transition-stub>
         </button></div>
     </div>
   </section>
   <div class="fixed bottom-6 right-6 z-[90] flex flex-col gap-3 pointer-events-auto"><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Next phase
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center opacity-50 cursor-not-allowed" disabled="">
       <!--v-if-->Debug: Next round
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Spawn AI
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button></div>
 </div>"
 `;
@@ -452,6 +470,9 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
         </ul>
         <div class="p-4 bg-gray-100 rounded-xl"><button class="btn btn-animated btn-white btn-sm gap-2 inline-flex items-center justify-center w-full"><span class="h-5 w-5 material-design-icon content-copy-icon h-5 w-5" aria-hidden="true" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"><!--v-if--></path></svg></span>Kopieer link
             <!--v-if-->
+            <transition-stub appear="false" persisted="false" css="false">
+              <!--v-if-->
+            </transition-stub>
           </button></div>
       </div>
       <div class="w-full max-w-5xl bg-black/50 backdrop-blur-sm rounded-xl border-black p-4 transition-all">
@@ -628,6 +649,9 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
         <div><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center w-full lg:w-auto">
             <!--v-if-->Start game
             <!--v-if-->
+            <transition-stub appear="false" persisted="false" css="false">
+              <!--v-if-->
+            </transition-stub>
           </button></div>
       </div>
     </div>
@@ -801,18 +825,30 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
       <div class="mt-8 flex justify-center"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
           <!--v-if-->Terug naar lobby
           <!--v-if-->
+          <transition-stub appear="false" persisted="false" css="false">
+            <!--v-if-->
+          </transition-stub>
         </button></div>
     </div>
   </section>
   <div class="fixed bottom-6 right-6 z-[90] flex flex-col gap-3 pointer-events-auto"><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Next phase
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center opacity-50 cursor-not-allowed" disabled="">
       <!--v-if-->Debug: Next round
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Spawn AI
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button></div>
 </div>"
 `;
@@ -865,6 +901,9 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
         </ul>
         <div class="p-4 bg-gray-100 rounded-xl"><button class="btn btn-animated btn-white btn-sm gap-2 inline-flex items-center justify-center w-full"><span class="h-5 w-5 material-design-icon content-copy-icon h-5 w-5" aria-hidden="true" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"><!--v-if--></path></svg></span>Kopieer link
             <!--v-if-->
+            <transition-stub appear="false" persisted="false" css="false">
+              <!--v-if-->
+            </transition-stub>
           </button></div>
       </div>
       <div class="w-full max-w-5xl bg-black/50 backdrop-blur-sm rounded-xl border-black p-4 transition-all">
@@ -1041,6 +1080,9 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
         <div><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center w-full lg:w-auto">
             <!--v-if-->Start game
             <!--v-if-->
+            <transition-stub appear="false" persisted="false" css="false">
+              <!--v-if-->
+            </transition-stub>
           </button></div>
       </div>
     </div>
@@ -1222,18 +1264,30 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
       <div class="mt-8 flex justify-center"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
           <!--v-if-->Terug naar lobby
           <!--v-if-->
+          <transition-stub appear="false" persisted="false" css="false">
+            <!--v-if-->
+          </transition-stub>
         </button></div>
     </div>
   </section>
   <div class="fixed bottom-6 right-6 z-[90] flex flex-col gap-3 pointer-events-auto"><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Next phase
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center opacity-50 cursor-not-allowed" disabled="">
       <!--v-if-->Debug: Next round
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Spawn AI
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button></div>
 </div>"
 `;
@@ -1286,6 +1340,9 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
         </ul>
         <div class="p-4 bg-gray-100 rounded-xl"><button class="btn btn-animated btn-white btn-sm gap-2 inline-flex items-center justify-center w-full"><span class="h-5 w-5 material-design-icon content-copy-icon h-5 w-5" aria-hidden="true" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"><!--v-if--></path></svg></span>Kopieer link
             <!--v-if-->
+            <transition-stub appear="false" persisted="false" css="false">
+              <!--v-if-->
+            </transition-stub>
           </button></div>
       </div>
       <div class="w-full max-w-5xl bg-black/50 backdrop-blur-sm rounded-xl border-black p-4 transition-all">
@@ -1462,6 +1519,9 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
         <div><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center w-full lg:w-auto">
             <!--v-if-->Start game
             <!--v-if-->
+            <transition-stub appear="false" persisted="false" css="false">
+              <!--v-if-->
+            </transition-stub>
           </button></div>
       </div>
     </div>
@@ -1634,6 +1694,9 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
       <div class="fixed left-1/2 bottom-12 -translate-x-1/2 z-[80] pointer-events-auto"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
           <!--v-if-->Volgende ronde
           <!--v-if-->
+          <transition-stub appear="false" persisted="false" css="false">
+            <!--v-if-->
+          </transition-stub>
         </button></div>
     </section>
   </div>
@@ -1670,18 +1733,30 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
       <div class="mt-8 flex justify-center"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
           <!--v-if-->Terug naar lobby
           <!--v-if-->
+          <transition-stub appear="false" persisted="false" css="false">
+            <!--v-if-->
+          </transition-stub>
         </button></div>
     </div>
   </section>
   <div class="fixed bottom-6 right-6 z-[90] flex flex-col gap-3 pointer-events-auto"><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Next phase
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Next round
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Spawn AI
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button></div>
 </div>"
 `;
@@ -1734,6 +1809,9 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
         </ul>
         <div class="p-4 bg-gray-100 rounded-xl"><button class="btn btn-animated btn-white btn-sm gap-2 inline-flex items-center justify-center w-full"><span class="h-5 w-5 material-design-icon content-copy-icon h-5 w-5" aria-hidden="true" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"><!--v-if--></path></svg></span>Kopieer link
             <!--v-if-->
+            <transition-stub appear="false" persisted="false" css="false">
+              <!--v-if-->
+            </transition-stub>
           </button></div>
       </div>
       <div class="w-full max-w-5xl bg-black/50 backdrop-blur-sm rounded-xl border-black p-4 transition-all">
@@ -1910,6 +1988,9 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
         <div><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center w-full lg:w-auto">
             <!--v-if-->Start game
             <!--v-if-->
+            <transition-stub appear="false" persisted="false" css="false">
+              <!--v-if-->
+            </transition-stub>
           </button></div>
       </div>
     </div>
@@ -2074,18 +2155,30 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
       <div class="mt-8 flex justify-center"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
           <!--v-if-->Terug naar lobby
           <!--v-if-->
+          <transition-stub appear="false" persisted="false" css="false">
+            <!--v-if-->
+          </transition-stub>
         </button></div>
     </div>
   </section>
   <div class="fixed bottom-6 right-6 z-[90] flex flex-col gap-3 pointer-events-auto"><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Next phase
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center opacity-50 cursor-not-allowed" disabled="">
       <!--v-if-->Debug: Next round
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Spawn AI
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button></div>
 </div>"
 `;
@@ -2141,6 +2234,9 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
         </ul>
         <div class="p-4 bg-gray-100 rounded-xl"><button class="btn btn-animated btn-white btn-sm gap-2 inline-flex items-center justify-center w-full"><span class="h-5 w-5 material-design-icon content-copy-icon h-5 w-5" aria-hidden="true" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"><!--v-if--></path></svg></span>Kopieer link
             <!--v-if-->
+            <transition-stub appear="false" persisted="false" css="false">
+              <!--v-if-->
+            </transition-stub>
           </button></div>
       </div>
       <div class="w-full max-w-5xl bg-black/50 backdrop-blur-sm rounded-xl border-black p-4 transition-all">
@@ -2474,18 +2570,30 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
       <div class="mt-8 flex justify-center"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center opacity-50 cursor-not-allowed" disabled="">
           <!--v-if-->Terug naar lobby
           <!--v-if-->
+          <transition-stub appear="false" persisted="false" css="false">
+            <!--v-if-->
+          </transition-stub>
         </button></div>
     </div>
   </section>
   <div class="fixed bottom-6 right-6 z-[90] flex flex-col gap-3 pointer-events-auto"><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Next phase
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center opacity-50 cursor-not-allowed" disabled="">
       <!--v-if-->Debug: Next round
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Spawn AI
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button></div>
 </div>"
 `;
@@ -2538,6 +2646,9 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
         </ul>
         <div class="p-4 bg-gray-100 rounded-xl"><button class="btn btn-animated btn-white btn-sm gap-2 inline-flex items-center justify-center w-full"><span class="h-5 w-5 material-design-icon content-copy-icon h-5 w-5" aria-hidden="true" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"><!--v-if--></path></svg></span>Kopieer link
             <!--v-if-->
+            <transition-stub appear="false" persisted="false" css="false">
+              <!--v-if-->
+            </transition-stub>
           </button></div>
       </div>
       <div class="w-full max-w-5xl bg-black/50 backdrop-blur-sm rounded-xl border-black p-4 transition-all">
@@ -2714,6 +2825,9 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
         <div><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center w-full lg:w-auto">
             <!--v-if-->Start game
             <!--v-if-->
+            <transition-stub appear="false" persisted="false" css="false">
+              <!--v-if-->
+            </transition-stub>
           </button></div>
       </div>
     </div>
@@ -2878,18 +2992,30 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
       <div class="mt-8 flex justify-center"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
           <!--v-if-->Terug naar lobby
           <!--v-if-->
+          <transition-stub appear="false" persisted="false" css="false">
+            <!--v-if-->
+          </transition-stub>
         </button></div>
     </div>
   </section>
   <div class="fixed bottom-6 right-6 z-[90] flex flex-col gap-3 pointer-events-auto"><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Next phase
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center opacity-50 cursor-not-allowed" disabled="">
       <!--v-if-->Debug: Next round
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center">
       <!--v-if-->Debug: Spawn AI
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button></div>
 </div>"
 `;
@@ -2910,21 +3036,35 @@ exports[`DOM snapshots > Join screen 1`] = `
   <div class="flex"><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center mt-4 flex-1">
       <!--v-if-->Game joinen
       <!--v-if-->
+      <transition-stub appear="false" persisted="false" css="false">
+        <!--v-if-->
+      </transition-stub>
     </button></div>
 </div>"
 `;
 
 exports[`DOM snapshots > pages 1`] = `
 "<div class="page-main min-h-screen flex justify-center items-center">
-  <div class="bg-noise"></div>
-  <div class="bg-grid"></div>
+  <div aria-hidden="true" class="fixed inset-0 -z-1 overflow-hidden pointer-events-none" data-page-fixed=""></div>
   <div><img width="300" src="/src/assets/images/logo.png" alt="" class="logo">
-    <div class="mt-16 flex flex-col gap-4"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
+    <div class="mt-16 flex flex-col gap-4"><button class="btn btn-animated btn-yellow btn-lg inline-flex items-center justify-center">
         <!--v-if-->Creeër een lobby
         <!--v-if-->
+        <transition-stub appear="false" persisted="false" css="false">
+          <!--v-if-->
+        </transition-stub>
       </button><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
         <!--v-if-->Join een lobby
         <!--v-if-->
+        <transition-stub appear="false" persisted="false" css="false">
+          <!--v-if-->
+        </transition-stub>
+      </button><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
+        <!--v-if-->Openbare lobbies
+        <!--v-if-->
+        <transition-stub appear="false" persisted="false" css="false">
+          <!--v-if-->
+        </transition-stub>
       </button></div>
     <div class="flex justify-between items-center mt-8">
       <div class="flex justify-between items-center gap-3"><button type="button" title="GitHub" aria-label="GitHub" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon github-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12C2,16.42 4.87,20.17 8.84,21.5C9.34,21.58 9.5,21.27 9.5,21C9.5,20.77 9.5,20.14 9.5,19.31C6.73,19.91 6.14,17.97 6.14,17.97C5.68,16.81 5.03,16.5 5.03,16.5C4.12,15.88 5.1,15.9 5.1,15.9C6.1,15.97 6.63,16.93 6.63,16.93C7.5,18.45 8.97,18 9.54,17.76C9.63,17.11 9.89,16.67 10.17,16.42C7.95,16.17 5.62,15.31 5.62,11.5C5.62,10.39 6,9.5 6.65,8.79C6.55,8.54 6.2,7.5 6.75,6.15C6.75,6.15 7.59,5.88 9.5,7.17C10.29,6.95 11.15,6.84 12,6.84C12.85,6.84 13.71,6.95 14.5,7.17C16.41,5.88 17.25,6.15 17.25,6.15C17.8,7.5 17.45,8.54 17.35,8.79C18,9.5 18.38,10.39 18.38,11.5C18.38,15.32 16.04,16.16 13.81,16.41C14.17,16.72 14.5,17.33 14.5,18.26C14.5,19.6 14.5,20.68 14.5,21C14.5,21.27 14.66,21.59 15.17,21.5C19.14,20.16 22,16.42 22,12A10,10 0 0,0 12,2Z"><!--v-if--></path></svg></span></button><button type="button" title="Licentie" aria-label="Licentie" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon scale-balance-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,3C10.73,3 9.6,3.8 9.18,5H3V7H4.95L2,14C1.53,16 3,17 5.5,17C8,17 9.56,16 9,14L6.05,7H9.17C9.5,7.85 10.15,8.5 11,8.83V20H2V22H22V20H13V8.82C13.85,8.5 14.5,7.85 14.82,7H17.95L15,14C14.53,16 16,17 18.5,17C21,17 22.56,16 22,14L19.05,7H21V5H14.83C14.4,3.8 13.27,3 12,3M12,5A1,1 0 0,1 13,6A1,1 0 0,1 12,7A1,1 0 0,1 11,6A1,1 0 0,1 12,5M5.5,10.25L7,14H4L5.5,10.25M18.5,10.25L20,14H17L18.5,10.25Z"><!--v-if--></path></svg></span></button></div>
@@ -2936,8 +3076,6 @@ exports[`DOM snapshots > pages 1`] = `
 
 exports[`DOM snapshots > pages 2`] = `
 "<div class="page-main min-h-screen flex justify-center items-center">
-  <div class="bg-noise"></div>
-  <div class="bg-grid"></div>
   <div class="fixed top-4 right-4 z-40" data-page-fixed=""><button type="button" title="Terug naar home" aria-label="Terug naar home" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon home-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"><!--v-if--></path></svg></span></button></div>
   <div><img width="300" src="/src/assets/images/logo.png" alt="" class="logo m-auto">
     <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-8 mt-4">
@@ -2946,9 +3084,12 @@ exports[`DOM snapshots > pages 2`] = `
         <!--v-if-->
       </transition-stub>
     </div>
-    <div class="flex mt-4"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
+    <div class="flex mt-4"><button class="btn btn-animated btn-yellow btn-lg inline-flex items-center justify-center">
         <!--v-if-->Game creëren
         <!--v-if-->
+        <transition-stub appear="false" persisted="false" css="false">
+          <!--v-if-->
+        </transition-stub>
       </button></div>
   </div>
 </div>"
@@ -2956,37 +3097,25 @@ exports[`DOM snapshots > pages 2`] = `
 
 exports[`DOM snapshots > pages 3`] = `
 "<div class="page-main min-h-screen flex justify-center items-center">
-  <div class="bg-noise"></div>
-  <div class="bg-grid"></div>
   <div class="fixed top-4 right-4 z-40" data-page-fixed=""><button type="button" title="Terug naar home" aria-label="Terug naar home" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon home-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"><!--v-if--></path></svg></span></button></div>
   <div class="w-full max-w-2xl px-4"><img width="300" src="/src/assets/images/logo.png" alt="" class="logo m-auto">
     <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-8 mt-4">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-2xl font-black">Open lobbies</h2><button class="btn btn-animated btn-white btn-sm inline-flex items-center justify-center">
+        <h2 class="text-2xl font-black">Openbare lobbies</h2><button class="btn btn-animated btn-white btn-sm inline-flex items-center justify-center">
           <!--v-if-->Vernieuwen
           <!--v-if-->
+          <transition-stub appear="false" persisted="false" css="false">
+            <!--v-if-->
+          </transition-stub>
         </button>
       </div>
-      <div class="max-h-[45vh] overflow-y-auto pr-1">
+      <div class="max-h-[60vh] overflow-y-auto pr-1">
         <transition-group-stub tag="ul" appear="false" persisted="false" css="false" class="space-y-3"></transition-group-stub>
         <transition-stub mode="out-in" appear="false" persisted="false" css="false">
-          <p class="font-bold text-center py-4">Er zijn nu geen open lobbies. Maak er een aan of join met een code.</p>
+          <p class="font-bold text-center py-4">Er zijn nu geen openbare lobbies. Maak er een aan of join met een code.</p>
         </transition-stub>
       </div>
     </div>
-    <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-8 mt-4">
-      <div class="text-black space-y-3">
-        <h2 class="text-xl font-black">Heb je een code?</h2>
-        <form><input type="text" class="field w-full bg-white font-black border-black rounded-xl border-4 text-xl px-4 py-2" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="Lobby code"></form>
-        <transition-stub appear="false" persisted="false" css="false">
-          <!--v-if-->
-        </transition-stub>
-      </div>
-    </div>
-    <div class="flex"><button class="btn btn-animated btn-white btn-md inline-flex items-center justify-center mt-4 flex-1">
-        <!--v-if-->Join game
-        <!--v-if-->
-      </button></div>
   </div>
 </div>"
 `;
@@ -2999,6 +3128,9 @@ exports[`DOM snapshots > pages 4`] = `
         <h1 class="font-bold text-4xl mb-5">Whoops!</h1> We are sorry.. we couldn't connect you to our server. Try reloading the page or try to connect again. <br><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center mt-8 block">
           <!--v-if-->I dont care, try again
           <!--v-if-->
+          <transition-stub appear="false" persisted="false" css="false">
+            <!--v-if-->
+          </transition-stub>
         </button>
       </div>
     </div>
@@ -3057,9 +3189,15 @@ exports[`DOM snapshots > settings + confirm modal 1`] = `
       <div class="mt-6 flex justify-end gap-3"><button class="btn btn-animated btn-black btn-md inline-flex items-center justify-center">
           <!--v-if-->Nee
           <!--v-if-->
+          <transition-stub appear="false" persisted="false" css="false">
+            <!--v-if-->
+          </transition-stub>
         </button><button class="btn btn-animated btn-pink btn-md inline-flex items-center justify-center">
           <!--v-if-->Ja
           <!--v-if-->
+          <transition-stub appear="false" persisted="false" css="false">
+            <!--v-if-->
+          </transition-stub>
         </button></div>
     </div>
   </div>

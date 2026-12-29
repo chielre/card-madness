@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { BadgeColor } from './colors'
 
-type BadgeColor = 'white' | 'gray' | 'yellow' | 'green' | 'purple'
 type BadgeSize = 'sm' | 'md' | 'lg'
 
 const props = withDefaults(defineProps<{
@@ -19,9 +19,15 @@ const props = withDefaults(defineProps<{
 const colorClasses: Record<BadgeColor, string> = {
     white: 'bg-white text-black',
     gray: 'bg-gray-200 text-black',
+    black: 'bg-black text-white',
+    purple: 'bg-purple-200 text-purple-900',
+    pink: 'bg-pink-300 text-black',
+    red: 'bg-red-600 text-white',
+    orange: 'bg-orange-300 text-black',
     yellow: 'bg-yellow-300 text-black',
     green: 'bg-green-300 text-black',
-    purple: 'bg-purple-200 text-purple-900',
+    teal: 'bg-teal-300 text-black',
+    blue: 'bg-blue-300 text-black',
 }
 
 const sizeClasses: Record<BadgeSize, string> = {
