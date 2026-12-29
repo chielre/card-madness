@@ -288,7 +288,9 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
       </div>
     </div>
   </section>
-  <!--v-if-->
+  <transition-stub appear="false" persisted="false" css="false">
+    <!--v-if-->
+  </transition-stub>
   <div class="flex justify-center items-center">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
@@ -739,7 +741,9 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
       </div>
     </div>
   </section>
-  <!--v-if-->
+  <transition-stub appear="false" persisted="false" css="false">
+    <!--v-if-->
+  </transition-stub>
   <div class="flex justify-center items-center">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
@@ -1199,7 +1203,9 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
       </div>
     </div>
   </section>
-  <!--v-if-->
+  <transition-stub appear="false" persisted="false" css="false">
+    <!--v-if-->
+  </transition-stub>
   <div class="flex justify-center items-center">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
@@ -1667,7 +1673,9 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
       </div>
     </div>
   </section>
-  <!--v-if-->
+  <transition-stub appear="false" persisted="false" css="false">
+    <!--v-if-->
+  </transition-stub>
   <div class="flex justify-center items-center">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
@@ -2165,7 +2173,9 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
       </div>
     </div>
   </section>
-  <!--v-if-->
+  <transition-stub appear="false" persisted="false" css="false">
+    <!--v-if-->
+  </transition-stub>
   <div class="flex justify-center items-center">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
@@ -2605,7 +2615,9 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
       </div>
     </div>
   </section>
-  <!--v-if-->
+  <transition-stub appear="false" persisted="false" css="false">
+    <!--v-if-->
+  </transition-stub>
   <div class="flex justify-center items-center">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
@@ -3060,7 +3072,9 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
       </div>
     </div>
   </section>
-  <!--v-if-->
+  <transition-stub appear="false" persisted="false" css="false">
+    <!--v-if-->
+  </transition-stub>
   <div class="flex justify-center items-center">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>

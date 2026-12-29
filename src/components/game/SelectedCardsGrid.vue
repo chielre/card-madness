@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import type { PropType } from "vue"
 import gsap from "gsap"
 import { killTweensWithin } from "@/utils/gsap"
+import { isWrittenCard, whiteCardFaceHtml } from "@/utils/cards"
 import { useLobbyStore } from "@/store/LobbyStore"
 import type { SelectedCardEntry } from "@/store/LobbyStore"
 
@@ -52,10 +53,9 @@ function onCzarCardSelect(entry: SelectedCardEntry) {
 function entrySetSize(entry: SelectedCardEntry): number {
   return entry.cards?.length || entry.resolved?.length || entry.cardCount || lobby.blackCardAnswerCount || 1
 }
-function entryFaceList(entry: SelectedCardEntry): string[] {
-  const size = entrySetSize(entry)
-  const faces = isRevealPhase.value ? (entry.resolved ?? []).map((r) => r?.text ?? "") : []
-  return Array.from({ length: size }, (_, i) => faces[i] ?? "")
+function entryFaceList(entry: SelectedCardEntry) {
+  const cards = isRevealPhase.value ? entry.resolved ?? [] : []
+  return Array.from({ length: entrySetSize(entry) }, (_, i) => ({ html: whiteCardFaceHtml(cards[i]), written: isWrittenCard(cards[i]) }))
 }
 
 function requestLockBoost(playerId: string) {
@@ -403,7 +403,7 @@ onBeforeUnmount(() => {
       >
         <div class="card-flip-inner">
           <div class="madness-card card-white card-responsive card-back card-flip-back" aria-hidden="true"></div>
-          <div class="madness-card card-white card-responsive card-flip-front" v-html="face"></div>
+          <div class="madness-card card-white card-responsive card-flip-front" :class="{ 'card-written': face.written }" v-html="face.html"></div>
         </div>
       </div>
     </div>

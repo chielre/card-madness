@@ -2,7 +2,7 @@ import { onBeforeUnmount, watch } from 'vue'
 import { useConnectionStore } from '@/store/ConnectionStore'
 import { useLobbyStore } from '@/store/LobbyStore'
 import { serverNow } from '@/utils/serverClock'
-import { PREVIEW_LOBBY_ID, buildRound, playerId, previewLobbyList, showCzarPick, startRoundTimer, vote, whiteCard } from './previewData'
+import { CZAR_RESULT_SECONDS, PREVIEW_LOBBY_ID, playerId, previewLobbyList, recordCzarVotes, showCzarPick, startRound, vote, whiteCard } from './previewData'
 import type { PreviewContext, PreviewState } from './previewStates'
 
 const LOCK_MS = 5000
@@ -20,13 +20,11 @@ export function usePreviewServer(getState: () => PreviewState | null, wait: Prev
     let nextCard = 60
     let nextRound = 1
 
-    const startNextRound = () => {
-        lobby.setPhase('board')
-        lobby.setCurrentRound(buildRound({ czar: lobby.isCurrentPlayerCzar ? 1 : 0, blackCardSkip: nextRound++ }))
-        lobby.setCurrentRoundNumber(lobby.currentRoundNumber + 1)
-        startRoundTimer()
-        lobby.resetCzarRating()
-        lobby.markRoundStarted()
+    const finishCzarVote = async (target: number) => {
+        await wait(1)
+        recordCzarVotes(Object.fromEntries(lobby.players.map((_, voter) => [voter, voter % 3 === 2 ? voter : target])), 'decided')
+        await wait(CZAR_RESULT_SECONDS)
+        if (lobby.phase === 'czar-selection') startRound(target)
     }
 
     const answer = async (event: string, payload: any): Promise<unknown> => {
@@ -61,12 +59,13 @@ export function usePreviewServer(getState: () => PreviewState | null, wait: Prev
                 break
             case 'czar:selection-vote':
                 lobby.czarSelection?.votedIds.push(playerId(0))
+                if (getState()?.finishesCzarVote) void finishCzarVote(lobby.players.findIndex(({ id }) => id === payload.playerId))
                 break
             case 'czar:rating-vote':
                 vote(0, payload.vote)
                 break
             case 'round:next':
-                startNextRound()
+                startRound(lobby.isCurrentPlayerCzar ? 1 : 0, nextRound++)
                 break
         }
         return { ok: true }

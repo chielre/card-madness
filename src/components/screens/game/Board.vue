@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue"
 import gsap from "gsap"
 import { Sortable } from "@shopify/draggable"
 
-import { resolveBlackCard, type ResolvedCard } from "@/utils/cards"
+import { blackCardFontSize, isWrittenCard, resolveBlackCard, tryResolveWhiteCards, whiteCardFaceHtml, type ResolvedCard } from "@/utils/cards"
 import { clamp } from "@/utils/math"
 import { serverNow } from "@/utils/serverClock"
 import { cssAttr } from "@/utils/dom"
+import { prefersReducedMotion } from "@/utils/gsap"
 import { getAnswerTextsFromHtml, useBlackCardTypewriter } from "@/composables/useBlackCardTypewriter"
 
 import { useLobbyStore } from "@/store/LobbyStore"
@@ -36,6 +37,7 @@ const playRef = ref<HTMLElement | null>(null)
 const trashRef = ref<HTMLElement | null>(null)
 const boardGridRef = ref<HTMLElement | null>(null)
 const boardAreaRef = ref<HTMLElement | null>(null)
+const handAreaRef = ref<HTMLElement | null>(null)
 const sortableRef = ref<Sortable | null>(null)
 const BlackCardRef = ref<HTMLElement | null>(null)
 const czarCursorComponentRef = ref<InstanceType<typeof CzarCursor> | null>(null)
@@ -55,6 +57,11 @@ const swapCost = computed(() => lobby.points?.cardSwapCost ?? 0)
 
 const blackCardHtml = computed(() => lobby.blackCardHtml || "...")
 const blackCardTemplateHtml = computed(() => lobby.blackCardTemplateHtml)
+const hoveredCards = shallowRef<Partial<ResolvedCard>[]>([])
+const blackCardFont = computed(() => {
+    const picked = lobby.currentRound?.cardSelector?.selectedCard?.cards
+    return blackCardFontSize(picked?.length ? tryResolveWhiteCards(picked) : hoveredCards.value, blackCardTemplateHtml.value)
+})
 
 const blankCard = ref<ResolvedCard | null>(null)
 const canFillBlankCard = computed(() => isRoundActive.value && lobby.canPlayCard)
@@ -142,49 +149,15 @@ function normalizePlayArea() {
     Array.from(playRef.value.children).forEach((child) => {
         const el = child as HTMLElement
         if (el.classList?.contains("draggable-card")) {
-            setCardPlacement(el, false)
             handRef.value!.appendChild(el)
         }
     })
     slotEls().forEach((slot) => {
         const cards = Array.from(slot.querySelectorAll(".draggable-card")) as HTMLElement[]
         cards.slice(1).forEach((extra) => {
-            setCardPlacement(extra, false)
             handRef.value!.appendChild(extra)
         })
     })
-}
-
-function setCardPlacement(el: HTMLElement, inPlay: boolean) {
-    el.classList.toggle("card-responsive", inPlay)
-    el.classList.toggle("card-sm", !inPlay)
-    el.style.removeProperty("--p-tx")
-    el.style.removeProperty("--p-ty")
-    el.style.removeProperty("--p-rot")
-
-    if (inPlay) {
-        el.style.setProperty("transform", "none")
-        el.style.setProperty("position", "absolute")
-        el.style.setProperty("left", "0")
-        el.style.setProperty("top", "0")
-        el.style.setProperty("right", "0")
-        el.style.setProperty("bottom", "0")
-        el.style.setProperty("width", "100%")
-        el.style.setProperty("height", "100%")
-        el.style.setProperty("margin", "0")
-        el.style.setProperty("aspect-ratio", "auto")
-    } else {
-        el.style.removeProperty("transform")
-        el.style.removeProperty("position")
-        el.style.removeProperty("left")
-        el.style.removeProperty("top")
-        el.style.removeProperty("right")
-        el.style.removeProperty("bottom")
-        el.style.removeProperty("width")
-        el.style.removeProperty("height")
-        el.style.removeProperty("margin")
-        el.style.removeProperty("aspect-ratio")
-    }
 }
 
 function clearPlaySlot() {
@@ -240,7 +213,6 @@ function restoreOwnSelection() {
         const el = findOwnCardEl(card)
         if (!el) return
         slot.appendChild(el)
-        setCardPlacement(el, true)
     })
     lastEmittedSetKey = setKeyOf(cards)
     syncPlaySlotState()
@@ -253,7 +225,6 @@ function returnOwnSelection() {
     slotEls().forEach((slot) => {
         const el = slotCardEl(slot) as HTMLElement | null
         if (!el) return
-        setCardPlacement(el, false)
         handRef.value!.appendChild(el)
     })
     lastEmittedSetKey = null
@@ -497,6 +468,7 @@ function startCzarHoverTyping(playerId: string | null) {
         typeBlackCardAnswerTexts([], CZAR_HOVER_TYPE_MS)
         return
     }
+    hoveredCards.value = lobby.getSelectedEntryForPlayerId(playerId)?.resolved ?? []
     typeBlackCardAnswerTexts(getHoverAnswerTexts(playerId), CZAR_HOVER_TYPE_MS)
 }
 
@@ -559,8 +531,33 @@ function handleRoundStarted(tick: number) {
     syncPlaySlotState()
     resetPendingSelections()
     resetDragState()
-    if (lobby.phase === "board") nextTick(() => animateNextBlackCardIn())
+    hoveredCards.value = []
+    if (lobby.phase === "board") nextTick(showNextBlackCard)
 }
+
+let entranceTl: gsap.core.Timeline | null = null
+
+function showNextBlackCard() {
+    if (!entranceTl || entranceTl.progress() === 1) return animateNextBlackCardIn()
+    gsap.set(BlackCardRef.value, { autoAlpha: 0 })
+    entranceTl.eventCallback("onComplete", animateNextBlackCardIn)
+}
+
+function playEntrance() {
+    if (prefersReducedMotion() || !boardAreaRef.value) return
+    entranceTl?.kill()
+    setPageScroll(false)
+    entranceTl = gsap.timeline({ delay: 0.45 })
+        .from(boardAreaRef.value, { y: window.innerHeight * 0.6, rotate: 5, autoAlpha: 0, duration: 0.8, ease: "cardBounce", clearProps: "opacity,visibility,transform" }, 0)
+        .from(handAreaRef.value, { y: 260, autoAlpha: 0, duration: 0.6, ease: "cardBounce", clearProps: "opacity,visibility,transform" }, 0.25)
+        .call(() => setPageScroll(true))
+}
+
+function setPageScroll(enabled: boolean) {
+    document.documentElement.style.overflowY = enabled ? "" : "clip"
+}
+
+defineExpose({ playEntrance })
 
 function handlePhaseChange(phase: string, prev: string) {
     if (phase === prev) return
@@ -695,6 +692,7 @@ onMounted(() => {
     sortable.on("mirror:created", (evt: any) => {
         drag.mirror = evt.mirror as HTMLElement
         drag.mirror.classList.add("drag--mirror")
+        drag.mirror.classList.toggle("drag--mirror-played", drag.startInPlay)
     })
 
     sortable.on("drag:stop", (evt: any) => {
@@ -708,7 +706,6 @@ onMounted(() => {
             const unselectBlocked = currentId ? isUnselectBlocked(currentId) : false
 
             const returnToHand = () => {
-                setCardPlacement(drag.source!, false)
                 handRef.value!.appendChild(drag.source!)
             }
 
@@ -730,17 +727,14 @@ onMounted(() => {
                 const slot = (drag.source.closest(".play-slot") as HTMLElement | null) ?? firstEmptySlot()
                 if (slot) {
                     slot.appendChild(drag.source)
-                    setCardPlacement(drag.source, true)
                 }
             } else if (wasInPlay) {
                 if (targetSlot && targetSlot !== dragOriginSlot) {
                     const occupant = slotCardEl(targetSlot)
                     if (occupant && occupant !== drag.source && dragOriginSlot) {
                         dragOriginSlot.appendChild(occupant)
-                        setCardPlacement(occupant, true)
                     }
                     targetSlot.appendChild(drag.source)
-                    setCardPlacement(drag.source, true)
                 } else {
                     returnToHand()
                 }
@@ -751,12 +745,10 @@ onMounted(() => {
                 const occupant = slotCardEl(targetSlot)
                 if (!occupant || occupant === drag.source) {
                     targetSlot.appendChild(drag.source)
-                    setCardPlacement(drag.source, true)
                 } else {
                     const empty = firstEmptySlot()
                     if (empty) {
                         empty.appendChild(drag.source)
-                        setCardPlacement(drag.source, true)
                     } else {
                         returnToHand()
                     }
@@ -781,6 +773,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+    entranceTl?.kill()
+    setPageScroll(true)
     sortableRef.value?.destroy()
 
     handRef.value?.removeEventListener("pointerdown", onPointerDown, true)
@@ -814,7 +808,7 @@ onBeforeUnmount(() => {
             <div ref="boardAreaRef" class="relative flex items-center">
                 <div class="pr-10 bg-white border-2 border-b-5 rounded-xl border-black p-6 text-black">
                     <div class="relative">
-                        <div ref="BlackCardRef" class="madness-card card-black card-anim" v-html="blackCardHtml"></div>
+                        <div ref="BlackCardRef" class="madness-card card-black card-anim" :style="{ fontSize: blackCardFont }" v-html="blackCardHtml"></div>
                     </div>
                 </div>
 
@@ -838,15 +832,15 @@ onBeforeUnmount(() => {
                 </div>
             </div>
 
-            <div class="absolute bottom-0 left-0 right-0 flex justify-center">
+            <div ref="handAreaRef" class="absolute bottom-0 left-0 right-0 flex justify-center">
                 <div v-show="isRoundActive" ref="handRef" class="hand-deck z-10 relative" :class="{ 'hand-deck--active': isRoundActive, 'hand-deck--czar': isCurrentPlayerCzar }">
-                    <div v-for="(white_card, index) in currentPlayerCards" :key="`${white_card.pack}-${white_card.card_id}-${index}`" class="madness-card card-white card-sm draggable-card" :data-pack="white_card.pack" :data-card-id="white_card.card_id" :class="{ 'card-unfilled': white_card.unfilled }" @click="openBlankCard(white_card)">
+                    <div v-for="(white_card, index) in currentPlayerCards" :key="`${white_card.pack}-${white_card.card_id}-${index}`" class="madness-card card-white card-sm draggable-card" :data-pack="white_card.pack" :data-card-id="white_card.card_id" :class="{ 'card-unfilled': white_card.unfilled, 'card-written': isWrittenCard(white_card) }" @click="openBlankCard(white_card)">
                         <div v-if="white_card.unfilled" class="card-unfilled__prompt">
                             <Pencil :size="32" />
                             <span>{{ $t('blank_card_prompt') }}</span>
                             <span class="card-unfilled__action">{{ $t('blank_card_action') }}</span>
                         </div>
-                        <div v-else v-html="white_card.text"></div>
+                        <div v-else v-html="whiteCardFaceHtml(white_card)"></div>
                     </div>
 
                     <div v-if="isCurrentPlayerCzar" class="hand-czar-banner">{{ $t('you_are_czar') }}</div>

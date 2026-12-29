@@ -14,7 +14,7 @@ import { useUiStore } from '@/store/UiStore'
 import { resolvePacks } from '@/utils/packs'
 import { serverNow } from '@/utils/serverClock'
 import {
-    ME, REVEAL_SECONDS, askCzarQuestion, blankCard, buildRound, recordCzarVotes, playerId, resolveRating, seedLobby, showCzarPick, startRoundTimer, vote,
+    CZAR_LOTTERY_SECONDS, CZAR_RESULT_SECONDS, ME, REVEAL_SECONDS, askCzarQuestion, blankCard, buildRound, recordCzarVotes, playerId, resolveRating, seedLobby, showCzarPick, startRound, startRoundTimer, vote,
     type RoundOptions, type SeedOptions,
 } from './previewData'
 
@@ -33,6 +33,7 @@ export type PreviewState = {
     props?: Record<string, unknown>
     players?: number
     cardFillFails?: boolean
+    finishesCzarVote?: boolean
     lobbyList?: 'filled' | 'empty' | 'loading'
     seed?: (ctx: PreviewContext) => void
     run?: (ctx: PreviewContext) => void | Promise<void>
@@ -106,6 +107,17 @@ const selectCard = (index: number, lockMs: number) =>
 
 const OWN_TEXT = 'mijn zelfbedachte antwoord'
 
+const LONG_TEXT = 'WWWWWWWWWW'.repeat(20)
+
+const roundWithWrittenCards = (players: number, czarIndex: number) => {
+    const round = buildRound(allPlayed(czarIndex)(players))
+    const maxLength = useConnectionStore().rules?.limits.blankCardTextMaxLength
+    round.playerSelectedCards.slice(0, 3).forEach((entry, i) => {
+        entry.cards = [blankCard([OWN_TEXT, LONG_TEXT.slice(0, maxLength), 'een hele lange zin over niks '.repeat(9).slice(0, maxLength)][i])]
+    })
+    return round
+}
+
 const writeOnBlankCard = async ({ wait }: PreviewContext, text = '') => {
     await wait(0.5)
     document.querySelector<HTMLElement>('.card-unfilled')?.click()
@@ -165,11 +177,11 @@ export const previewStates: PreviewState[] = [
     }),
     game('intro', 'Starten', 'Game-intro', () => ({ phase: 'lobby', ready: range(0, 15) }), { run: () => useLobbyStore().setPhase('intro') }),
 
-    game('czar-vote', 'Czar kiezen', 'Vraag beantwoorden', () => ({ phase: 'lobby' }), { run: () => askCzarQuestion() }),
+    game('czar-vote', 'Czar kiezen', 'Hele verloop: loterij, stem en speel door', () => ({ phase: 'lobby' }), { finishesCzarVote: true, run: () => askCzarQuestion() }),
     game('czar-vote-voted', 'Czar kiezen', 'Jij hebt gestemd', () => ({ phase: 'lobby' }), {
         run: async ({ wait }) => {
             askCzarQuestion()
-            await wait(0.8)
+            await wait(CZAR_LOTTERY_SECONDS + 0.8)
             recordCzarVotes({ 2: 1, 3: 1 })
             void useLobbyStore().voteForCzar(playerId(1))
         },
@@ -177,24 +189,19 @@ export const previewStates: PreviewState[] = [
     game('czar-vote-tie', 'Czar kiezen', 'Gelijkspel, dan een nieuwe vraag', () => ({ phase: 'lobby' }), {
         run: async ({ wait }) => {
             askCzarQuestion()
-            await wait(0.8)
+            await wait(CZAR_LOTTERY_SECONDS + 0.8)
             recordCzarVotes({ 0: 1, 1: 1, 2: 2, 3: 2, 4: 0 }, 'tie')
             await wait(5)
             askCzarQuestion(2)
         },
     }),
-    game('czar-vote-decided', 'Czar kiezen', 'De czar is gekozen', () => ({ phase: 'lobby', settings: { czarSelectionMode: 'once' } }), {
+    game('czar-vote-decided', 'Czar kiezen', 'De czar is gekozen, dan het bord', () => ({ phase: 'lobby', settings: { czarSelectionMode: 'once' } }), {
         run: async ({ wait }) => {
-            askCzarQuestion()
-            await wait(0.8)
+            askCzarQuestion(1, false)
+            await wait(1)
             recordCzarVotes({ 0: 1, 1: 1, 2: 1, 3: 2, 4: 0 }, 'decided')
-        },
-    }),
-    game('czar-vote-drawn', 'Czar kiezen', 'Het lot kiest', () => ({ phase: 'lobby', settings: { czarSelectionMode: 'always' } }), {
-        run: async ({ wait }) => {
-            askCzarQuestion(4)
-            await wait(0.8)
-            recordCzarVotes({ 0: 1, 1: 1, 2: 2, 3: 2, 4: 0 }, 'decided', true)
+            await wait(CZAR_RESULT_SECONDS)
+            startRound(1)
         },
     }),
     game('czar-vote-full', 'Czar kiezen', 'Vraag met 15 spelers', () => ({ phase: 'lobby' }), { players: 15, run: () => askCzarQuestion() }),
@@ -224,6 +231,8 @@ export const previewStates: PreviewState[] = [
             selectCard(ME, 60_000)
         },
     }),
+    game('card-fill-reveal', 'Kaart invullen', 'Czar kiest uit geschreven kaarten', (players) => ({ phase: 'board', round: roundWithWrittenCards(players, 0) }), { run: enterCzarPhase }),
+    game('card-fill-result', 'Kaart invullen', 'Eindanimatie met geschreven kaart', (players) => ({ phase: 'czar', round: roundWithWrittenCards(players, 0) }), { run: () => showCzarPick(playerId(1)) }),
 
     game('board', 'Bord', 'Kaart kiezen', board(() => ({ czar: 1 }))),
     game('board-two-cards', 'Bord', 'Twee kaarten kiezen', board(() => ({ czar: 1, answers: 2 }))),

@@ -37,7 +37,7 @@ export type SelectedCardEntry = {
     cards?: WhiteCard[] | null
     cardCount?: number
     locked?: boolean
-    resolved?: { text?: string }[] | null
+    resolved?: Partial<ResolvedCard>[] | null
 }
 
 export type RoundState = {
@@ -65,11 +65,11 @@ export type CzarSelection = {
     attempt: number
     maxAttempts: number
     status: 'voting' | 'tie' | 'decided'
+    votingOpensAt?: number
     votedIds: string[]
     votes?: Record<string, string>
     myVote?: string | null
     ranking: { playerId: string; votes: number }[]
-    drawn: boolean
 }
 
 export type CzarRatingVote = 'up' | 'down'
@@ -374,6 +374,7 @@ export const useLobbyStore = defineStore('lobby', {
         setPhase(phase: string) {
             const prev = this.phase
             this.phase = phase
+            if (phase !== 'czar-selection') this.czarSelection = null
             if (phase === 'lobby' && prev !== 'lobby') {
                 this.resetGameRuntimeStateForLobby()
             }

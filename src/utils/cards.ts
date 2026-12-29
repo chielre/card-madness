@@ -19,7 +19,7 @@ export type BlackCardInput = {
     names?: string[]
 }
 
-export type ResolvedCard = Omit<WhiteCardInput, 'blank'> & {
+export type ResolvedCard = WhiteCardInput & {
     text: string
     unfilled?: boolean
 }
@@ -128,7 +128,7 @@ export function getBlackCardAnswerCount(card: BlackCardInput, language = getActi
 
 export function resolveWhiteCards(cards: WhiteCardInput[], language = getActiveLanguage()): ResolvedCard[] {
     return cards.map(({ pack, card_id, name, names, blank, text: ownText }) => {
-        if (blank) return { pack, card_id, text: escapeHtml(ownText ?? ''), unfilled: ownText === undefined }
+        if (blank) return { pack, card_id, blank, text: escapeHtml(ownText ?? ''), unfilled: ownText === undefined }
         if (!getBasePackById(pack)) throw new Error(`Unknown pack: ${pack}`)
 
         const packJson = getPackCards(pack, language)
@@ -139,6 +139,28 @@ export function resolveWhiteCards(cards: WhiteCardInput[], language = getActiveL
 
         return { pack: pack, card_id: card_id, name: name, text: hydrateCardText(text, name, names) }
     })
+}
+
+export const isWrittenCard = (card?: Partial<ResolvedCard> | null) => !!card?.blank && !card.unfilled
+
+// Shrinks with the length, so that even a text of only wide letters stays inside the card.
+export const writtenTextSize = (length: number, max: number, width = 100) => Math.min(max, width / Math.sqrt(Math.max(1, length)))
+
+const htmlLength = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&#?\w+;/g, '_').length
+
+export function whiteCardFaceHtml(card?: Partial<ResolvedCard> | null): string {
+    const text = card?.text ?? ''
+    if (!isWrittenCard(card)) return text
+    return `<div class="card-written__text" style="font-size: ${writtenTextSize(htmlLength(text), 14.5).toFixed(2)}cqw">${text}</div>`
+}
+
+const BLACK_CARD_FONT_PX = 16.8
+const BLACK_CARD_TEXT_WIDTH_PX = 160
+
+export function blackCardFontSize(answers: (Partial<ResolvedCard> | null)[], blackCardHtml: string): string {
+    if (!answers.some(isWrittenCard)) return ''
+    const length = htmlLength(blackCardHtml) + answers.reduce((total, card) => total + htmlLength(card?.text ?? ''), 0)
+    return `${writtenTextSize(length, BLACK_CARD_FONT_PX, BLACK_CARD_TEXT_WIDTH_PX).toFixed(2)}px`
 }
 
 export function tryResolveWhiteCards(cards: WhiteCardInput[], language = getActiveLanguage()): ResolvedCard[] {
@@ -172,9 +194,13 @@ export function resolveCzarQuestion({ pack, question_id }: CzarQuestionRef, lang
     return getPackCards(pack, language)?.czar_questions?.[question_id] ?? null
 }
 
+export function getCzarQuestionTexts(packIds: string[], language = getActiveLanguage()): string[] {
+    return packIds.flatMap((packId) => getPackCards(packId, language)?.czar_questions ?? [])
+}
+
 export type SampleCard = { color: 'black' | 'white'; text: string }
 
-function shuffled<T>(items: T[]): T[] {
+export function shuffled<T>(items: T[]): T[] {
     const copy = [...items]
     for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1))

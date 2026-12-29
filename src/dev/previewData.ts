@@ -24,7 +24,22 @@ const packId = () => {
     return (packs.find((pack) => pack.id === 'cm_base') ?? packs[0])?.id ?? ''
 }
 
-export const loadPreviewCards = () => loadCards([packId()])
+const SAMPLE_QUESTIONS = [
+    'Wie is er het laatst op vakantie geweest?', 'Wie heeft het laatst een biertje opengetrokken?', 'Wie is er vandaag als eerste opgestaan?',
+    'Wie heeft de meeste ongelezen berichten?', 'Wie kwam er het laatst ergens te laat?', 'Wie heeft er het laatst voor een ander gekookt?',
+]
+
+// The packs of a running server can be older than the czar questions; the previews then use sample questions.
+export async function loadPreviewCards() {
+    const originalFetch = window.fetch
+    window.fetch = async (...args) => {
+        const res = await originalFetch(...args)
+        const cards = await res.clone().json().catch(() => null)
+        if (!cards?.white || cards.czar_questions?.length) return res
+        return Response.json({ ...cards, czar_questions: SAMPLE_QUESTIONS })
+    }
+    await loadCards([packId()]).finally(() => { window.fetch = originalFetch })
+}
 
 export const blankCard = (text?: string): WhiteCard => ({ pack: '@blank', card_id: 1, blank: true, ...(text ? { text } : {}) })
 
@@ -95,18 +110,22 @@ export function buildRound({ czar, played = [], locked = [], answers = 1, open =
 }
 
 const CZAR_VOTE_MS = 30_000
+export const CZAR_LOTTERY_SECONDS = 5
+export const CZAR_RESULT_SECONDS = 6.5
 
-export function askCzarQuestion(attempt = 1) {
+export function askCzarQuestion(attempt = 1, lottery = true) {
+    const lotteryMs = lottery ? CZAR_LOTTERY_SECONDS * 1000 : 0
     const lobby = useLobbyStore()
+    lobby.setPacks([packId()])
     lobby.setCzarSelection({
         question: { pack: packId(), question_id: attempt - 1 }, attempt, maxAttempts: 4,
-        status: 'voting', votedIds: [], ranking: [], drawn: false,
+        status: 'voting', votingOpensAt: serverNow() + lotteryMs, votedIds: [], ranking: [],
     })
-    lobby.setPhaseTimer('czar-selection', CZAR_VOTE_MS, serverNow() + CZAR_VOTE_MS)
+    lobby.setPhaseTimer('czar-selection', lotteryMs + CZAR_VOTE_MS, serverNow() + lotteryMs + CZAR_VOTE_MS)
     lobby.setPhase('czar-selection')
 }
 
-export function recordCzarVotes(votes: Record<number, number>, status: CzarSelection['status'] = 'voting', drawn = false) {
+export function recordCzarVotes(votes: Record<number, number>, status: CzarSelection['status'] = 'voting') {
     const lobby = useLobbyStore()
     const selection = lobby.czarSelection
     if (!selection) return
@@ -115,7 +134,7 @@ export function recordCzarVotes(votes: Record<number, number>, status: CzarSelec
         .map(([voter, target]) => [playerId(Number(voter)), playerId(target)]))
     const targets = Object.values(byId)
     lobby.setCzarSelection({
-        ...selection, status, drawn, votedIds: Object.keys(byId),
+        ...selection, status, votedIds: Object.keys(byId),
         ...(status === 'voting' ? {} : {
             votes: byId,
             ranking: lobby.players
@@ -123,6 +142,16 @@ export function recordCzarVotes(votes: Record<number, number>, status: CzarSelec
                 .sort((a, b) => b.votes - a.votes),
         }),
     })
+}
+
+export function startRound(czar: number, blackCardSkip = 0) {
+    const lobby = useLobbyStore()
+    lobby.setPhase('board')
+    lobby.setCurrentRound(buildRound({ czar, blackCardSkip }))
+    lobby.setCurrentRoundNumber(lobby.currentRoundNumber + 1)
+    startRoundTimer()
+    lobby.resetCzarRating()
+    lobby.markRoundStarted()
 }
 
 export function startRoundTimer(durationMs = 60_000) {
