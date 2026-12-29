@@ -9,6 +9,8 @@ export type WhiteCardInput = {
     card_id: number
     name?: string
     names?: string[]
+    blank?: boolean
+    text?: string
 }
 
 export type BlackCardInput = {
@@ -17,8 +19,9 @@ export type BlackCardInput = {
     names?: string[]
 }
 
-export type ResolvedCard = WhiteCardInput & {
+export type ResolvedCard = Omit<WhiteCardInput, 'blank'> & {
     text: string
+    unfilled?: boolean
 }
 
 const RETRY_DELAYS_MS = [1000, 3000, 10_000]
@@ -124,7 +127,8 @@ export function getBlackCardAnswerCount(card: BlackCardInput, language = getActi
 }
 
 export function resolveWhiteCards(cards: WhiteCardInput[], language = getActiveLanguage()): ResolvedCard[] {
-    return cards.map(({ pack, card_id, name, names }) => {
+    return cards.map(({ pack, card_id, name, names, blank, text: ownText }) => {
+        if (blank) return { pack, card_id, text: escapeHtml(ownText ?? ''), unfilled: ownText === undefined }
         if (!getBasePackById(pack)) throw new Error(`Unknown pack: ${pack}`)
 
         const packJson = getPackCards(pack, language)
@@ -140,7 +144,7 @@ export function resolveWhiteCards(cards: WhiteCardInput[], language = getActiveL
 export function tryResolveWhiteCards(cards: WhiteCardInput[], language = getActiveLanguage()): ResolvedCard[] {
     const resolved: ResolvedCard[] = []
     for (const card of cards) {
-        if (getBasePackById(card.pack) && !getPackCards(card.pack, language)) continue
+        if (!card.blank && getBasePackById(card.pack) && !getPackCards(card.pack, language)) continue
         try {
             resolved.push(...resolveWhiteCards([card], language))
         } catch (err) {

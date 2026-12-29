@@ -199,6 +199,18 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Lege kaarten</h2>
+                        <p class="mt-1 text-caption">Spelers krijgen lege witte kaarten waar ze zelf een tekst op schrijven.</p>
+                      </div>
+                      <div class="bg-white border-black grid grid-cols-2 select-none border-3 border-b-6 rounded-xl p-1 opacity-50 mt-1"><label class="text-center cursor-not-allowed"><input type="radio" name="blank-cards-setting" class="peer hidden" disabled="" value="on">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-8">AAN</div>
+                        </label><label class="text-center cursor-not-allowed"><input type="radio" name="blank-cards-setting" class="peer hidden" disabled="" value="off">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-6">UIT</div>
+                        </label></div>
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Publieksbeoordeling</h2>
                         <p class="mt-1 text-caption">Laat het publiek de keuze van de czar beoordelen. Bij een meerderheid krijgt de czar extra punten.</p>
                       </div>
@@ -266,6 +278,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
     </div>
   </section>
   <div class="flex justify-center items-center">
+    <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
@@ -352,8 +365,12 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative hand-deck--active hand-deck--czar" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+            <div>Een "geciteerd" antwoord</div>
+          </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+            <div>De hoed van </div>
+          </div>
           <div class="hand-czar-banner">Jij bent de Card Czar</div>
           <!--v-if-->
         </div>
@@ -621,6 +638,18 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Lege kaarten</h2>
+                        <p class="mt-1 text-caption">Spelers krijgen lege witte kaarten waar ze zelf een tekst op schrijven.</p>
+                      </div>
+                      <div class="bg-white border-black grid grid-cols-2 select-none border-3 border-b-6 rounded-xl p-1 opacity-50 mt-1"><label class="text-center cursor-not-allowed"><input type="radio" name="blank-cards-setting" class="peer hidden" disabled="" value="on">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-8">AAN</div>
+                        </label><label class="text-center cursor-not-allowed"><input type="radio" name="blank-cards-setting" class="peer hidden" disabled="" value="off">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-6">UIT</div>
+                        </label></div>
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Publieksbeoordeling</h2>
                         <p class="mt-1 text-caption">Laat het publiek de keuze van de czar beoordelen. Bij een meerderheid krijgt de czar extra punten.</p>
                       </div>
@@ -688,6 +717,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
     </div>
   </section>
   <div class="flex justify-center items-center">
+    <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
@@ -783,8 +813,12 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative hand-deck--active" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+            <div>Een "geciteerd" antwoord</div>
+          </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+            <div>De hoed van </div>
+          </div>
           <!--v-if-->
           <!--v-if-->
         </div>
@@ -1052,6 +1086,18 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Lege kaarten</h2>
+                        <p class="mt-1 text-caption">Spelers krijgen lege witte kaarten waar ze zelf een tekst op schrijven.</p>
+                      </div>
+                      <div class="bg-white border-black grid grid-cols-2 select-none border-3 border-b-6 rounded-xl p-1 opacity-50 mt-1"><label class="text-center cursor-not-allowed"><input type="radio" name="blank-cards-setting" class="peer hidden" disabled="" value="on">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-8">AAN</div>
+                        </label><label class="text-center cursor-not-allowed"><input type="radio" name="blank-cards-setting" class="peer hidden" disabled="" value="off">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-6">UIT</div>
+                        </label></div>
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Publieksbeoordeling</h2>
                         <p class="mt-1 text-caption">Laat het publiek de keuze van de czar beoordelen. Bij een meerderheid krijgt de czar extra punten.</p>
                       </div>
@@ -1119,6 +1165,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
     </div>
   </section>
   <div class="flex justify-center items-center">
+    <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
@@ -1222,8 +1269,12 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative hand-deck--czar" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+            <div>Een "geciteerd" antwoord</div>
+          </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+            <div>De hoed van </div>
+          </div>
           <div class="hand-czar-banner">Jij bent de Card Czar</div>
           <!--v-if-->
         </div>
@@ -1491,6 +1542,18 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Lege kaarten</h2>
+                        <p class="mt-1 text-caption">Spelers krijgen lege witte kaarten waar ze zelf een tekst op schrijven.</p>
+                      </div>
+                      <div class="bg-white border-black grid grid-cols-2 select-none border-3 border-b-6 rounded-xl p-1 opacity-50 mt-1"><label class="text-center cursor-not-allowed"><input type="radio" name="blank-cards-setting" class="peer hidden" disabled="" value="on">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-8">AAN</div>
+                        </label><label class="text-center cursor-not-allowed"><input type="radio" name="blank-cards-setting" class="peer hidden" disabled="" value="off">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-6">UIT</div>
+                        </label></div>
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Publieksbeoordeling</h2>
                         <p class="mt-1 text-caption">Laat het publiek de keuze van de czar beoordelen. Bij een meerderheid krijgt de czar extra punten.</p>
                       </div>
@@ -1558,6 +1621,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
     </div>
   </section>
   <div class="flex justify-center items-center">
+    <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
@@ -1653,8 +1717,12 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+            <div>Een "geciteerd" antwoord</div>
+          </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+            <div>De hoed van </div>
+          </div>
           <!--v-if-->
           <!--v-if-->
         </div>
@@ -1960,6 +2028,18 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Lege kaarten</h2>
+                        <p class="mt-1 text-caption">Spelers krijgen lege witte kaarten waar ze zelf een tekst op schrijven.</p>
+                      </div>
+                      <div class="bg-white border-black grid grid-cols-2 select-none border-3 border-b-6 rounded-xl p-1 opacity-50 mt-1"><label class="text-center cursor-not-allowed"><input type="radio" name="blank-cards-setting" class="peer hidden" disabled="" value="on">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-8">AAN</div>
+                        </label><label class="text-center cursor-not-allowed"><input type="radio" name="blank-cards-setting" class="peer hidden" disabled="" value="off">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-6">UIT</div>
+                        </label></div>
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Publieksbeoordeling</h2>
                         <p class="mt-1 text-caption">Laat het publiek de keuze van de czar beoordelen. Bij een meerderheid krijgt de czar extra punten.</p>
                       </div>
@@ -2027,6 +2107,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
     </div>
   </section>
   <div class="flex justify-center items-center">
+    <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
@@ -2113,8 +2194,12 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+            <div>Een "geciteerd" antwoord</div>
+          </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+            <div>De hoed van </div>
+          </div>
           <!--v-if-->
           <!--v-if-->
         </div>
@@ -2385,6 +2470,18 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Lege kaarten</h2>
+                        <p class="mt-1 text-caption">Spelers krijgen lege witte kaarten waar ze zelf een tekst op schrijven.</p>
+                      </div>
+                      <div class="bg-white border-black grid grid-cols-2 select-none border-3 border-b-6 rounded-xl p-1 opacity-50 mt-1"><label class="text-center cursor-not-allowed"><input type="radio" name="blank-cards-setting" class="peer hidden" disabled="" value="on">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-8">AAN</div>
+                        </label><label class="text-center cursor-not-allowed"><input type="radio" name="blank-cards-setting" class="peer hidden" disabled="" value="off">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-6">UIT</div>
+                        </label></div>
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Publieksbeoordeling</h2>
                         <p class="mt-1 text-caption">Laat het publiek de keuze van de czar beoordelen. Bij een meerderheid krijgt de czar extra punten.</p>
                       </div>
@@ -2438,6 +2535,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
     </div>
   </section>
   <div class="flex justify-center items-center">
+    <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
@@ -2528,8 +2626,12 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+            <div>Een "geciteerd" antwoord</div>
+          </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+            <div>De hoed van </div>
+          </div>
           <!--v-if-->
           <!--v-if-->
         </div>
@@ -2797,6 +2899,18 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Lege kaarten</h2>
+                        <p class="mt-1 text-caption">Spelers krijgen lege witte kaarten waar ze zelf een tekst op schrijven.</p>
+                      </div>
+                      <div class="bg-white border-black grid grid-cols-2 select-none border-3 border-b-6 rounded-xl p-1 mt-1"><label class="text-center cursor-pointer"><input type="radio" name="blank-cards-setting" class="peer hidden" value="on">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-8">AAN</div>
+                        </label><label class="text-center cursor-pointer"><input type="radio" name="blank-cards-setting" class="peer hidden" value="off">
+                          <div class="peer-checked:bg-gray-300 font-bold transition-all ease-in-out uppercase rounded-lg py-3 px-6">UIT</div>
+                        </label></div>
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Publieksbeoordeling</h2>
                         <p class="mt-1 text-caption">Laat het publiek de keuze van de czar beoordelen. Bij een meerderheid krijgt de czar extra punten.</p>
                       </div>
@@ -2864,6 +2978,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
     </div>
   </section>
   <div class="flex justify-center items-center">
+    <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
@@ -2950,8 +3065,12 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
       </div>
       <div class="absolute bottom-0 left-0 right-0 flex justify-center">
         <div class="hand-deck z-10 relative" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">Een "geciteerd" antwoord</div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">De hoed van </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+            <div>Een "geciteerd" antwoord</div>
+          </div>
+          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+            <div>De hoed van </div>
+          </div>
           <!--v-if-->
           <!--v-if-->
         </div>

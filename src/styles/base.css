@@ -554,6 +554,7 @@ body {
     padding: 1rem;
     border-radius: .75rem;
     font-size: 1.05rem;
+    overflow-wrap: break-word;
     width: 200px;
     height: 300px;
     margin: 2px;
@@ -714,6 +715,29 @@ body {
 
 
 
+}
+
+.madness-card.card-unfilled {
+    border-style: dashed;
+    border-color: #7c3aed;
+    background: #f5f0ff;
+    cursor: pointer;
+}
+
+.card-unfilled__prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    height: 100%;
+    text-align: center;
+    color: #5b21b6;
+}
+
+.card-unfilled__action {
+    font-size: .8em;
+    opacity: .8;
 }
 
 .card-white .card-name {

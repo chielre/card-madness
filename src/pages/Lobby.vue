@@ -12,6 +12,7 @@ import type { LobbySettingsInput } from '@/types/lobbySettings'
 import { loadCards } from '@/utils/cards'
 import { resolvePacks } from '@/utils/packs'
 
+import GameShell from '@/components/layout/GameShell.vue'
 import JoinScreen from '@/components/screens/Join.vue'
 import GameScreen from '@/components/screens/Game.vue'
 
@@ -306,11 +307,9 @@ watchPending(
 </script>
 
 <template>
-    <div class="page-main min-h-screen flex justify-center items-center px-8">
-        <div class="w-[1920px]" data-page-wrapper>
-            <JoinScreen v-if="!hasJoined && !isLoading && !shouldSkipName" v-model:name-input="nameInput" v-model:password-input="passwordInput" :password-required="passwordRequired" :error-message="errorMessage" @join="joinWithName" />
+    <GameShell>
+        <JoinScreen v-if="!hasJoined && !isLoading && !shouldSkipName" v-model:name-input="nameInput" v-model:password-input="passwordInput" :password-required="passwordRequired" :error-message="errorMessage" @join="joinWithName" />
 
-            <GameScreen v-else-if="hasJoined && !isLoading" />
-        </div>
-    </div>
+        <GameScreen v-else-if="hasJoined && !isLoading" />
+    </GameShell>
 </template>
