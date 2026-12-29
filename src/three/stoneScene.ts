@@ -448,6 +448,16 @@ export async function createStoneScene(canvas: HTMLCanvasElement) {
             .to(entry.group.position, { z: REST, duration: 0.16, ease: 'power2.in' })
     }
 
+    /** Finishes a turn that starts on the board: from standing on its edge at `lift` down to its back. */
+    const layFaceDown = (id: string, lift: number) => {
+        const tl = gsap.timeline({ onUpdate: invalidate })
+        played.get(id)?.group.children.forEach((card) => {
+            tl.fromTo(card.rotation, { y: -Math.PI / 2 }, { y: 0, duration: 0.4, ease: 'power1.out' }, 0)
+                .fromTo(card.position, { z: lift }, { z: 0, duration: 0.35, ease: 'power2.in' }, 0.25)
+        })
+        return tl
+    }
+
     const resize = (unit: number) => {
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO))
         renderer.setSize(CANVAS_UNITS * unit, CANVAS_UNITS * unit, false)
@@ -475,7 +485,7 @@ export async function createStoneScene(canvas: HTMLCanvasElement) {
         renderer.forceContextLoss()
     }
 
-    return { setLayout, setPlayed, grind, reset, nudge, warmUp, resize, dispose }
+    return { setLayout, setPlayed, grind, layFaceDown, reset, nudge, warmUp, resize, dispose }
 }
 
 export type StoneScene = Awaited<ReturnType<typeof createStoneScene>>

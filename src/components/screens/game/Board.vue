@@ -254,6 +254,9 @@ function returnOwnSelection() {
 
 async function showPlayedCards() {
     czarRevealReady.value = false
+    if (isSetComplete()) await stoneRef.value?.turnOver(slotEls(), clearPlaySlot)
+    else clearPlaySlot()
+    if (!isCzarPhase.value) return
     await stoneRef.value?.grind()
     if (!isCzarPhase.value) return
     cardsAreOut.value = true
@@ -548,7 +551,6 @@ function handlePhaseChange(phase: string, prev: string) {
 
     if (phase === "czar" && lobby.roundStartedTick > 0) {
         audioStore.playWrapOnce()
-        clearPlaySlot()
         void showPlayedCards()
     }
     if (phase === "board") stoneRef.value?.reset()

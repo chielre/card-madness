@@ -26,7 +26,8 @@ const scene = shallowRef<StoneScene | null>(null)
 const isGround = ref(false)
 
 const answers = computed(() => lobby.blackCardAnswerCount)
-const isOwnTurn = computed(() => lobby.canPlayCard)
+const isTurning = ref(false)
+const showsOwnSlot = computed(() => lobby.canPlayCard || isTurning.value)
 const entries = computed(() => new Map((lobby.currentRound?.playerSelectedCards ?? []).map((entry) => [entry.playerId, entry])))
 
 const seatedPlayers = computed(() => {
@@ -47,9 +48,9 @@ const seatStyle = ({ angle, distance, cardWidth }: Seat) => ({
 })
 
 const seats = computed(() => seatedPlayers.value.map(({ id, name }, i) => ({
-    id, name, isOwn: id === lobby.currentPlayerId, style: seatStyle(layout.value.seats[i]), entry: entries.value.get(id) ?? null,
+    id, name, isOwn: id === lobby.currentPlayerId, cardWidth: layout.value.seats[i].cardWidth, style: seatStyle(layout.value.seats[i]), entry: entries.value.get(id) ?? null,
 })))
-const otherSeats = computed(() => seats.value.filter((seat) => !(seat.isOwn && isOwnTurn.value)))
+const otherSeats = computed(() => seats.value.filter((seat) => !(seat.isOwn && showsOwnSlot.value)))
 const ownSeatStyle = computed(() => seats.value.find((seat) => seat.isOwn)?.style ?? seatStyle(layoutStone(1, answers.value, blackCardWidth.value).seats[0]))
 
 const cardCount = (entry: SelectedCardEntry) => entry.cards?.length || entry.cardCount || answers.value
@@ -62,7 +63,7 @@ const onCardPointerDown = (event: PointerEvent, playerId: string) => {
 
 const sceneLayout = computed(() => ({
     ...layout.value,
-    people: seats.value.map(({ id, name, isOwn }) => ({ id, name: isOwn && isOwnTurn.value ? '' : name })),
+    people: seats.value.map(({ id, name, isOwn }) => ({ id, name: isOwn && showsOwnSlot.value ? '' : name })),
     cards: answers.value,
     cardWidth: blackCardWidth.value,
 }))
@@ -150,6 +151,32 @@ const print = async (delay = 0) => {
     tl.to(rootRef.value, { x: 0, y: 0, duration: 0.05 })
 }
 
+let turnTl: gsap.core.Timeline | null = null
+
+const play = (tl: gsap.core.Timeline) => new Promise<void>((resolve) => {
+    turnTl = tl
+    tl.eventCallback('onComplete', resolve)
+})
+
+/** Turns the own cards onto their back; halfway, when they stand on their edge, the 3D cards take over. */
+const turnOver = async (slots: HTMLElement[], removeCards: () => void) => {
+    if (state.value === 'flat' || prefersReducedMotion()) return removeCards()
+    isTurning.value = true
+    await sceneLoaded
+    const id = lobby.currentPlayerId
+    const lift = (seats.value.find((seat) => seat.isOwn)?.cardWidth ?? 0) / 2 + 12
+    if (scene.value) {
+        await play(gsap.timeline()
+            .to(slots, { z: lift * props.unit, duration: 0.35, ease: 'power2.out' }, 0)
+            .to(slots, { rotateY: 90, duration: 0.4, ease: 'power1.in' }, 0.15))
+    }
+    removeCards()
+    gsap.set(slots, { clearProps: 'transform' })
+    isTurning.value = false
+    await nextTick()
+    if (scene.value && id) await play(scene.value.layFaceDown(id, lift))
+}
+
 let grindTl: gsap.core.Timeline | null = null
 
 const grind = async () => {
@@ -169,6 +196,9 @@ const grind = async () => {
 }
 
 const reset = () => {
+    turnTl?.kill()
+    isTurning.value = false
+    gsap.set(rootRef.value?.querySelectorAll('.play-slot') ?? [], { clearProps: 'transform' })
     grindTl?.kill()
     isGround.value = false
     scene.value?.reset()
@@ -182,13 +212,14 @@ const slotPosition = () => {
 
 onBeforeUnmount(() => {
     isUnmounted = true
+    turnTl?.kill()
     grindTl?.kill()
     printTl?.kill()
     killTweensWithin(rootRef.value)
     scene.value?.dispose()
 })
 
-defineExpose({ grind, reset, print, unprint, slotPosition, rootEl: rootRef, loaded: sceneLoaded, skipGrind: () => { isGround.value = true } })
+defineExpose({ turnOver, grind, reset, print, unprint, slotPosition, rootEl: rootRef, loaded: sceneLoaded, skipGrind: () => { isGround.value = true } })
 
 const spaceStyle = {
     '--perspective': PERSPECTIVE,
@@ -208,7 +239,7 @@ const spaceStyle = {
         <div class="mill__veil"></div>
         <div class="stone">
             <div class="stone__plane">
-                <div v-show="isOwnTurn" class="stone__seat stone__seat--own" :style="ownSeatStyle">
+                <div v-show="showsOwnSlot" class="stone__seat stone__seat--own" :style="ownSeatStyle">
                     <slot name="own" />
                 </div>
 

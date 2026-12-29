@@ -4,6 +4,7 @@ import gsap from 'gsap'
 import { useLobbyStore, type SelectedCardEntry } from '@/store/LobbyStore'
 import { isWrittenCard, whiteCardFaceHtml } from '@/utils/cards'
 import { killTweensWithin, prefersReducedMotion } from '@/utils/gsap'
+import { serverNow } from '@/utils/serverClock'
 import { REVEAL_CARD_GAP, layoutReveal } from '@/utils/stoneLayout'
 
 const props = defineProps<{ width: number; height: number }>()
@@ -18,7 +19,16 @@ const isFaceUp = ref(false)
 const entries = shallowRef<SelectedCardEntry[]>([])
 let dealTl: gsap.core.Timeline | null = null
 
-const canPick = computed(() => lobby.phase === 'czar' && lobby.isCurrentPlayerCzar && isFaceUp.value)
+const isPickOpen = ref(false)
+let pickTimer: ReturnType<typeof setTimeout> | undefined
+watch(() => lobby.currentRound?.czarPickOpensAt ?? 0, (opensAt) => {
+    clearTimeout(pickTimer)
+    const waitMs = opensAt - serverNow()
+    isPickOpen.value = waitMs <= 0
+    if (waitMs > 0) pickTimer = setTimeout(() => { isPickOpen.value = true }, waitMs)
+}, { immediate: true })
+
+const canPick = computed(() => lobby.phase === 'czar' && lobby.isCurrentPlayerCzar && isFaceUp.value && isPickOpen.value)
 const pickedPlayerId = computed(() => lobby.currentRound?.cardSelector?.selectedCard?.playerId ?? null)
 const cardsPerSet = computed(() => Math.max(1, ...entries.value.map((entry) => entry.resolved?.length ?? 0)))
 const layout = computed(() => layoutReveal(entries.value.length, cardsPerSet.value, props.width, props.height))
@@ -96,6 +106,7 @@ const reveal = async (origin: { x: number; y: number } | null) => {
 }
 
 onBeforeUnmount(() => {
+    clearTimeout(pickTimer)
     dealTl?.kill()
     killTweensWithin(rootRef.value)
 })

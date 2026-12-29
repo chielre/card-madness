@@ -384,6 +384,7 @@ body {
 
 .stone__seat .play-set {
     position: relative;
+    transform-style: preserve-3d;
 }
 
 .stone__recess {

@@ -301,7 +301,7 @@ function positionCzarResultPlayer() {
   if (!target) return
 
   const rect = target.getBoundingClientRect()
-  const top = rect.bottom + 16
+  const top = rect.bottom + RESULT_GAP
   const left = rect.left + rect.width / 2
   gsap.set(el, { top, left, xPercent: -50 })
 }
@@ -436,6 +436,20 @@ function createWhiteCardBack() {
   }
   whiteCardBackEl = el
   return el
+}
+
+const RESULT_GAP = 16
+const RATING_HEIGHT = 150
+// Below this height the rating and the button stand next to the card (max-height variant in the template).
+const LOW_SCREEN = 500
+const VERDICT_HEIGHT = 64
+
+/** The part of the screen above the names and the rating, so they never cover the card. */
+function cardArea() {
+  const ratingBottom = Math.min(112, Math.max(24, window.innerHeight - 900))
+  const names = czarResultPlayerRef.value?.offsetHeight ?? 0
+  const bottom = window.innerHeight - ratingBottom - (window.innerHeight <= LOW_SCREEN ? 0 : RATING_HEIGHT) - names - 2 * RESULT_GAP
+  return { bottom, height: bottom - VERDICT_HEIGHT }
 }
 
 function layoutBlackCard(container: HTMLElement) {
@@ -583,7 +597,9 @@ async function startCzarResultAnimation() {
   const tl = gsap.timeline()
   czarResultTl = tl
   const scaleUp = Math.max(1.1, Math.min(1.45, Math.min(window.innerWidth / 950, window.innerHeight / 760)))
-  const settleScale = Math.max(1.05, scaleUp - 0.2)
+  const area = cardArea()
+  const settleScale = Math.min(Math.max(1.05, scaleUp - 0.2), area.height / rect.height)
+  const riseY = Math.min(0, area.bottom - (rect.height * settleScale) / 2 - window.innerHeight / 2)
   const sharedRotate = -4
   const introRotate = gsap.utils.random(-5, 5)
   const hasWhiteCardIntro = Boolean(whiteCard)
@@ -690,7 +706,7 @@ async function startCzarResultAnimation() {
   )
     .to(
       spinTargets,
-      { y: -60, duration: spinDuration, ease: "sine.out" },
+      { y: riseY - Math.min(60, area.height / 6), duration: spinDuration, ease: "sine.out" },
       spinStart
     )
     .call(() => {
@@ -705,7 +721,7 @@ async function startCzarResultAnimation() {
     }, [], spinEnd + 0.05)
     .to(
       mergedCards,
-      { y: 0, rotate: 1, duration: 0.35, ease: "power4.in" },
+      { y: riseY, rotate: 1, duration: 0.35, ease: "power4.in" },
       spinEnd + 0.15
     )
     .call(() => playCzarResultShine(card), [], spinEnd + 0.55)
@@ -985,13 +1001,13 @@ onBeforeUnmount(() => {
 <template>
   <div class="fixed inset-0" v-if="resultsVisible">
     <section class="relative min-h-screen flex items-center justify-center px-8">
-      <div ref="transitionEl1" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-pink-300/70 z-10 w-screen rounded-full"></div>
-      <div ref="transitionEl2" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-green-300/70 z-10 w-screen rounded-full"></div>
-      <div ref="transitionEl3" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-blue-300/70 z-10 w-screen rounded-full"></div>
-      <div ref="transitionEl4" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-purple-800 z-10 w-screen rounded-full"></div>
+      <div ref="transitionEl1" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-pink-300/70 z-10 w-[max(100vw,100vh)] rounded-full"></div>
+      <div ref="transitionEl2" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-green-300/70 z-10 w-[max(100vw,100vh)] rounded-full"></div>
+      <div ref="transitionEl3" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-blue-300/70 z-10 w-[max(100vw,100vh)] rounded-full"></div>
+      <div ref="transitionEl4" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-purple-800 z-10 w-[max(100vw,100vh)] rounded-full"></div>
 
       <div v-show="lobby.phase === 'czar-result'" ref="czarResultPlayerRef" class="fixed opacity-0 z-20 pointer-events-none">
-        <div class="text-2xl flex items-center gap-3 font-bold text-white">
+        <div class="text-2xl flex flex-wrap items-center justify-center gap-3 w-max max-w-[94vw] font-bold text-white">
           <template v-if="selectedCzarPlayer?.id === lobby.currentPlayer?.id">
             <span>czar</span>
             <PlayerChip :name="lobby.currentCzar?.name ?? $t('a_player')" />
@@ -1060,7 +1076,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div v-show="ratingUiVisible" class="fixed left-1/2 bottom-28 -translate-x-1/2 z-[85] flex flex-col items-center gap-3">
+      <div v-show="ratingUiVisible" class="fixed left-1/2 [@media(max-height:500px)]:left-[82%] bottom-[clamp(24px,100vh-900px,112px)] -translate-x-1/2 z-[85] flex flex-col items-center gap-3">
         <template v-if="!isCzar">
           <div class="text-white font-black text-lg drop-shadow">{{ $t('was_czar_right') }}</div>
           <div class="flex items-center gap-6">
@@ -1099,7 +1115,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div v-show="canStartNextRound && showCzarResultButton" ref="czarNextRoundButton" class="fixed left-1/2 bottom-12 -translate-x-1/2 z-[80] pointer-events-auto">
+      <div v-show="canStartNextRound && showCzarResultButton" ref="czarNextRoundButton" class="fixed left-1/2 [@media(max-height:500px)]:left-[82%] bottom-12 [@media(max-height:500px)]:bottom-4 -translate-x-1/2 z-[80] pointer-events-auto">
         <BaseButton size="lg" @click="onNextRoundClick">{{ $t('next_round') }}</BaseButton>
       </div>
 
