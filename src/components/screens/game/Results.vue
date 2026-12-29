@@ -556,6 +556,7 @@ function resetCzarResultAnimation() {
   if (czarResultPlayerRef.value) gsap.set(czarResultPlayerRef.value, { clearProps: "all" })
 
   showCzarResultButton.value = false
+  resultsVisible.value = false
 }
 
 async function startCzarResultAnimation() {
@@ -938,11 +939,7 @@ function startCzarResultOutroAnimation() {
   const outroTargets = original ? (whiteCardBackEl ? [original, whiteCardBackEl] : [original]) : null
 
   czarResultOutroTl?.kill()
-  czarResultOutroTl = gsap.timeline({
-    onComplete: () => {
-      resetCzarResultAnimation()
-    },
-  })
+  czarResultOutroTl = gsap.timeline({ onComplete: resetCzarResultAnimation })
 
   if (czarResultPlayerRef.value) czarResultOutroTl.to(czarResultPlayerRef.value, { y: 20, autoAlpha: 0, duration: 0.25, ease: "power2.in" }, 0)
   if (czarNextRoundButton.value) czarResultOutroTl.to(czarNextRoundButton.value, { y: 20, autoAlpha: 0, duration: 0.25, ease: "power2.in" }, 0)
@@ -972,11 +969,6 @@ function startCzarResultOutroAnimation() {
       0
     )
   }
-
-  czarResultOutroTl.call(() => {
-    resultsVisible.value = false
-
-  }, [], 2)
 }
 
 async function onNextRoundClick() {
@@ -1033,7 +1025,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="fixed inset-0" v-if="resultsVisible">
+  <div v-if="resultsVisible" class="fixed inset-0" :class="{ 'pointer-events-none': lobby.phase !== 'czar-result' }">
     <section class="relative min-h-screen flex items-center justify-center px-8">
       <div ref="transitionEl1" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-pink-300/70 z-10 w-[max(100vw,100vh)] rounded-full"></div>
       <div ref="transitionEl2" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-green-300/70 z-10 w-[max(100vw,100vh)] rounded-full"></div>
