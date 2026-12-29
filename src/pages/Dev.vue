@@ -11,16 +11,16 @@ const lobby = useLobbyStore()
 
 onMounted(() => {
     if (!isDev) return
-    if (!connection.socketId) {
+    if (!connection.playerId) {
         watch(
-            () => connection.socketId,
+            () => connection.playerId,
             (id) => {
                 if (id) lobby.seedDevLobby(id)
             },
             { immediate: true }
         )
     } else {
-        lobby.seedDevLobby(connection.socketId ?? "dev-host")
+        lobby.seedDevLobby(connection.playerId ?? "dev-host")
     }
 })
 </script>

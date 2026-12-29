@@ -8,6 +8,9 @@ import { startConsole } from './console.js'
 import { createMonitoring } from "./utils/monitoring.js"
 import { updatePacksOnStart } from "./services/PackService.js"
 import { stopAllBotLoops } from "./services/botService.js"
+import { cancelAllRemovals, identifySocket } from "./services/sessionService.js"
+import { startPersistence } from "./services/persistenceService.js"
+import { stateFile } from "./config/paths.js"
 import { clearAllTimers } from "./utils/timers.js"
 import { createOriginCheck } from "./utils/origins.js"
 import { envFlag, isDevStage } from "./utils/env.js"
@@ -49,9 +52,13 @@ const monitoring = environment.METRICS_ENABLED
     })
     : null
 
+io.use(identifySocket)
 io.on('connection', (socket) => {
     registerHandlers({ io, socket, games, socketRooms })
 })
+
+const statePath = stateFile()
+const persistence = statePath ? startPersistence({ io, games, socketRooms, file: statePath }) : null
 
 httpServer.listen(environment.WS_PORT, environment.WS_HOST)
 
@@ -61,9 +68,17 @@ const shutdown = (signal: string) => {
     console.log(`${signal} received, shutting down`)
     clearInterval(consoleTimer)
     monitoring?.stop()
+    try {
+        persistence?.stop()
+    } catch (err) {
+        console.error('[state] final save failed', err)
+    }
     stopAllBotLoops()
     clearAllTimers()
-    io.close(() => process.exit(0))
+    io.close(() => {
+        cancelAllRemovals()
+        process.exit(0)
+    })
     setTimeout(() => process.exit(0), 3000).unref()
 }
 process.once("SIGINT", () => shutdown("SIGINT"))

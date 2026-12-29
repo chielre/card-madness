@@ -113,14 +113,22 @@ const getBoardContext = (games: Games, lobbyId: string, playerId: string) => {
     return { game, round, player }
 }
 
-export const createGame = ({ games, hostId, hostName, language, settings }: {
-    games: Games, hostId: string, hostName: string, language?: unknown, settings?: unknown
+export const banPlayer = (game: Room, playerId: string) => {
+    const deviceId = findPlayer(game, playerId)?.deviceId
+    game.bannedIds.push(playerId, ...(deviceId ? [deviceId] : []))
+}
+
+export const isBanned = (game: Room, { id, deviceId }: { id: string, deviceId?: string }) =>
+    game.bannedIds.includes(id) || (!!deviceId && game.bannedIds.includes(deviceId))
+
+export const createGame = ({ games, hostId, hostName, language, settings, deviceId }: {
+    games: Games, hostId: string, hostName: string, language?: unknown, settings?: unknown, deviceId?: string
 }) => {
     if (games.size >= MAX_LOBBIES) return { error: 'server_full' }
     const lobbyId = createUniqueLobbyCode(games)
     if (!lobbyId) return { error: 'server_full' }
 
-    const host = newPlayer({ id: hostId, name: hostName, language: language as string })
+    const host = newPlayer({ id: hostId, name: hostName, language: language as string, deviceId })
     const game: Room = {
         lobbyId,
         host: hostId,
@@ -133,6 +141,7 @@ export const createGame = ({ games, hostId, hostName, language, settings }: {
         rounds: {},
         selectedPacks: [],
         settings: normalizeLobbySettings(settings as any),
+        bannedIds: [],
     }
     games.set(lobbyId, game)
     return { game }

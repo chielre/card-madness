@@ -3,6 +3,7 @@ export const MAX_PLAYERS_PER_LOBBY = 12
 export const LOBBY_CODE_ATTEMPTS = 100
 
 export const RATE_LIMITS = {
+    guess: { perSecond: 0.2, burst: 20 },
     default: { perSecond: 20, burst: 40 },
     cursor: { perSecond: 60, burst: 60 },
 } as const

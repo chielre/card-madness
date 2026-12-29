@@ -37,9 +37,9 @@ const lobbyId = route.params.id as string
 
 const players = computed(() => lobby.players)
 const hasJoined = computed(() => {
-    const socketId = connection.socketId
-    if (!socketId) return false
-    return !!players.value.find((p) => p.id === socketId)
+    const playerId = connection.playerId
+    if (!playerId) return false
+    return !!players.value.find((p) => p.id === playerId)
 })
 const shouldSkipName = computed(() => devFlag('DEV_SKIP_NAME'))
 
@@ -77,6 +77,8 @@ const JOIN_ERRORS: Record<string, string> = {
     lobby_closed: 'error_lobby_closed',
     name_too_long: 'error_name_too_long',
     lobby_full: 'error_lobby_full',
+    kicked: 'error_kicked',
+    rate_limited: 'error_rate_limited',
     server_full: 'error_server_full',
 }
 
@@ -228,42 +230,50 @@ onBeforeUnmount(() => {
     boundSocket = null
 })
 
-const watchPending = <T>(tick: () => number, take: () => T | null | undefined, send: (s: Socket, value: T) => void, clear: () => void) =>
+watch(() => connection.reconnectTick, async () => {
+    if (disposed || !hasJoined.value) return
+    const res = await lobby.resyncState(lobbyId)
+    if (disposed || res.error !== 'not_found') return
+    lobby.$reset()
+    await loadPlayers()
+})
+
+type Ack = { ok?: boolean; error?: string }
+
+const watchPending = <T>(tick: () => number, take: () => T | null | undefined, send: (value: T) => Promise<Ack>, clear: () => void) =>
     watch(tick, (value) => {
-        if (!value || !socket) return
+        if (!value) return
         const pending = take()
         if (!pending) return
-        send(socket, pending)
+        void lobby.resyncOnError(send(pending))
         clear()
     })
 
 watchPending(
     () => lobby.pendingSelectedCardTick,
     () => (lobby.pendingSelectedCards?.length ? lobby.pendingSelectedCards : null),
-    (s, cards) => s.emit('player:card-selected', { lobbyId, cards }),
+    (cards) => connection.emitWithAck<Ack>('player:card-selected', { lobbyId, cards }),
     () => lobby.clearPendingSelectedCards(),
 )
 
 watchPending(
     () => lobby.pendingUnselectedCardTick,
     () => lobby.pendingUnselectedCard,
-    (s) => s.emit('player:card-unselected', { lobbyId }, (res: { error?: string } | undefined) => {
-        if (res?.error) lobby.recordUnselectRejected()
-    }),
+    () => connection.emitWithAck<Ack>('player:card-unselected', { lobbyId }),
     () => lobby.clearPendingUnselectedCard(),
 )
 
 watchPending(
     () => lobby.pendingSwapCardTick,
     () => lobby.pendingSwapCard,
-    (s, card) => s.emit('player:card-swap', { lobbyId, card }),
+    (card) => connection.emitWithAck<Ack>('player:card-swap', { lobbyId, card }),
     () => lobby.clearPendingSwapCard(),
 )
 
 watchPending(
     () => lobby.pendingCzarSelectedTick,
     () => lobby.pendingCzarSelectedEntry,
-    (s, entry) => s.emit('czar:card-selected', { lobbyId, entry: { playerId: entry.playerId } }),
+    (entry) => connection.emitWithAck<Ack>('czar:card-selected', { lobbyId, entry: { playerId: entry.playerId } }),
     () => lobby.clearPendingCzarSelectedEntry(),
 )
 </script>

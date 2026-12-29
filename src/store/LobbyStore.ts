@@ -153,7 +153,8 @@ const initialRuntimeState = (selectionLockTimeMs: number = DEFAULT_LOBBY_SETTING
     pendingSelectedCardTick: 0,
     pendingUnselectedCard: null as WhiteCard | null,
     pendingUnselectedCardTick: 0,
-    unselectRejectedTick: 0,
+    ownSelectionConfirmedTick: 0,
+    ownSelectionMissingTick: 0,
     pendingSwapCard: null as WhiteCard | null,
     pendingSwapCardTick: 0,
     pendingCzarSelectedEntry: null as { playerId: string; cards?: WhiteCard[] | null } | null,
@@ -205,7 +206,7 @@ export const useLobbyStore = defineStore('lobby', {
 
     getters: {
         currentPlayerId(): string | null {
-            return useConnectionStore().socketId ?? null
+            return useConnectionStore().playerId ?? null
         },
         currentPlayer(): Player | null {
             const id = this.currentPlayerId
@@ -233,6 +234,9 @@ export const useLobbyStore = defineStore('lobby', {
         },
         canPlayCard(): boolean {
             return this.phase === 'board' && !this.isCurrentPlayerCzar && !this.isWaitingForRound
+        },
+        ownSelection(): SelectedCardEntry | null {
+            return this.currentRound?.playerSelectedCards?.find((e) => e.playerId === this.currentPlayerId) ?? null
         },
         isCardSwapEnabled(): boolean {
             return this.settings.cardSwapEnabled !== false
@@ -416,9 +420,32 @@ export const useLobbyStore = defineStore('lobby', {
             return this.requestState('room:state', { lobbyId })
         },
 
+        async resyncState(id?: string): Promise<Ack> {
+            const lobbyId = id ?? this.lobbyId
+            const previousRound = this.currentRoundNumber
+            const previousPhase = this.phase
+            const res = await useConnectionStore().emitWithAck<Game>('room:state', { lobbyId }).catch(() => null)
+            if (!res) return { error: 'timeout' }
+            if (res.error) return { error: res.error }
+
+            if (res.phase === 'lobby' && previousPhase !== 'lobby') this.resetGameRuntimeStateForLobby()
+            this.applyServerState(res)
+            if (previousRound > 0 && this.currentRoundNumber > previousRound) this.markRoundStarted()
+            if (this.phase === 'board') {
+                if (this.ownSelection) this.ownSelectionConfirmedTick += 1
+                else this.ownSelectionMissingTick += 1
+            }
+            return { ok: true }
+        },
+        async resyncOnError(request: Promise<Ack>): Promise<Ack> {
+            const res = await request.catch((): Ack => ({ error: 'timeout' }))
+            if (res?.error) await this.resyncState()
+            return res
+        },
+
         async leaveLobby(lobbyId: string) {
             const conn = useConnectionStore()
-            const res = await conn.emitWithAck<Ack>('room:leave', { lobbyId })
+            const res: Ack = conn.isConnected ? await conn.emitWithAck<Ack>('room:leave', { lobbyId }) : {}
             if (!res.error) {
                 const ownId = this.currentPlayerId
                 this.players = this.players.filter((p) => p.id !== ownId)
@@ -573,10 +600,6 @@ export const useLobbyStore = defineStore('lobby', {
             this.pendingCzarSelectedEntry = null
         },
 
-        recordUnselectRejected() {
-            this.unselectRejectedTick += 1
-        },
-
         recordCardSwapped(playerId: string) {
             if (!playerId) return
             this.lastSwappedPlayerId = playerId
@@ -673,7 +696,10 @@ export const useLobbyStore = defineStore('lobby', {
             if (!this.canRate) return
             if (this.hasRated) return
             this.czarRating.myVote = vote
-            useConnectionStore().getSocketSafe()?.emit('czar:rating-vote', { lobbyId: this.lobbyId, vote })
+            const request = useConnectionStore().emitWithAck<Ack>('czar:rating-vote', { lobbyId: this.lobbyId, vote })
+            void request.catch((): Ack => ({ error: 'timeout' })).then((res) => {
+                if (res?.error && res.error !== 'already_voted') this.czarRating.myVote = null
+            })
         },
         requestLockBoost(playerId: string) {
             if (!this.lobbyId) return
@@ -732,11 +758,11 @@ export const useLobbyStore = defineStore('lobby', {
         },
 
         requestNextRound() {
-            return useConnectionStore().emit('round:next', { lobbyId: this.lobbyId })
+            return this.resyncOnError(useConnectionStore().emitWithAck<Ack>('round:next', { lobbyId: this.lobbyId }))
         },
 
         setServerPhase(phase: string) {
-            return useConnectionStore().emit('room:phase-set', { lobbyId: this.lobbyId, phase })
+            return this.resyncOnError(useConnectionStore().emitWithAck<Ack>('room:phase-set', { lobbyId: this.lobbyId, phase }))
         },
 
         async spawnBot() {

@@ -1,20 +1,8 @@
 import { RATE_LIMITS } from '../config/limits.js'
+import { createTokenBucket } from '../utils/tokenBucket.js'
 
 export type Ack = (response: unknown) => void
 export type Handler = (payload: Record<string, any>, reply: Ack) => unknown
-
-const createTokenBucket = ({ perSecond, burst }: { perSecond: number, burst: number }) => {
-    let tokens = burst
-    let last = Date.now()
-    return () => {
-        const now = Date.now()
-        tokens = Math.min(burst, tokens + ((now - last) * perSecond) / 1000)
-        last = now
-        if (tokens < 1) return false
-        tokens -= 1
-        return true
-    }
-}
 
 export const createSocketOn = (socket) => {
     const buckets = {
@@ -30,7 +18,7 @@ export const createSocketOn = (socket) => {
             const raw = args[0]
             const payload = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, any> : {}
 
-            if (!buckets[bucket]()) {
+            if (!buckets[bucket].take()) {
                 if (!silent) reply({ error: 'rate_limited' })
                 return
             }

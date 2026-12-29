@@ -54,6 +54,7 @@ export interface Room {
     rounds: Record<number, RoundState>
     selectedPacks: string[]
     settings: LobbySettings
+    bannedIds: string[]
 }
 
 export type Games = Map<string, Room>
