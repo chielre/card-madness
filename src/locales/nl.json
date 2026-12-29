@@ -32,6 +32,7 @@
     "czar_selection_mode_round": "Na een ronde",
     "czar_selection_mode_always": "Altijd",
     "czar_selection_title": "Wie wordt de czar?",
+    "czar_selection_intro": "Jullie stemmen. De czar kiest straks de beste kaart.",
     "czar_selection_attempt": "Vraag {n} van maximaal {max}",
     "czar_selection_choose": "Kies een speler. Je mag ook op jezelf stemmen.",
     "czar_selection_waiting": "Je stem is binnen. Er is {voted} van de {total} keer gestemd.",

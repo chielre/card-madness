@@ -317,7 +317,7 @@ function detachPrimingListeners() {
     window.removeEventListener("pointermove", onPointerMove, true)
     window.removeEventListener("pointerup", onPointerUp, true)
     window.removeEventListener("pointercancel", onPointerUp, true)
-    window.removeEventListener("blur", onPointerUp, true)
+    window.removeEventListener("blur", onPointerUp)
 }
 
 function cleanupPriming() {
@@ -399,7 +399,8 @@ function onPointerDown(e: PointerEvent) {
     window.addEventListener("pointermove", onPointerMove, true)
     window.addEventListener("pointerup", onPointerUp, true)
     window.addEventListener("pointercancel", onPointerUp, true)
-    window.addEventListener("blur", onPointerUp, true)
+    // Not in the capture phase: a card that loses the focus would end the click.
+    window.addEventListener("blur", onPointerUp)
 }
 
 

@@ -60,7 +60,12 @@ const introPhaseAnimation = async () => {
 watch(
     () => lobby.phase,
     (phase) => {
-        if (phase === 'starting') {
+        if (phase === 'lobby') {
+            introAnimationTl?.kill()
+            introAnimationTl = null
+            gsap.set(LobbyScreenRef.value?.$el ?? [], { clearProps: 'all' })
+            gsap.set(BoardScreenRef.value?.$el ?? [], { clearProps: 'opacity,visibility' })
+        } else if (phase === 'starting') {
             LobbyScreenRef.value?.openReadyModal();
         } else if (phase === 'intro') {
             introPhaseAnimation()

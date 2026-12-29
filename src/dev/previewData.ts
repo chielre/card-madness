@@ -110,18 +110,21 @@ export function buildRound({ czar, played = [], locked = [], answers = 1, open =
 }
 
 const CZAR_VOTE_MS = 30_000
-export const CZAR_LOTTERY_SECONDS = 5
+const CZAR_INTRO_SECONDS = 3.2
+const CZAR_LOTTERY_SECONDS = 5
+export const CZAR_VOTE_OPEN_SECONDS = CZAR_INTRO_SECONDS + CZAR_LOTTERY_SECONDS
 export const CZAR_RESULT_SECONDS = 6.5
 
 export function askCzarQuestion(attempt = 1, lottery = true) {
-    const lotteryMs = lottery ? CZAR_LOTTERY_SECONDS * 1000 : 0
+    const introMs = lottery && attempt === 1 ? CZAR_INTRO_SECONDS * 1000 : 0
+    const leadInMs = introMs + (lottery ? CZAR_LOTTERY_SECONDS * 1000 : 0)
     const lobby = useLobbyStore()
     lobby.setPacks([packId()])
     lobby.setCzarSelection({
         question: { pack: packId(), question_id: attempt - 1 }, attempt, maxAttempts: 4,
-        status: 'voting', votingOpensAt: serverNow() + lotteryMs, votedIds: [], ranking: [],
+        status: 'voting', lotteryStartsAt: serverNow() + introMs, votingOpensAt: serverNow() + leadInMs, votedIds: [], ranking: [],
     })
-    lobby.setPhaseTimer('czar-selection', lotteryMs + CZAR_VOTE_MS, serverNow() + lotteryMs + CZAR_VOTE_MS)
+    lobby.setPhaseTimer('czar-selection', leadInMs + CZAR_VOTE_MS, serverNow() + leadInMs + CZAR_VOTE_MS)
     lobby.setPhase('czar-selection')
 }
 

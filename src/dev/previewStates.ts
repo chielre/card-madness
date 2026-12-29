@@ -14,7 +14,7 @@ import { useUiStore } from '@/store/UiStore'
 import { resolvePacks } from '@/utils/packs'
 import { serverNow } from '@/utils/serverClock'
 import {
-    CZAR_LOTTERY_SECONDS, CZAR_RESULT_SECONDS, ME, REVEAL_SECONDS, askCzarQuestion, blankCard, buildRound, recordCzarVotes, playerId, resolveRating, seedLobby, showCzarPick, startRound, startRoundTimer, vote,
+    CZAR_VOTE_OPEN_SECONDS, CZAR_RESULT_SECONDS, ME, REVEAL_SECONDS, askCzarQuestion, blankCard, buildRound, recordCzarVotes, playerId, resolveRating, seedLobby, showCzarPick, startRound, startRoundTimer, vote,
     type RoundOptions, type SeedOptions,
 } from './previewData'
 
@@ -177,11 +177,11 @@ export const previewStates: PreviewState[] = [
     }),
     game('intro', 'Starten', 'Game-intro', () => ({ phase: 'lobby', ready: range(0, 15) }), { run: () => useLobbyStore().setPhase('intro') }),
 
-    game('czar-vote', 'Czar kiezen', 'Hele verloop: loterij, stem en speel door', () => ({ phase: 'lobby' }), { finishesCzarVote: true, run: () => askCzarQuestion() }),
+    game('czar-vote', 'Czar kiezen', 'Hele verloop: intro, loterij, stem en speel door', () => ({ phase: 'lobby' }), { finishesCzarVote: true, run: () => askCzarQuestion() }),
     game('czar-vote-voted', 'Czar kiezen', 'Jij hebt gestemd', () => ({ phase: 'lobby' }), {
         run: async ({ wait }) => {
             askCzarQuestion()
-            await wait(CZAR_LOTTERY_SECONDS + 0.8)
+            await wait(CZAR_VOTE_OPEN_SECONDS + 0.8)
             recordCzarVotes({ 2: 1, 3: 1 })
             void useLobbyStore().voteForCzar(playerId(1))
         },
@@ -189,7 +189,7 @@ export const previewStates: PreviewState[] = [
     game('czar-vote-tie', 'Czar kiezen', 'Gelijkspel, dan een nieuwe vraag', () => ({ phase: 'lobby' }), {
         run: async ({ wait }) => {
             askCzarQuestion()
-            await wait(CZAR_LOTTERY_SECONDS + 0.8)
+            await wait(CZAR_VOTE_OPEN_SECONDS + 0.8)
             recordCzarVotes({ 0: 1, 1: 1, 2: 2, 3: 2, 4: 0 }, 'tie')
             await wait(5)
             askCzarQuestion(2)
