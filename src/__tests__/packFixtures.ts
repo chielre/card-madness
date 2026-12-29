@@ -4,10 +4,12 @@ import { setPacks, type ServerPack } from '@/utils/packs'
 
 export const CARDS = {
     en: {
+        czar_questions: ['Who <b>tests</b>?', 'Who waits?'],
         black: ['Test question about :answer.', 'First :answer, then :answer.', ':name likes :answer, says :name.'],
         white: ['A test answer', 'A "quoted" answer', 'The hat of :name', 'A fourth answer', 'A fifth answer'],
     },
     nl: {
+        czar_questions: ['Wie <b>test</b> er?'],
         black: ['Testvraag over :answer.', 'Eerst :answer, dan :answer.', ':name houdt van :answer, zegt :name.'],
         white: ['Een testantwoord', 'Een "geciteerd" antwoord', 'De hoed van :name', 'Een vierde antwoord', 'Een vijfde antwoord'],
     },
@@ -26,11 +28,13 @@ export const PACKS: ServerPack[] = [
         language: { fallback: 'en', supported_languages: ['en', 'nl'] }, background: ['#111111', '#222222'], deprecatedNote: null,
         assets: { background: '/packs/cm_base/4/background.png', logo: '/packs/cm_base/5/logo.png' },
         cards: { en: '/packs/cm_base/1/cards.json', nl: '/packs/cm_base/2/cards.json' },
+        czarQuestionCount: 2,
     },
     {
         id: 'other', nsfw: true, extension: { base_pack: 'cm_base' }, deprecatedNote: 'Gone soon',
         assets: { logo: '/packs/other/6/logo.png', partner: '/packs/other/7/partner.png', music: '/packs/other/8/music.mp3' },
         cards: { en: '/packs/other/3/cards.json', nl: '/packs/other/3/cards.json' },
+        czarQuestionCount: 0,
     },
 ]
 

@@ -2,9 +2,11 @@
 import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'
 import gsap from 'gsap'
 import { useLobbyStore } from '@/store/LobbyStore'
+import { flyUpLeave } from '@/utils/transitionHooks'
 
 import LobbyScreen from '@/components/screens/game/Lobby.vue'
 import IntroScreen from '@/components/screens/game/Intro.vue'
+import CzarSelectionScreen from '@/components/screens/game/CzarSelection.vue'
 import BoardScreen from '@/components/screens/game/Board.vue'
 import ResultsScreen from '@/components/screens/game/Results.vue'
 import FinalResultsScreen from '@/components/screens/game/FinalResults.vue'
@@ -68,6 +70,12 @@ watch(
     (phase, prev) => {
         if (phase === prev) return
 
+        if (prev === 'czar-selection' && phase === 'board') {
+            introAnimationTl?.progress(1, true)
+            BoardScreenRef.value?.playEntrance()
+            return
+        }
+
         if (phase === 'czar-result') {
             nextTick(() => {
                 ResultsScreenRef.value?.startCzarResultAnimation()
@@ -99,6 +107,9 @@ onBeforeUnmount(() => {
     <div>
         <LobbyScreen v-show="showLobbyScreen" ref="LobbyScreenRef" />
         <IntroScreen v-show="showIntroScreen" ref="IntroScreenRef" />
+        <Transition :css="false" @leave="flyUpLeave">
+            <CzarSelectionScreen v-if="lobby.phase === 'czar-selection'" />
+        </Transition>
         <BoardScreen v-show="showBoardScreen" ref="BoardScreenRef" />
         <ResultsScreen v-show="showCzarResultsScreen" ref="ResultsScreenRef" />
         <FinalResultsScreen v-show="showResultsScreen" />

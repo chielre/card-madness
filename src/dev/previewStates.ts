@@ -14,7 +14,7 @@ import { useUiStore } from '@/store/UiStore'
 import { resolvePacks } from '@/utils/packs'
 import { serverNow } from '@/utils/serverClock'
 import {
-    ME, REVEAL_SECONDS, blankCard, buildRound, playerId, resolveRating, seedLobby, showCzarPick, startRoundTimer, vote,
+    CZAR_LOTTERY_SECONDS, CZAR_RESULT_SECONDS, ME, REVEAL_SECONDS, askCzarQuestion, blankCard, buildRound, recordCzarVotes, playerId, resolveRating, seedLobby, showCzarPick, startRound, startRoundTimer, vote,
     type RoundOptions, type SeedOptions,
 } from './previewData'
 
@@ -32,6 +32,8 @@ export type PreviewState = {
     inGameShell?: boolean
     props?: Record<string, unknown>
     players?: number
+    cardFillFails?: boolean
+    finishesCzarVote?: boolean
     lobbyList?: 'filled' | 'empty' | 'loading'
     seed?: (ctx: PreviewContext) => void
     run?: (ctx: PreviewContext) => void | Promise<void>
@@ -103,6 +105,29 @@ const selectCard = (index: number, lockMs: number) =>
         selectionLockDurationMs: lockMs, selectionLockExpiresAt: serverNow() + lockMs,
     })
 
+const OWN_TEXT = 'mijn zelfbedachte antwoord'
+
+const LONG_TEXT = 'WWWWWWWWWW'.repeat(20)
+
+const roundWithWrittenCards = (players: number, czarIndex: number) => {
+    const round = buildRound(allPlayed(czarIndex)(players))
+    const maxLength = useConnectionStore().rules?.limits.blankCardTextMaxLength
+    round.playerSelectedCards.slice(0, 3).forEach((entry, i) => {
+        entry.cards = [blankCard([OWN_TEXT, LONG_TEXT.slice(0, maxLength), 'een hele lange zin over niks '.repeat(9).slice(0, maxLength)][i])]
+    })
+    return round
+}
+
+const writeOnBlankCard = async ({ wait }: PreviewContext, text = '') => {
+    await wait(0.5)
+    document.querySelector<HTMLElement>('.card-unfilled')?.click()
+    await wait(0.2)
+    const input = document.querySelector<HTMLTextAreaElement>('form textarea')
+    if (!input || !text) return
+    input.value = text
+    input.dispatchEvent(new Event('input'))
+}
+
 export const previewStates: PreviewState[] = [
     page('intro-splash', 'Opstarten', 'Intro van de maker', IntroSplash, { props: { isConnected: true } }),
     page('intro-connecting', 'Opstarten', 'Verbinden', IntroSplash, { props: { isConnecting: true, skipMakerIntro: true } }),
@@ -137,6 +162,7 @@ export const previewStates: PreviewState[] = [
     }),
     game('lobby-password', 'Lobby', 'Met wachtwoord', () => ({ phase: 'lobby', settings: { visibility: 'password' } })),
     game('lobby-blank-cards', 'Lobby', 'Lege kaarten aan', () => ({ phase: 'lobby', settings: { blankCardsEnabled: true } })),
+    game('lobby-czar-selection', 'Lobby', 'Czar kiezen aan', () => ({ phase: 'lobby', settings: { czarSelectionMode: 'round' } })),
     game('lobby-leave', 'Lobby', 'Lobby verlaten', () => ({ phase: 'lobby' }), { run: () => { void useLobbyStore().confirmLeave() } }),
     game('lobby-reconnecting', 'Lobby', 'Opnieuw verbinden', () => ({ phase: 'lobby' }), { run: () => { useConnectionStore().isReconnecting = true } }),
 
@@ -151,16 +177,65 @@ export const previewStates: PreviewState[] = [
     }),
     game('intro', 'Starten', 'Game-intro', () => ({ phase: 'lobby', ready: range(0, 15) }), { run: () => useLobbyStore().setPhase('intro') }),
 
-    game('board', 'Bord', 'Kaart kiezen', board(() => ({ czar: 1 }))),
-    game('board-two-cards', 'Bord', 'Twee kaarten kiezen', board(() => ({ czar: 1, answers: 2 }))),
-    game('board-blank', 'Bord', 'Lege kaart in je hand', board(() => ({ czar: 1 }), { blank: blankCard() })),
-    game('board-blank-writing', 'Bord', 'Lege kaart: tekst schrijven', board(() => ({ czar: 1 }), { blank: blankCard() }), {
+    game('czar-vote', 'Czar kiezen', 'Hele verloop: loterij, stem en speel door', () => ({ phase: 'lobby' }), { finishesCzarVote: true, run: () => askCzarQuestion() }),
+    game('czar-vote-voted', 'Czar kiezen', 'Jij hebt gestemd', () => ({ phase: 'lobby' }), {
         run: async ({ wait }) => {
-            await wait(0.5)
-            document.querySelector<HTMLElement>('.card-unfilled')?.click()
+            askCzarQuestion()
+            await wait(CZAR_LOTTERY_SECONDS + 0.8)
+            recordCzarVotes({ 2: 1, 3: 1 })
+            void useLobbyStore().voteForCzar(playerId(1))
         },
     }),
-    game('board-blank-filled', 'Bord', 'Lege kaart: ingevuld', board(() => ({ czar: 1 }), { blank: blankCard('mijn zelfbedachte antwoord') })),
+    game('czar-vote-tie', 'Czar kiezen', 'Gelijkspel, dan een nieuwe vraag', () => ({ phase: 'lobby' }), {
+        run: async ({ wait }) => {
+            askCzarQuestion()
+            await wait(CZAR_LOTTERY_SECONDS + 0.8)
+            recordCzarVotes({ 0: 1, 1: 1, 2: 2, 3: 2, 4: 0 }, 'tie')
+            await wait(5)
+            askCzarQuestion(2)
+        },
+    }),
+    game('czar-vote-decided', 'Czar kiezen', 'De czar is gekozen, dan het bord', () => ({ phase: 'lobby', settings: { czarSelectionMode: 'once' } }), {
+        run: async ({ wait }) => {
+            askCzarQuestion(1, false)
+            await wait(1)
+            recordCzarVotes({ 0: 1, 1: 1, 2: 1, 3: 2, 4: 0 }, 'decided')
+            await wait(CZAR_RESULT_SECONDS)
+            startRound(1)
+        },
+    }),
+    game('czar-vote-full', 'Czar kiezen', 'Vraag met 15 spelers', () => ({ phase: 'lobby' }), { players: 15, run: () => askCzarQuestion() }),
+
+    game('card-fill-hand', 'Kaart invullen', 'Lege kaart in je hand', board(() => ({ czar: 1 }), { blank: blankCard() })),
+    game('card-fill-open', 'Kaart invullen', 'Invulvenster open', board(() => ({ czar: 1 }), { blank: blankCard() }), { run: (ctx) => writeOnBlankCard(ctx) }),
+    game('card-fill-text', 'Kaart invullen', 'Tekst ingevuld', board(() => ({ czar: 1 }), { blank: blankCard() }), { run: (ctx) => writeOnBlankCard(ctx, OWN_TEXT) }),
+    game('card-fill-max', 'Kaart invullen', 'Maximale lengte', board(() => ({ czar: 1 }), { blank: blankCard() }), {
+        run: (ctx) => writeOnBlankCard(ctx, 'een veel te lange zin die maar door blijft gaan '.repeat(10).slice(0, useConnectionStore().rules?.limits.blankCardTextMaxLength)),
+    }),
+    game('card-fill-error', 'Kaart invullen', 'Opslaan mislukt', board(() => ({ czar: 1 }), { blank: blankCard() }), {
+        cardFillFails: true,
+        run: async (ctx) => {
+            await writeOnBlankCard(ctx, OWN_TEXT)
+            await ctx.wait(0.3)
+            document.querySelector<HTMLFormElement>('form:has(textarea)')?.requestSubmit()
+        },
+    }),
+    game('card-fill-saved', 'Kaart invullen', 'Opgeslagen in je hand', board(() => ({ czar: 1 }), { blank: blankCard(OWN_TEXT) })),
+    game('card-fill-played', 'Kaart invullen', 'Op het bord, nog terug te pakken', (players) => {
+        const round = buildRound({ czar: Math.min(1, players - 1), played: [ME] })
+        round.playerSelectedCards[0].cards = [blankCard(OWN_TEXT)]
+        return { phase: 'board', round, blank: blankCard(OWN_TEXT) }
+    }, {
+        run: async ({ wait }) => {
+            await wait(0.2)
+            selectCard(ME, 60_000)
+        },
+    }),
+    game('card-fill-reveal', 'Kaart invullen', 'Czar kiest uit geschreven kaarten', (players) => ({ phase: 'board', round: roundWithWrittenCards(players, 0) }), { run: enterCzarPhase }),
+    game('card-fill-result', 'Kaart invullen', 'Eindanimatie met geschreven kaart', (players) => ({ phase: 'czar', round: roundWithWrittenCards(players, 0) }), { run: () => showCzarPick(playerId(1)) }),
+
+    game('board', 'Bord', 'Kaart kiezen', board(() => ({ czar: 1 }))),
+    game('board-two-cards', 'Bord', 'Twee kaarten kiezen', board(() => ({ czar: 1, answers: 2 }))),
     game('board-new-round', 'Bord', 'Nieuwe ronde begint', board(() => ({ czar: 1 })), {
         run: async ({ wait }) => {
             await wait(0.5)

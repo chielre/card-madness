@@ -7,7 +7,7 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import ModalHeader from '@/components/ui/ModalHeader.vue'
 import { useConnectionStore } from '@/store/ConnectionStore'
 import { useLobbyStore } from '@/store/LobbyStore'
-import type { ResolvedCard } from '@/utils/cards'
+import { writtenTextSize, type ResolvedCard } from '@/utils/cards'
 import { popEnter, popLeave } from '@/utils/transitionHooks'
 
 const props = defineProps<{ card: ResolvedCard | null }>()
@@ -63,11 +63,12 @@ const save = async () => {
         <ModalHeader :title="$t('blank_card_title')" close-color="pink" @close="emit('close')" />
 
         <form class="mt-4 flex flex-col items-center" @submit.prevent="save" @keydown.esc="emit('close')">
-            <div class="madness-card card-white">
+            <div class="madness-card card-white card-written card-writing">
                 <textarea
                     ref="inputRef"
                     v-model="text"
-                    class="block h-[210px] w-full resize-none bg-transparent outline-none"
+                    class="card-written__text block h-[236px] w-full resize-none bg-transparent outline-none placeholder:text-white/60"
+                    :style="{ fontSize: `${writtenTextSize(text.length, 14.5)}cqw` }"
                     :maxlength="maxLength"
                     :placeholder="$t('blank_card_placeholder')"
                     :aria-label="$t('blank_card_title')"
@@ -75,7 +76,6 @@ const save = async () => {
                 ></textarea>
                 <span v-if="maxLength" class="absolute bottom-3 right-3 text-tag">{{ text.length }}/{{ maxLength }}</span>
             </div>
-            <p class="mt-4 text-body text-center">{{ $t('blank_card_warning') }}</p>
             <Transition :css="false" @enter="popEnter" @leave="popLeave">
                 <p v-if="errorMessage" role="alert" class="mt-3 text-red-600">{{ errorMessage }}</p>
             </Transition>

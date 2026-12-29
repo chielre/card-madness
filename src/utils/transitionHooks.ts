@@ -50,6 +50,23 @@ export function collapseLeave(el: Element, done: Done) {
     })
 }
 
+// The next screen is already there, so the leaving one is taken out of the layout first.
+export function flyUpLeave(el: Element, done: Done) {
+    if (prefersReducedMotion()) return fadeOnly(el, false, done)
+    const { left, top, width } = el.getBoundingClientRect()
+    gsap.set(el, { position: 'fixed', left, top, width, zIndex: 40, pointerEvents: 'none' })
+    gsap.set(el.querySelectorAll('[data-fly-hide]'), { display: 'none' })
+    gsap.to(el.querySelectorAll('[data-fly]'), {
+        y: () => -window.innerHeight * gsap.utils.random(1.1, 1.5),
+        x: () => gsap.utils.random(-90, 90),
+        rotate: () => gsap.utils.random(-28, 28),
+        duration: () => gsap.utils.random(0.6, 0.85),
+        delay: () => gsap.utils.random(0, 0.22),
+        ease: 'power2.in',
+        onComplete: done,
+    })
+}
+
 let listBatch = 0
 
 export function listEnter(el: Element, done: Done) {

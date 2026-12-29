@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import BlankCardModal from '@/components/modals/game/BlankCardModal.vue'
 import { i18n } from '@/i18n'
 import { useConnectionStore } from '@/store/ConnectionStore'
-import { resolveBlackCard, tryResolveWhiteCards } from '@/utils/cards'
+import { blackCardFontSize, isWrittenCard, resolveBlackCard, tryResolveWhiteCards, whiteCardFaceHtml } from '@/utils/cards'
 import { installPacks } from './packFixtures'
 import { RULES } from './serverFixtures'
 
@@ -26,6 +26,22 @@ describe('blank cards', () => {
         expect(empty).toMatchObject({ text: '', unfilled: true })
         expect(filled).toMatchObject({ text: '&lt;img src=x onerror=alert(1)&gt; :name :answer $&amp;', unfilled: false })
         expect(resolveBlackCard({ pack: 'cm_base', card_id: 0 }, [filled.text]).text).toContain(`<span class="card-answer">${filled.text}</span>`)
+    })
+
+    it('marks only filled blank cards as written and gives long texts a smaller size', () => {
+        const [empty, short, long, normal] = tryResolveWhiteCards([
+            { pack: '@blank', card_id: 1, blank: true },
+            { pack: '@blank', card_id: 2, blank: true, text: 'kort' },
+            { pack: '@blank', card_id: 3, blank: true, text: 'W'.repeat(80) },
+            { pack: 'cm_base', card_id: 0 },
+        ])
+        expect([empty, short, long, normal].map(isWrittenCard)).toEqual([false, true, true, false])
+        expect(whiteCardFaceHtml(normal)).toBe(normal.text)
+        const size = (html: string) => parseFloat(html.match(/font-size: ([\d.]+)cqw/)![1])
+        expect(size(whiteCardFaceHtml(short))).toBe(14.5)
+        expect(size(whiteCardFaceHtml(long))).toBeLessThan(12)
+        expect(blackCardFontSize([normal], 'Test ______')).toBe('')
+        expect(parseFloat(blackCardFontSize([long], 'Test ______'))).toBeLessThan(17)
     })
 
     const mountModal = async () => {

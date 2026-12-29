@@ -6,7 +6,7 @@ import PlayerChip from "@/components/ui/PlayerChip.vue"
 import ThumbUp from "vue-material-design-icons/ThumbUp.vue"
 import ThumbDown from "vue-material-design-icons/ThumbDown.vue"
 
-import { resolveWhiteCards } from "@/utils/cards"
+import { blackCardFontSize, isWrittenCard, resolveWhiteCards, whiteCardFaceHtml, type ResolvedCard } from "@/utils/cards"
 import { useI18n } from "vue-i18n"
 import { serverNow } from "@/utils/serverClock"
 import { useLobbyStore } from "@/store/LobbyStore"
@@ -36,11 +36,11 @@ const blackCardEmptyHtml = computed(() => lobby.blackCardTemplateHtml)
 const selectedEntry = computed(() => lobby.currentRound?.cardSelector?.selectedCard ?? null)
 const selectedCzarPlayerId = computed(() => selectedEntry.value?.playerId ?? null)
 const selectedCzarPlayer = computed(() => lobby.players.find((p) => p.id === selectedCzarPlayerId.value) ?? null)
-const selectedCardsResolved = computed<string[]>(() => {
+const selectedCardsResolved = computed<ResolvedCard[]>(() => {
   const cards = selectedEntry.value?.cards ?? []
   if (!cards.length) return []
   try {
-    return resolveWhiteCards(cards).map((c) => c.text)
+    return resolveWhiteCards(cards)
   } catch {
     return []
   }
@@ -317,6 +317,7 @@ function setBlackCardHtml(html: string) {
     width: "100%",
     height: "100%",
     pointerEvents: "none",
+    fontSize: blackCardFontSize(selectedCardsResolved.value, blackCardEmptyHtml.value),
   })
   blackCardFrontEl.appendChild(wrap)
   return wrap
@@ -371,14 +372,14 @@ function createWhiteCard() {
   const faces = selectedCardsResolved.value
   const n = Math.max(1, faces.length)
   whiteCardSetSize = n
-  const cardHtml = (face: string) => `
+  const cardHtml = (card: ResolvedCard | null) => `
     <div class="card-flip czar-whitecard-card">
       <div class="madness-card card-white card-responsive card-back card-flip-back" aria-hidden="true"></div>
-      <div class="madness-card card-white card-responsive card-flip-front">${face}</div>
+      <div class="madness-card card-white card-responsive card-flip-front${isWrittenCard(card) ? " card-written" : ""}">${whiteCardFaceHtml(card)}</div>
     </div>`
   const el = document.createElement("div")
   el.className = "czar-whitecard-clone"
-  el.innerHTML = (faces.length ? faces : [""]).map(cardHtml).join("")
+  el.innerHTML = (faces.length ? faces : [null]).map(cardHtml).join("")
   Object.assign(el.style, {
     position: "fixed",
     left: "0px",

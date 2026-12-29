@@ -1,4 +1,4 @@
-import type { LobbySettings, LobbyVisibility } from '@/types/lobbySettings'
+import type { CzarSelectionMode, LobbySettings, LobbyVisibility } from '@/types/lobbySettings'
 
 export type ServerRules = {
     settings: {
@@ -12,6 +12,8 @@ export type ServerRules = {
             maxPlayers: number[]
             visibility: LobbyVisibility[]
             blankCardsPerPlayer: number[]
+            czarSelectionMode: CzarSelectionMode[]
+            czarVoteTimeMs: number[]
         }
     }
     limits: {

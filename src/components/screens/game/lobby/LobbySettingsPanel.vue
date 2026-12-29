@@ -12,7 +12,8 @@ import SettingRow from '@/components/ui/SettingRow.vue'
 import TextInput from '@/components/ui/TextInput.vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import { useConnectionStore } from '@/store/ConnectionStore'
-import type { LobbyVisibility } from '@/types/lobbySettings'
+import type { CzarSelectionMode, LobbyVisibility } from '@/types/lobbySettings'
+import { resolvePacks } from '@/utils/packs'
 
 const lobby = useLobbyStore()
 const lobbySettings = computed(() => lobby.settings)
@@ -33,6 +34,16 @@ const selectedSelectionLockTimeMs = numberModel('selectionLockTimeMs')
 const selectedCzarRatingTimeMs = numberModel('czarRatingTimeMs')
 const selectedMaxPlayers = numberModel('maxPlayers')
 const selectedBlankCardsPerPlayer = numberModel('blankCardsPerPlayer')
+
+const selectedCzarVoteTimeMs = numberModel('czarVoteTimeMs')
+const selectedCzarSelectionMode = computed<CzarSelectionMode>({
+    get: () => lobbySettings.value.czarSelectionMode,
+    set: (value) => { void applyLobbySettings({ czarSelectionMode: value }) },
+})
+const isCzarSelectionOn = computed(() => !!lobbySettings.value.czarSelectionMode && lobbySettings.value.czarSelectionMode !== 'off')
+const hasCzarQuestions = computed(() => resolvePacks()
+    .filter((pack) => !lobby.selectedPacks.length || lobby.selectedPacks.includes(pack.id))
+    .some((pack) => pack.czarQuestionCount > 0))
 
 const visibilityDraft = ref<LobbyVisibility | null>(null)
 const passwordInput = ref('')
@@ -76,6 +87,8 @@ const savePassword = async () => {
 const visibilityOptions = computed(() => (settingOptions.value?.visibility ?? []).map((value) => ({ value, label: t(`visibility_${value}`) })))
 const maxPlayersOptions = computed(() => buildNumberOptions(settingOptions.value?.maxPlayers))
 const blankCardsOptions = computed(() => buildNumberOptions(settingOptions.value?.blankCardsPerPlayer))
+const czarSelectionModeOptions = computed(() => (settingOptions.value?.czarSelectionMode ?? []).map((value) => ({ value, label: t(`czar_selection_mode_${value}`) })))
+const czarVoteTimeOptions = computed(() => buildTimeOptions(settingOptions.value?.czarVoteTimeMs))
 const roundTimeOptions = computed(() => buildTimeOptions(settingOptions.value?.roundTimeMs))
 const czarPickTimeOptions = computed(() => buildTimeOptions(settingOptions.value?.czarPickTimeMs))
 const roundCountOptions = computed(() => buildNumberOptions(settingOptions.value?.roundCount))
@@ -169,6 +182,13 @@ onBeforeUnmount(() => {
                         </SettingRow>
                         <SettingRow :title="$t('settings_round_count')" :description="$t('settings_round_count_description')">
                             <BaseSelect v-model="selectedRoundCount" :options="roundCountOptions" :disabled="!canEditSettings" name="round-count-setting" />
+                        </SettingRow>
+                        <SettingRow :title="$t('settings_czar_selection')" :description="$t('settings_czar_selection_description')">
+                            <BaseSelect v-model="selectedCzarSelectionMode" :options="czarSelectionModeOptions" :disabled="!canEditSettings" name="czar-selection-setting" />
+                            <p v-if="isCzarSelectionOn && !hasCzarQuestions" class="text-red-600 text-sm font-bold">{{ $t('settings_czar_selection_no_questions') }}</p>
+                        </SettingRow>
+                        <SettingRow v-if="isCzarSelectionOn" :title="$t('settings_czar_vote_time')" :description="$t('settings_czar_vote_time_description')">
+                            <BaseSelect v-model="selectedCzarVoteTimeMs" :options="czarVoteTimeOptions" :disabled="!canEditSettings" name="czar-vote-time-setting" />
                         </SettingRow>
                         <SettingRow :title="$t('settings_selection_lock_time')" :description="$t('settings_selection_lock_time_description')">
                             <BaseSelect v-model="selectedSelectionLockTimeMs" :options="selectionLockTimeOptions" :disabled="!canEditSettings" name="selection-lock-time-setting" />
