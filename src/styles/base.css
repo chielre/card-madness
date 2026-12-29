@@ -1019,6 +1019,44 @@ body {
     --btn-inset: --alpha(var(--color-green-100) / 40%);
 }
 
+.btn-animated.btn-purple {
+    --btn-bg: var(--color-purple-600);
+    --btn-edge: var(--color-purple-900);
+    --btn-glow: --alpha(var(--color-purple-950) / 80%);
+    --btn-inset: --alpha(var(--color-purple-100) / 40%);
+}
+
+.btn-animated.btn-red {
+    --btn-bg: var(--color-red-600);
+    --btn-edge: var(--color-red-900);
+    --btn-glow: --alpha(var(--color-red-950) / 80%);
+    --btn-inset: --alpha(var(--color-red-100) / 40%);
+}
+
+.btn-animated.btn-orange {
+    --btn-bg: var(--color-orange-600);
+    --btn-edge: var(--color-orange-900);
+    --btn-glow: --alpha(var(--color-orange-950) / 80%);
+    --btn-inset: --alpha(var(--color-orange-100) / 40%);
+}
+
+.btn-animated.btn-teal {
+    --btn-bg: var(--color-teal-600);
+    --btn-edge: var(--color-teal-900);
+    --btn-glow: --alpha(var(--color-teal-950) / 80%);
+    --btn-inset: --alpha(var(--color-teal-100) / 40%);
+}
+
+.btn-animated.btn-yellow {
+    --btn-bg: var(--color-yellow-400);
+    --btn-edge: var(--color-yellow-700);
+    --btn-glow: --alpha(var(--color-yellow-950) / 80%);
+    --btn-inset: --alpha(var(--color-yellow-100) / 60%);
+
+    color: #000;
+    text-shadow: none;
+}
+
 .btn-animated.btn-black {
     --btn-bg: var(--color-gray-900);
     --btn-edge: var(--color-black);

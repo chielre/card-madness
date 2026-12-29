@@ -8,6 +8,7 @@ import Badge from '@/components/ui/Badge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
+import CodeInput from '@/components/ui/CodeInput.vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import ModalHeader from '@/components/ui/ModalHeader.vue'
 import Panel from '@/components/ui/Panel.vue'
@@ -18,15 +19,13 @@ import Tab from '@/components/ui/Tab.vue'
 import Tabs from '@/components/ui/Tabs.vue'
 import TextInput from '@/components/ui/TextInput.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
+import { badgeColors, buttonColors, chipColors } from '@/components/ui/colors'
 import { icons, type IconName } from '@/components/ui/icons'
 
-const buttonColors = ['white', 'black', 'blue', 'pink', 'green'] as const
 const buttonSizes = ['sm', 'md', 'lg'] as const
-const badgeColors = ['white', 'gray', 'yellow', 'green', 'purple'] as const
 const badgeSizes = ['sm', 'md', 'lg'] as const
 const panelPaddings = ['sm', 'md', 'lg'] as const
 const iconNames = Object.keys(icons) as IconName[]
-const chipColors = ['purple', 'black', 'yellow', 'pink', 'blue', 'green'] as const
 const typeScale = [
     { cls: 'text-display', use: 'Big moments: READY, winner reveal' },
     { cls: 'text-title', use: 'Page titles' },
@@ -40,6 +39,7 @@ const typeScale = [
 
 const text = ref('')
 const smallText = ref('')
+const code = ref('')
 const select = ref<string | number>('b')
 const selectOptions = [
     { value: 'a', label: 'Option A' },
@@ -84,6 +84,17 @@ const modalRef = ref<InstanceType<typeof BaseModal> | null>(null)
                     <BaseButton icon="Plus">Left icon</BaseButton>
                     <BaseButton icon="ContentCopy" icon-position="right">Right icon</BaseButton>
                     <BaseButton icon="Refresh" size="sm" color="black">Small with icon</BaseButton>
+                </div>
+                <div class="flex flex-wrap items-center gap-6">
+                    <span class="w-24 font-bold">badge</span>
+                    <BaseButton v-for="size in buttonSizes" :key="size" :size="size" :badge="3">{{ size }}</BaseButton>
+                    <BaseButton color="yellow" :badge="12">Two digits</BaseButton>
+                    <BaseButton color="pink" badge="new">Text in the badge</BaseButton>
+                    <BaseButton :badge="clicks || undefined" @click="clicks++">Click to count</BaseButton>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-8 gap-y-6">
+                    <span class="w-24 font-bold">badge color</span>
+                    <BaseButton v-for="color in badgeColors" :key="color" size="sm" :badge="3" :badge-color="color">{{ color }}</BaseButton>
                 </div>
                 <div class="flex flex-wrap items-center gap-4">
                     <span class="w-24 font-bold">disabled</span>
@@ -133,6 +144,10 @@ const modalRef = ref<InstanceType<typeof BaseModal> | null>(null)
                     <TextInput v-model="smallText" size="sm" placeholder="Small" />
                     <TextInput model-value="secret" type="password" size="sm" />
                     <TextInput model-value="Disabled" disabled />
+                </SettingRow>
+                <SettingRow title="CodeInput" :description="`Value: ${code || '(empty)'}`">
+                    <CodeInput v-model="code" :length="5" label="Code" />
+                    <CodeInput model-value="123" :length="5" label="Disabled code" disabled />
                 </SettingRow>
                 <SettingRow title="BaseSelect" :description="`Value: ${select}`">
                     <BaseSelect v-model="select" :options="selectOptions" name="dev-select" />

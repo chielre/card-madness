@@ -2,7 +2,7 @@ import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 import CreateLobby from '@/pages/CreateLobby.vue'
 import Main from '@/pages/Main.vue'
 import Lobby from '@/pages/Lobby.vue'
-import Join from '@/pages/Join.vue'
+import PublicLobbies from '@/pages/PublicLobbies.vue'
 import ConnectionError from '@/pages/ConnectionError.vue'
 
 const routes: RouteRecordRaw[] = [
@@ -22,9 +22,13 @@ const routes: RouteRecordRaw[] = [
         component: Lobby,
     },
     {
+        path: '/lobbies',
+        name: 'lobbies',
+        component: PublicLobbies,
+    },
+    {
         path: '/join',
-        name: 'join',
-        component: Join,
+        redirect: { name: 'lobbies' },
     },
     {
         path: '/error',

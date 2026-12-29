@@ -9,6 +9,7 @@ import { onPageEnter, onPageLeave } from '@/utils/pageTransition'
 
 import SettingsModal from '@/components/modals/SettingsModal.vue'
 import ConfirmModal from '@/components/modals/ConfirmModal.vue'
+import JoinLobbyModal from '@/components/modals/JoinLobbyModal.vue'
 
 import AppBackground from '@/components/layout/AppBackground.vue'
 import LoadingPage from '@/components/screens/app/Loading.vue'
@@ -119,6 +120,7 @@ onMounted(() => {
         </RouterView>
         <SettingsModal />
         <ConfirmModal />
+        <JoinLobbyModal />
         <div v-if="connection.isReconnecting" role="status" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-white text-black font-bold border-4 border-black rounded-xl px-5 py-2">
             {{ $t('reconnecting') }}
         </div>

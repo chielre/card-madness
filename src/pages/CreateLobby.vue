@@ -82,7 +82,7 @@ onMounted(() => {
                 </Transition>
             </Panel>
             <div v-if="!shouldSkipName" class="flex mt-4">
-                <BaseButton :disabled="isCreating" @click="createLobby" size="lg">{{ $t('create_game') }}</BaseButton>
+                <BaseButton :disabled="isCreating" @click="createLobby" size="lg" color="yellow">{{ $t('create_game') }}</BaseButton>
             </div>
         </div>
     </PageShell>

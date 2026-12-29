@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
+import type { ButtonColor } from './colors'
 import { icons, type IconName } from './icons'
 
 const props = withDefaults(defineProps<{
     icon?: IconName | Component
     label?: string
     variant?: 'solid' | 'ghost'
-    color?: 'white' | 'black' | 'blue' | 'pink' | 'green'
+    color?: ButtonColor
     size?: 'sm' | 'md' | 'lg'
     disabled?: boolean
 }>(), {

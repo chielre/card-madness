@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useUiStore } from '@/store/UiStore'
+import { usePublicLobbies } from '@/composables/usePublicLobbies'
 
 import BaseButton from '@/components/ui/BaseButton.vue'
 import IconButton from '@/components/ui/IconButton.vue'
@@ -10,13 +11,14 @@ import AppLogo from '@/components/layout/AppLogo.vue'
 
 const router = useRouter()
 const ui = useUiStore()
+const { lobbies } = usePublicLobbies()
 
 const CreateLobby = () => {
     router.push('lobby')
 }
 
-const JoinLobby = () => {
-    router.push('join')
+const openPublicLobbies = () => {
+    router.push({ name: 'lobbies' })
 }
 
 
@@ -37,8 +39,9 @@ const openLicense = () => {
         <div>
             <AppLogo class="logo" />
             <div class="mt-16 flex flex-col gap-4">
-                <BaseButton @click="CreateLobby" size="lg">{{ $t('create_lobby') }}</BaseButton>
-                <BaseButton @click="JoinLobby" size="lg">{{ $t('join_lobby') }}</BaseButton>
+                <BaseButton @click="CreateLobby" size="lg" color="yellow">{{ $t('create_lobby') }}</BaseButton>
+                <BaseButton @click="ui.openJoinLobby" size="lg">{{ $t('join_lobby') }}</BaseButton>
+                <BaseButton @click="openPublicLobbies" size="lg" :badge="lobbies.length || undefined">{{ $t('lobby_list_title') }}</BaseButton>
             </div>
 
             <div class="flex justify-between items-center mt-8">
