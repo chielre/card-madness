@@ -2,68 +2,96 @@ import { clamp } from '@/utils/math'
 
 // All sizes are in stone units; the CSS variable --u turns them into pixels.
 export const STONE_RADIUS = 390
+export const STONE_TILT = 50
+export const PERSPECTIVE = 2200
+export const CARD_RATIO = 0.6
+export const SLOT_GAP = 14
+export const RECESS_DEPTH = 11
+export const HUB_HEIGHT = 34
+/** Where the black card comes out: its height above the stone and its distance in front of the centre. */
+export const SLOT_HEIGHT = 47
+export const SLOT_Y = 30
 const HUB_RADIUS = 125
-const RIM = 14
-const CARD_RATIO = 0.6
-const SLOT_GAP = 10
-const SEAT_GAP = 14
-const FRONT_CARD_WIDTH = 126
-const SIDE_CARD_WIDTH = 112
-const MIN_CARD_WIDTH = 24
-const COMFORTABLE_CARD_WIDTH = 84
+const MAX_HUB_RADIUS = 180
+const HUB_MARGIN = 20
+const RIM = 26
+const SEAT_GAP = 26
+const MAX_CARD_WIDTH = 122
+const MIN_CARD_WIDTH = 18
 const FULL_TURN = 360
-// Room behind the standing black card, given up when the table gets crowded.
-const BACK_GAP = 56
+// With fewer players the stone keeps this many empty parts, so the cards don't end up in huge slices.
+const MIN_SIDE_PARTS = { single: 3, several: 2 }
+// The own recess may take this much of the card size of the others at a crowded table.
+const CROWDED_SHARE = 0.8
 
 export type Seat = { angle: number; distance: number; cardWidth: number }
+export type StoneLayout = { seats: Seat[]; grooves: number[]; hubRadius: number }
 
-const seatSpace = (cardWidth: number, cards: number) => {
+const degrees = (radians: number) => (radians * 180) / Math.PI
+
+const seatSpace = (cardWidth: number, cards: number, hubRadius: number) => {
     const width = cards * cardWidth + (cards - 1) * SLOT_GAP
     const height = cardWidth / CARD_RATIO
     const outer = Math.sqrt((STONE_RADIUS - RIM) ** 2 - (width / 2) ** 2)
     const inner = outer - height
-    const span = (2 * Math.atan((width / 2 + SEAT_GAP / 2) / inner) * 180) / Math.PI
-    return { inner, span, distance: outer - height / 2, fits: inner >= HUB_RADIUS + 6 }
+    return { span: 2 * degrees(Math.atan((width / 2 + SEAT_GAP / 2) / inner)), distance: outer - height / 2, fits: inner >= hubRadius + HUB_MARGIN }
 }
 
-const largestCard = (cards: number, max: number, seats: number, room: number) => {
-    for (let width = max; width > MIN_CARD_WIDTH; width -= 1) {
-        const { fits, span } = seatSpace(width, cards)
-        if (fits && span * seats <= room) return width
+/**
+ * Divides the stone in parts with a groove between them. The first seat lies in front of the player; angles are in
+ * degrees, clockwise from there. Nobody sits straight behind the black card, which is `blackCardWidth` units wide.
+ */
+export function layoutStone(count: number, cards: number, blackCardWidth = 170): StoneLayout {
+    const hubRadius = clamp(blackCardWidth / 2 + 28, HUB_RADIUS, MAX_HUB_RADIUS)
+    const others = Math.max(0, count - 1)
+    const perSide = Math.max(Math.ceil(others / 2), cards > 1 ? MIN_SIDE_PARTS.several : MIN_SIDE_PARTS.single)
+
+    const largest = (room: number) => {
+        for (let width = MAX_CARD_WIDTH; width > MIN_CARD_WIDTH; width -= 1) {
+            const { fits, span } = seatSpace(width, cards, hubRadius)
+            if (fits && span <= room) return width
+        }
+        return MIN_CARD_WIDTH
     }
-    return MIN_CARD_WIDTH
-}
+    const hidden = degrees(Math.asin(Math.min(0.75, blackCardWidth / 2 / 265)))
+    const sidePart = (front: number) => Math.min((FULL_TURN - front) / (2 * perSide), (FULL_TURN / 2 - hidden - front / 2) / (perSide - 0.5))
 
-/** The first seat lies in front of the player; angles are in degrees, clockwise from there. */
-export function layoutSeats(count: number, cards: number): Seat[] {
-    if (count < 1) return []
-    const frontWidth = largestCard(cards, FRONT_CARD_WIDTH, 1, FULL_TURN)
-    const front = seatSpace(frontWidth, cards)
-    const others = count - 1
-    const sideMax = Math.min(frontWidth, SIDE_CARD_WIDTH)
-    const roomiest = FULL_TURN - front.span
-
-    const right = Math.ceil(others / 2)
-
-    let backGap = BACK_GAP
-    let sideWidth = largestCard(cards, sideMax, 2 * right, roomiest - backGap)
-    if (sideWidth < Math.min(sideMax, COMFORTABLE_CARD_WIDTH)) {
-        backGap = 0
-        sideWidth = largestCard(cards, sideMax, 2 * right, roomiest)
+    let front = Math.min(FULL_TURN / (2 * perSide + 1), (FULL_TURN / 2 - hidden) / perSide)
+    let cardWidth = largest(front)
+    let frontWidth = cardWidth
+    const smallest = Math.max(MIN_CARD_WIDTH, cardWidth * CROWDED_SHARE)
+    for (let width = cardWidth + 1; width <= MAX_CARD_WIDTH; width += 1) {
+        const { fits, span } = seatSpace(width, cards, hubRadius)
+        if (!fits || span <= front) continue
+        const side = largest(sidePart(span))
+        if (side < smallest) break
+        front = span
+        frontWidth = width
+        cardWidth = side
     }
 
-    const { distance } = seatSpace(sideWidth, cards)
-    const arc = (roomiest - backGap) / 2
-    const side = (seats: number, sign: 1 | -1): Seat[] => Array.from({ length: seats }, (_, i) => ({
-        angle: sign * (front.span / 2 + (arc * (i + 0.5)) / seats),
-        distance,
-        cardWidth: sideWidth,
-    }))
-    return [
-        { angle: 0, distance: front.distance, cardWidth: frontWidth },
-        ...side(right, -1),
-        ...side(others - right, 1).reverse(),
+    const part = sidePart(front)
+    const { distance } = seatSpace(cardWidth, cards, hubRadius)
+    const angles = (seats: number) => {
+        const usable = seats < perSide ? perSide - 1 : perSide
+        return Array.from({ length: seats }, (_, i) => front / 2 + part * (Math.floor(((i + 0.5) * usable) / seats) + 0.5))
+    }
+    const right = angles(Math.ceil(others / 2)).map((angle) => -angle)
+    const left = angles(Math.floor(others / 2)).reverse()
+    const seats = [
+        { angle: 0, distance: seatSpace(frontWidth, cards, hubRadius).distance, cardWidth: frontWidth },
+        ...[...right, ...left].map((angle) => ({ angle, distance, cardWidth })),
+    ].slice(0, count)
+
+    const back = FULL_TURN - front - 2 * perSide * part
+    const backParts = Math.max(1, Math.round(back / part))
+    const edges = Array.from({ length: perSide + 1 }, (_, i) => front / 2 + part * i)
+    const grooves = [
+        ...edges,
+        ...(back > 1 ? edges.map((angle) => -angle) : edges.slice(0, -1).map((angle) => -angle)),
+        ...Array.from({ length: backParts - 1 }, (_, i) => edges[perSide] + (back * (i + 1)) / backParts),
     ]
+    return { seats, grooves, hubRadius }
 }
 
 const HAND_CARD = { width: 150, height: 225 }
@@ -74,7 +102,7 @@ const LIST_ROW_HEIGHT = 53
 const LIST_TOP = 120
 const BLACK_CARD_HEIGHT = 300
 const BLACK_CARD_SCALE = 0.85
-const ABOVE_CENTER = BLACK_CARD_HEIGHT * BLACK_CARD_SCALE + 24
+const ABOVE_CENTER = BLACK_CARD_HEIGHT * BLACK_CARD_SCALE + 38
 const BELOW_CENTER = 340
 const HAND_PADDING = 14
 // On a phone on its side only the top of the hand shows, where the text is.
@@ -94,16 +122,20 @@ export function boardScale(width: number, height: number, handSize: number, play
     const readable = clamp(height / 950, 0.38, 0.72)
     const byHeight = available / (ABOVE_CENTER + BELOW_CENTER)
     const u = clamp(Math.min(
-        byHeight * BLACK_CARD_SCALE < readable ? (available - BLACK_CARD_HEIGHT * readable) / (BELOW_CENTER + 24) : byHeight,
+        byHeight * BLACK_CARD_SCALE < readable ? (available - BLACK_CARD_HEIGHT * readable) / (BELOW_CENTER + 38) : byHeight,
         across / (2 * STONE_RADIUS),
     ), 0.25, 1.6)
     const blackCard = Math.max(readable, u * BLACK_CARD_SCALE)
-    const above = blackCard * BLACK_CARD_HEIGHT + 24 * u
+    const above = blackCard * BLACK_CARD_HEIGHT + 38 * u
     const spare = Math.max(0, available - above - BELOW_CENTER * u)
     const cardWidth = HAND_CARD.width * hand + 4
     const overlap = handSize > 1 ? Math.max(0, (handSize * cardWidth - (width - 16)) / (handSize - 1)) : 0
-    const list = Math.min(ui, (height - LIST_TOP * ui - 16) / (players * LIST_ROW_HEIGHT + 32))
-    return { ui, list, hand, u, blackCard, stoneY: top + spare / 2 + above, handOverlap: overlap, handSink }
+    const handWidth = handSize * cardWidth - (handSize - 1) * overlap
+    const handBesideList = narrow || (width - handWidth) / 2 > LIST_WIDTH * ui
+    const listBottom = height - 16 - (handBesideList ? 0 : HAND_CARD.height * hand + HAND_PADDING - handSink)
+    const list = Math.min(ui, (listBottom - LIST_TOP * ui) / (players * LIST_ROW_HEIGHT + 32))
+    const listY = (LIST_TOP * ui + listBottom) / 2
+    return { ui, list, listY, hand, u, blackCard, stoneY: top + spare / 2 + above, handOverlap: overlap, handSink }
 }
 
 const REVEAL_GAP = 18

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { STONE_RADIUS, boardScale, fromSharedCursor, layoutReveal, layoutSeats, toSharedCursor } from '@/utils/stoneLayout'
+import { SLOT_GAP, STONE_RADIUS, boardScale, fromSharedCursor, layoutReveal, layoutStone, toSharedCursor } from '@/utils/stoneLayout'
 
 type Point = [number, number]
 
@@ -20,24 +20,41 @@ const overlap = (a: Point[], b: Point[]) => [a, b].every((shape) => shape.every(
     return Math.max(...pa) > Math.min(...pb) + 0.01 && Math.max(...pb) > Math.min(...pa) + 0.01
 }))
 
-describe('layoutSeats', () => {
+describe('layoutStone', () => {
     for (const cards of [1, 2, 3]) {
-        it(`keeps the recesses apart and on the stone with ${cards} card(s) each`, () => {
-            for (let count = 1; count <= 15; count += 1) {
-                const shapes = layoutSeats(count, cards).map(({ angle, distance, cardWidth }) =>
-                    corners(angle, distance, cards * cardWidth + (cards - 1) * 10, cardWidth / 0.6))
-                expect(shapes).toHaveLength(count)
-                shapes.forEach((shape, i) => {
-                    shape.forEach(([x, y]) => expect(Math.hypot(x, y)).toBeLessThanOrEqual(STONE_RADIUS))
-                    shapes.slice(i + 1).forEach((other, j) => expect(overlap(shape, other), `${count} seats: ${i} and ${i + 1 + j}`).toBe(false))
-                })
-            }
-        })
+        for (const blackCardWidth of [170, 300]) {
+            it(`keeps ${cards} card(s) each between the grooves next to a ${blackCardWidth} wide black card`, () => {
+                for (let count = 1; count <= 15; count += 1) {
+                    const { seats, grooves, hubRadius } = layoutStone(count, cards, blackCardWidth)
+                    expect(seats).toHaveLength(count)
+                    const shapes = seats.map(({ angle, distance, cardWidth }) =>
+                        corners(angle, distance, cards * cardWidth + (cards - 1) * SLOT_GAP, cardWidth / 0.6))
+                    const lines = grooves.map((angle) => corners(angle, (STONE_RADIUS + hubRadius) / 2, 6, STONE_RADIUS - hubRadius))
+                    shapes.forEach((shape, i) => {
+                        shape.forEach(([x, y]) => expect(Math.hypot(x, y)).toBeLessThanOrEqual(STONE_RADIUS - 20))
+                        lines.forEach((line, g) => expect(overlap(shape, line), `${count} seats: ${i} on groove ${g}`).toBe(false))
+                        shapes.slice(i + 1).forEach((other, j) => expect(overlap(shape, other), `${count} seats: ${i} and ${i + 1 + j}`).toBe(false))
+                    })
+                }
+            })
+        }
     }
 
+    it('lets every card behind the black card stick out for at least a third', () => {
+        for (const blackCardWidth of [170, 235, 300]) {
+            for (let count = 2; count <= 15; count += 1) {
+                layoutStone(count, 1, blackCardWidth).seats.filter(({ angle }) => Math.abs(angle) > 90).forEach(({ angle, distance, cardWidth }) => {
+                    const xs = corners(angle, distance, cardWidth, cardWidth / 0.6).map(([x]) => Math.abs(x))
+                    const [inner, outer] = [Math.min(...xs), Math.max(...xs)]
+                    expect((outer - blackCardWidth / 2) / (outer - inner), `${count} seats, ${blackCardWidth}`).toBeGreaterThan(0.33)
+                })
+            }
+        }
+    })
+
     it('puts the first seat in front', () => {
-        expect(layoutSeats(5, 1)[0].angle).toBe(0)
-        expect(layoutSeats(0, 1)).toEqual([])
+        expect(layoutStone(5, 1).seats[0].angle).toBe(0)
+        expect(layoutStone(0, 1).seats).toEqual([])
     })
 })
 

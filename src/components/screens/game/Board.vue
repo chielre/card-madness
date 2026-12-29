@@ -81,6 +81,8 @@ const LOCK_BOOST_PULSE_MS = 220
 
 let czarHoverPlayerId: string | null = null
 const czarRevealReady = ref(false)
+const cardsAreOut = ref(false)
+const isChoosing = computed(() => isCzarPhase.value && cardsAreOut.value)
 
 
 const {
@@ -254,9 +256,19 @@ async function showPlayedCards() {
     czarRevealReady.value = false
     await stoneRef.value?.grind()
     if (!isCzarPhase.value) return
-    await revealRef.value?.reveal(stoneRef.value?.hubCenter() ?? null)
+    cardsAreOut.value = true
+    await revealRef.value?.reveal(stoneRef.value?.slotPosition() ?? null)
     czarRevealReady.value = isCzarPhase.value
 }
+
+function fanHand() {
+    const cards = Array.from(handRef.value?.querySelectorAll<HTMLElement>(".draggable-card") ?? []).filter((el) => el.style.display !== "none")
+    cards.forEach((el, i) => {
+        el.style.setProperty("--fan-step", String(i - (cards.length - 1) / 2))
+        el.style.setProperty("--fan-order", String(i + 1))
+    })
+}
+const fanObserver = new MutationObserver(fanHand)
 
 const DRAG_DISTANCE = Math.min(120, window.innerWidth / 10, window.innerHeight / 10)
 const MAX_TRANSLATE = 14
@@ -404,6 +416,7 @@ function animateCardToTrash(sourceEl: HTMLElement, x: number, y: number) {
 
     const clone = sourceEl.cloneNode(true) as HTMLElement
     clone.classList.remove("drag--source", "drag--mirror", "drag--priming")
+    clone.style.removeProperty("--fan-step")
     Object.assign(clone.style, {
         position: "fixed",
         left: `${startLeft}px`,
@@ -445,7 +458,6 @@ function isUnselectBlocked(playerId: string | null) {
     return isCardLocked(playerId)
 }
 
-let newBlackCardCloneEl: HTMLElement | null = null
 const blackCardTypewriter = useBlackCardTypewriter()
 
 
@@ -484,56 +496,6 @@ function startCzarHoverTyping(playerId: string | null) {
     typeBlackCardAnswerTexts(getHoverAnswerTexts(playerId), CZAR_HOVER_TYPE_MS)
 }
 
-function animateNextBlackCardIn() {
-    const card = BlackCardRef.value
-    if (!card) return
-
-    if (newBlackCardCloneEl) {
-        newBlackCardCloneEl.remove()
-        newBlackCardCloneEl = null
-    }
-
-    const rect = card.getBoundingClientRect()
-    newBlackCardCloneEl = card.cloneNode(true) as HTMLElement
-    Object.assign(newBlackCardCloneEl.style, {
-        position: "fixed",
-        left: `${Math.round(rect.left)}px`,
-        top: `${Math.round(rect.top)}px`,
-        width: `${rect.width}px`,
-        height: `${rect.height}px`,
-        margin: "0",
-        zIndex: "60",
-        transformOrigin: "center",
-    })
-    document.body.appendChild(newBlackCardCloneEl)
-    gsap.set(card, { autoAlpha: 0 })
-
-    gsap.timeline({
-        onComplete: () => {
-            if (newBlackCardCloneEl) {
-                newBlackCardCloneEl.remove()
-                newBlackCardCloneEl = null
-            }
-            gsap.set(card, { autoAlpha: 1 })
-        },
-    })
-        .set(newBlackCardCloneEl, {
-            y: window.innerHeight - rect.top + rect.height + 40,
-            rotate: gsap.utils.random(-8, 8),
-        })
-        .to(newBlackCardCloneEl, {
-            y: -10,
-            duration: 0.6,
-            ease: "power2.out",
-        })
-        .to(newBlackCardCloneEl, {
-            y: 0,
-            rotate: gsap.utils.random(-3, 3),
-            duration: 0.22,
-            ease: "power2.in",
-        })
-}
-
 function handleRoundStarted(tick: number) {
     if (!tick) return
     if (!playRef.value) return
@@ -544,22 +506,26 @@ function handleRoundStarted(tick: number) {
     resetPendingSelections()
     resetDragState()
     hoveredCards.value = []
-    if (lobby.phase === "board") nextTick(showNextBlackCard)
+    stoneRef.value?.unprint()
+    if (lobby.phase === "board") nextTick(printBlackCard)
 }
 
 let entranceTl: gsap.core.Timeline | null = null
 
-function showNextBlackCard() {
-    if (!entranceTl || entranceTl.progress() === 1) return animateNextBlackCardIn()
-    gsap.set(BlackCardRef.value, { autoAlpha: 0 })
-    entranceTl.eventCallback("onComplete", animateNextBlackCardIn)
+// The results still cover the board when a next round starts.
+const PRINT_DELAY = 0.7
+
+function printBlackCard() {
+    if (!entranceTl || entranceTl.progress() === 1) return stoneRef.value?.print(PRINT_DELAY)
+    entranceTl.eventCallback("onComplete", () => stoneRef.value?.print())
 }
 
 function playEntrance() {
+    if (!lobby.currentRound?.blackCard) stoneRef.value?.unprint()
     if (prefersReducedMotion() || !stoneEl.value) return
     entranceTl?.kill()
     entranceTl = gsap.timeline({ delay: 0.45 })
-        .from(stoneEl.value, { y: window.innerHeight * 0.6, rotate: 5, autoAlpha: 0, duration: 0.8, ease: "cardBounce", clearProps: "opacity,visibility,transform" }, 0)
+        .from(stoneEl.value, { y: window.innerHeight * 0.9, rotate: 7, autoAlpha: 0, duration: 1, ease: "cardBounce", clearProps: "opacity,visibility,transform" }, 0)
         .from(handAreaRef.value, { y: 260, autoAlpha: 0, duration: 0.6, ease: "cardBounce", clearProps: "opacity,visibility,transform" }, 0.25)
 }
 
@@ -572,6 +538,7 @@ function handlePhaseChange(phase: string, prev: string) {
 
     if (phase === "czar") {
         czarRevealReady.value = false
+        cardsAreOut.value = false
     } else {
         czarCursorComponentRef.value?.clearHover()
         startCzarHoverTyping(null)
@@ -641,6 +608,7 @@ onMounted(() => {
     if (lobby.ownSelection) nextTick(restoreOwnSelection)
     if (isCzarPhase.value) {
         stoneRef.value?.skipGrind()
+        cardsAreOut.value = true
         void revealRef.value?.reveal(null).then(() => { czarRevealReady.value = isCzarPhase.value })
     }
 
@@ -782,9 +750,13 @@ onMounted(() => {
 
     sortableRef.value = sortable
     syncPlaySlotState()
+
+    fanObserver.observe(handRef.value, { childList: true })
+    fanHand()
 })
 
 onBeforeUnmount(() => {
+    fanObserver.disconnect()
     entranceTl?.kill()
     sortableRef.value?.destroy()
 
@@ -813,7 +785,7 @@ onBeforeUnmount(() => {
             <GameHeaderActions />
         </div>
 
-        <StoneBoard ref="stoneRef" :is-card-locked="isCardLocked">
+        <StoneBoard ref="stoneRef" :is-card-locked="isCardLocked" :unit="scale.u" :black-card="scale.blackCard" :dimmed="isChoosing">
             <div ref="BlackCardRef" class="madness-card card-black card-anim stone__black-card" :style="{ fontSize: blackCardFont }" v-html="blackCardHtml"></div>
             <template #own>
                 <div ref="playRef" class="play-set">
@@ -834,7 +806,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div ref="handAreaRef" class="hand-area absolute left-0 right-0 flex justify-center pointer-events-none">
-            <div v-show="isRoundActive" ref="handRef" class="hand-deck z-10 relative" :class="{ 'hand-deck--active': isRoundActive, 'hand-deck--czar': isCurrentPlayerCzar }">
+            <div v-show="isRoundActive" ref="handRef" class="hand-deck z-10 relative" :class="{ 'hand-deck--active': isRoundActive, 'hand-deck--czar': isCurrentPlayerCzar || isWaitingForRound }">
                 <div v-for="(white_card, index) in currentPlayerCards" :key="`${white_card.pack}-${white_card.card_id}-${index}`" class="madness-card card-white card-sm draggable-card" :data-pack="white_card.pack" :data-card-id="white_card.card_id" :class="{ 'card-unfilled': white_card.unfilled, 'card-written': isWrittenCard(white_card) }" @click="openBlankCard(white_card)">
                     <div v-if="white_card.unfilled" class="card-unfilled__prompt">
                         <Pencil :size="32" />

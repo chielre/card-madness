@@ -242,6 +242,14 @@ export const previewStates: PreviewState[] = [
             useLobbyStore().markRoundStarted()
         },
     }),
+    game('board-start', 'Bord', 'Gemaal vliegt binnen en print', () => ({ phase: 'lobby' }), {
+        run: async ({ wait, skip }) => {
+            useLobbyStore().setPhase('intro')
+            await skip(18)
+            await wait(3)
+            startRound(1)
+        },
+    }),
     game('board-pending', 'Bord', 'Jouw kaart ligt, nog niet vast', board(() => ({ czar: 1, played: [ME] })), {
         run: async ({ wait }) => {
             await wait(0.2)

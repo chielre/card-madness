@@ -1,26 +1,33 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import gsap from 'gsap'
 import { useLobbyStore, type SelectedCardEntry } from '@/store/LobbyStore'
-import { killTweensWithin, motion, prefersReducedMotion } from '@/utils/gsap'
-import { layoutSeats, type Seat } from '@/utils/stoneLayout'
+import { useAudioStore } from '@/store/AudioStore'
+import { killTweensWithin, prefersReducedMotion } from '@/utils/gsap'
+import { CARD_RATIO, HUB_HEIGHT, PERSPECTIVE, RECESS_DEPTH, SLOT_GAP, SLOT_HEIGHT, SLOT_Y, STONE_TILT, layoutStone, type Seat } from '@/utils/stoneLayout'
+import type { StoneScene } from '@/three/stoneScene'
 
-const props = defineProps<{ isCardLocked: (playerId: string) => boolean }>()
+const props = defineProps<{
+    isCardLocked: (playerId: string) => boolean
+    unit: number
+    blackCard: number
+    dimmed: boolean
+}>()
 
 const GRIND_SECONDS = 5
-const SLIDE_AT = 0.9
-const DROP_HEIGHT = 420
+const PRINT_STEPS = 7
 
 const lobby = useLobbyStore()
+const audio = useAudioStore()
 const rootRef = ref<HTMLElement | null>(null)
-const rotorRef = ref<HTMLElement | null>(null)
-const hubRef = ref<HTMLElement | null>(null)
+const canvasRef = ref<HTMLCanvasElement | null>(null)
+const printRef = ref<HTMLElement | null>(null)
+const scene = shallowRef<StoneScene | null>(null)
 const isGround = ref(false)
 
 const answers = computed(() => lobby.blackCardAnswerCount)
 const isOwnTurn = computed(() => lobby.canPlayCard)
 const entries = computed(() => new Map((lobby.currentRound?.playerSelectedCards ?? []).map((entry) => [entry.playerId, entry])))
-const showsCards = computed(() => lobby.phase === 'board' || (lobby.phase === 'czar' && !isGround.value))
 
 const seatedPlayers = computed(() => {
     const { players, currentRoundNumber } = lobby
@@ -30,20 +37,20 @@ const seatedPlayers = computed(() => {
         && (entries.value.has(player.id) || (Number(player.eligibleFromRound) || 1) <= Math.max(1, currentRoundNumber)))
 })
 
+const blackCardWidth = computed(() => (200 * props.blackCard) / props.unit)
+const layout = computed(() => layoutStone(seatedPlayers.value.length, answers.value, blackCardWidth.value))
+
 const seatStyle = ({ angle, distance, cardWidth }: Seat) => ({
     '--seat-angle': `${angle}deg`,
     '--seat-distance': distance,
     '--seat-card': cardWidth,
 })
 
-const seats = computed(() => {
-    const layout = layoutSeats(seatedPlayers.value.length, answers.value)
-    return seatedPlayers.value.map(({ id, name }, i) => ({
-        id, name, isOwn: id === lobby.currentPlayerId, style: seatStyle(layout[i]), entry: entries.value.get(id) ?? null,
-    }))
-})
+const seats = computed(() => seatedPlayers.value.map(({ id, name }, i) => ({
+    id, name, isOwn: id === lobby.currentPlayerId, style: seatStyle(layout.value.seats[i]), entry: entries.value.get(id) ?? null,
+})))
 const otherSeats = computed(() => seats.value.filter((seat) => !(seat.isOwn && isOwnTurn.value)))
-const ownSeatStyle = computed(() => seats.value.find((seat) => seat.isOwn)?.style ?? seatStyle(layoutSeats(1, answers.value)[0]))
+const ownSeatStyle = computed(() => seats.value.find((seat) => seat.isOwn)?.style ?? seatStyle(layoutStone(1, answers.value, blackCardWidth.value).seats[0]))
 
 const cardCount = (entry: SelectedCardEntry) => entry.cards?.length || entry.cardCount || answers.value
 
@@ -53,82 +60,155 @@ const onCardPointerDown = (event: PointerEvent, playerId: string) => {
     if (!props.isCardLocked(playerId)) lobby.requestLockBoost(playerId)
 }
 
-const unit = () => (rotorRef.value?.offsetWidth ?? 0) / 780
+const sceneLayout = computed(() => ({
+    ...layout.value,
+    people: seats.value.map(({ id, name, isOwn }) => ({ id, name: isOwn && isOwnTurn.value ? '' : name })),
+    cards: answers.value,
+    cardWidth: blackCardWidth.value,
+}))
+const layoutKey = computed(() => JSON.stringify(sceneLayout.value))
 
-const dropCard = (el: Element, done: () => void) => {
-    if (prefersReducedMotion()) return void gsap.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, ...motion.reducedFade, onComplete: done })
-    gsap.fromTo(el,
-        { z: DROP_HEIGHT * unit(), rotation: () => gsap.utils.random(-35, 35), autoAlpha: 0 },
-        { z: 0, rotation: () => gsap.utils.random(-2.5, 2.5), autoAlpha: 1, duration: 0.65, ease: 'bounce.out', onComplete: done })
+const playedCards = computed(() => {
+    const visible = lobby.phase === 'board' || (lobby.phase === 'czar' && !isGround.value)
+    return new Map(visible ? otherSeats.value.flatMap(({ id, entry }) => (entry ? [[id, cardCount(entry)] as const] : [])) : [])
+})
+
+const syncCards = (animate: boolean) => scene.value?.setPlayed(playedCards.value, animate && !prefersReducedMotion())
+
+watch(layoutKey, () => {
+    scene.value?.setLayout(sceneLayout.value)
+    scene.value?.setPrinted(printed, false)
+})
+watch(playedCards, () => syncCards(lobby.phase === 'board'))
+watch(() => props.unit, (unit) => scene.value?.resize(unit))
+watch(() => lobby.selectionLockBoostTick, () => {
+    const playerId = lobby.lastSelectionLockBoost?.playerId
+    if (playerId) scene.value?.nudge(playerId, 0.5)
+})
+watch(() => lobby.lockedPlayerIds, (ids, before) => ids.filter((id) => !before.includes(id)).forEach((id) => scene.value?.nudge(id)))
+
+let isUnmounted = false
+let markSceneLoaded = () => {}
+const sceneLoaded = new Promise<void>((resolve) => { markSceneLoaded = resolve })
+
+const loadScene = async () => {
+    if (!canvasRef.value || !('WebGL2RenderingContext' in window)) return
+    try {
+        const { createStoneScene } = await import('@/three/stoneScene')
+        if (isUnmounted) return
+        const created = await createStoneScene(canvasRef.value)
+        if (isUnmounted) return created.dispose()
+        created.resize(props.unit)
+        created.setLayout(sceneLayout.value)
+        created.setPrinted(printed, false)
+        scene.value = created
+        syncCards(false)
+    } catch (error) {
+        console.warn('[stone] 3D is not available, showing the flat board', error)
+    }
 }
 
-const liftCard = (el: Element, done: () => void) => {
-    if (lobby.phase !== 'board' || prefersReducedMotion()) return done()
-    gsap.killTweensOf(el)
-    gsap.to(el, { z: DROP_HEIGHT * unit(), rotation: () => gsap.utils.random(-25, 25), autoAlpha: 0, duration: 0.35, ease: 'power2.in', onComplete: done })
+onMounted(() => loadScene().finally(markSceneLoaded))
+
+let printed = 1
+let printTl: gsap.core.Timeline | null = null
+
+const showPrinted = (progress: number, busy = false) => {
+    printed = progress
+    const card = printRef.value
+    if (card) {
+        const rest = (1 - progress) * 100
+        card.style.visibility = progress > 0.005 ? '' : 'hidden'
+        card.style.transform = rest ? `translateY(${rest}%)` : ''
+        card.style.clipPath = rest ? `inset(-10% -10% ${rest}% -10%)` : ''
+    }
+    scene.value?.setPrinted(progress, busy)
+}
+
+const unprint = () => {
+    printTl?.kill()
+    showPrinted(0)
+}
+
+const shake = (amount: number) => ({ x: () => gsap.utils.random(-amount, amount), y: () => gsap.utils.random(-amount, amount) })
+
+/** Pushes the black card out of the slot in short jerks that slip back a little. */
+const print = (delay = 0) => {
+    unprint()
+    if (prefersReducedMotion()) return showPrinted(1)
+    const state = { progress: 0 }
+    const tl = gsap.timeline({ delay, onUpdate: () => showPrinted(state.progress, state.progress < 1), onComplete: () => showPrinted(1) })
+    printTl = tl
+    for (let step = 1; step <= PRINT_STEPS; step += 1) {
+        const target = step / PRINT_STEPS
+        const isLast = step === PRINT_STEPS
+        const pause = gsap.utils.random(0.05, 0.16)
+        tl.to(state, { progress: target, duration: isLast ? 0.16 : gsap.utils.random(0.12, 0.24), ease: isLast ? 'power3.in' : 'power1.in' })
+            .to(rootRef.value, { ...shake(1.6), duration: 0.05, repeat: 2, repeatRefresh: true, ease: 'none' }, '<')
+        if (isLast) tl.call(() => { audio.playPop() })
+        else tl.to(state, { progress: target - 0.018, duration: 0.07, ease: 'power1.out' }).to(state, { duration: pause })
+    }
+    tl.to(rootRef.value, { x: 0, y: 0, duration: 0.05 })
 }
 
 let grindTl: gsap.core.Timeline | null = null
 
-const slideCardsIn = () => {
-    const sets = Array.from(rootRef.value?.querySelectorAll<HTMLElement>('.card-set') ?? [])
-    sets.forEach((set) => {
-        const distance = Number(getComputedStyle(set).getPropertyValue('--seat-distance')) * unit()
-        gsap.killTweensOf(set)
-        gsap.timeline()
-            .to(set, { z: 0, autoAlpha: 1, duration: 0.1 })
-            .to(set, { y: -distance, rotation: gsap.utils.random(-30, 30), scale: 0.7, duration: GRIND_SECONDS - SLIDE_AT - 0.9, ease: 'power1.inOut' }, gsap.utils.random(0, 0.6))
-    })
-}
-
 const grind = async () => {
     grindTl?.kill()
     isGround.value = false
-    await nextTick()
-    const rotor = rotorRef.value
-    if (!rotor || prefersReducedMotion()) {
-        isGround.value = true
-        return
+    await Promise.all([nextTick(), sceneLoaded])
+    if (scene.value && !prefersReducedMotion()) {
+        const { grind: turn } = scene.value
+        await new Promise<void>((resolve) => {
+            grindTl = gsap.timeline({ onComplete: resolve })
+                .add(turn(GRIND_SECONDS), 0)
+                .to(rootRef.value, { ...shake(1.6), duration: 0.07, repeat: Math.floor((GRIND_SECONDS - 1.6) / 0.07), repeatRefresh: true, ease: 'none' }, 0.8)
+                .set(rootRef.value, { x: 0, y: 0 })
+        })
     }
-    await new Promise<void>((resolve) => {
-        grindTl = gsap.timeline({ onComplete: resolve })
-            .fromTo(rotor, { rotation: 0 }, { rotation: 360, duration: GRIND_SECONDS, ease: 'power1.inOut' }, 0)
-            .fromTo(hubRef.value, { rotation: 0 }, { rotation: -360, duration: GRIND_SECONDS, ease: 'power1.inOut' }, 0)
-            .to(rootRef.value, { x: () => gsap.utils.random(-2, 2), y: () => gsap.utils.random(-2, 2), duration: 0.07, repeat: Math.floor((GRIND_SECONDS - 1.6) / 0.07), repeatRefresh: true, ease: 'none' }, 0.8)
-            .call(slideCardsIn, [], SLIDE_AT)
-            .set(rootRef.value, { x: 0, y: 0 })
-    })
     isGround.value = true
 }
 
 const reset = () => {
     grindTl?.kill()
     isGround.value = false
-    gsap.set([rotorRef.value, hubRef.value], { rotation: 0 })
+    scene.value?.reset()
     gsap.set(rootRef.value, { x: 0, y: 0 })
 }
 
-const hubCenter = () => {
-    const rect = hubRef.value?.getBoundingClientRect()
-    return rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null
+const slotPosition = () => {
+    const rect = printRef.value?.parentElement?.getBoundingClientRect()
+    return rect ? { x: rect.left + rect.width / 2, y: rect.bottom } : null
 }
 
 onBeforeUnmount(() => {
+    isUnmounted = true
     grindTl?.kill()
+    printTl?.kill()
     killTweensWithin(rootRef.value)
+    scene.value?.dispose()
 })
 
-defineExpose({ grind, reset, hubCenter, rootEl: rootRef, skipGrind: () => { isGround.value = true } })
+defineExpose({ grind, reset, print, unprint, slotPosition, rootEl: rootRef, skipGrind: () => { isGround.value = true } })
+
+const spaceStyle = {
+    '--perspective': PERSPECTIVE,
+    '--tilt': `${STONE_TILT}deg`,
+    '--recess-depth': RECESS_DEPTH,
+    '--hub-height': HUB_HEIGHT,
+    '--slot-height': SLOT_HEIGHT,
+    '--slot-y': SLOT_Y,
+    '--slot-gap': SLOT_GAP,
+    '--card-ratio': CARD_RATIO,
+}
 </script>
 
 <template>
-    <div ref="rootRef" class="stone">
-        <div class="stone__plane">
-            <div v-for="layer in 11" :key="layer" class="stone__layer" :style="{ '--layer': layer }"></div>
-
-            <div ref="rotorRef" class="stone__rotor">
-                <div class="stone__top"></div>
-
+    <div ref="rootRef" class="mill" :class="{ 'mill--flat': !scene, 'mill--dimmed': dimmed }" :style="spaceStyle">
+        <canvas ref="canvasRef" class="mill__canvas" aria-hidden="true"></canvas>
+        <div class="mill__veil"></div>
+        <div class="stone">
+            <div class="stone__plane">
                 <div v-show="isOwnTurn" class="stone__seat stone__seat--own" :style="ownSeatStyle">
                     <slot name="own" />
                 </div>
@@ -139,19 +219,16 @@ defineExpose({ grind, reset, hubCenter, rootEl: rootRef, skipGrind: () => { isGr
                             <span v-if="i === 1" class="stone__name">{{ seat.name }}</span>
                         </div>
                     </div>
-                    <Transition :css="false" @enter="dropCard" @leave="liftCard">
-                        <div v-if="seat.entry && showsCards" class="card-set" :data-set-player-id="seat.id" @pointerdown="onCardPointerDown($event, seat.id)">
-                            <div v-for="i in cardCount(seat.entry)" :key="i" class="madness-card card-white card-back stone__card" aria-hidden="true"></div>
-                        </div>
-                    </Transition>
+                    <div v-if="playedCards.has(seat.id)" class="card-set" :data-set-player-id="seat.id" @pointerdown="onCardPointerDown($event, seat.id)">
+                        <div v-for="i in playedCards.get(seat.id)" :key="i" class="stone__card" aria-hidden="true"></div>
+                    </div>
                 </div>
-            </div>
 
-            <div v-for="layer in 7" :key="layer" class="stone__hub-layer" :style="{ '--layer': layer }"></div>
-            <div ref="hubRef" class="stone__hub"></div>
-            <div class="stone__stand">
-                <slot />
-                <div class="stone__foot"></div>
+                <div class="stone__stand">
+                    <div ref="printRef">
+                        <slot />
+                    </div>
+                </div>
             </div>
         </div>
     </div>

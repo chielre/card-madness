@@ -263,7 +263,7 @@ body {
 
 .player-list {
     zoom: var(--list, 1);
-    top: calc((50vh + 60px * var(--ui)) / var(--list, 1));
+    top: calc(var(--list-y) / var(--list, 1));
 }
 
 .reveal .madness-card::before,
@@ -276,98 +276,66 @@ body {
     background-position: 0 100%;
 }
 
+.mill {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% var(--stone-y);
+    pointer-events: none;
+}
+
+/* CANVAS_UNITS in stoneScene.ts */
+.mill__canvas {
+    position: absolute;
+    left: calc(50% - 560 * var(--u));
+    top: calc(var(--stone-y) - 560 * var(--u));
+    width: calc(1120 * var(--u));
+    height: calc(1120 * var(--u));
+}
+
+.mill__veil {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 2, 44, 0.45);
+    backdrop-filter: blur(7px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 500ms ease, visibility 0s linear 500ms;
+}
+
+.mill--dimmed .mill__veil {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 500ms ease, visibility 0s;
+}
+
 .stone {
     position: absolute;
     left: calc(50% - 390 * var(--u));
     top: calc(var(--stone-y) - 390 * var(--u));
     width: calc(780 * var(--u));
     height: calc(780 * var(--u));
-    perspective: calc(1600 * var(--u));
-    pointer-events: none;
-}
-
-.stone__plane,
-.stone__rotor {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
+    perspective: calc(var(--perspective) * var(--u));
 }
 
 .stone__plane {
-    transform: rotateX(50deg);
-}
-
-.stone__layer,
-.stone__top,
-.stone__hub-layer,
-.stone__hub {
     position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--tilt));
+}
+
+.mill--flat .stone__plane {
     border-radius: 50%;
-}
-
-.stone__layer {
-    inset: 0;
-    background: #40355c;
-    transform: translateZ(calc(var(--layer) * -4 * var(--u)));
-}
-
-.stone__layer:nth-child(11) {
-    box-shadow: 0 0 calc(70 * var(--u)) calc(26 * var(--u)) rgba(0, 0, 0, 0.55);
-    background: #000;
-}
-
-.stone__top {
-    inset: 0;
-    border: calc(5 * var(--u)) solid #000;
-    background:
-        url('../assets/images/noise-transparent.png') 0 0 / 420px,
-        radial-gradient(circle, rgba(20, 8, 40, 0.6) 33%, transparent 42%, transparent 88%, rgba(20, 8, 40, 0.35) 98%),
-        repeating-conic-gradient(from 3deg, rgba(30, 16, 56, 0.4) 0 0.9deg, rgba(255, 255, 255, 0.16) 0.9deg 1.4deg, transparent 1.4deg 15deg),
-        #9b90b8;
-    box-shadow: inset 0 0 0 calc(7 * var(--u)) #b9aed4, inset 0 0 0 calc(9 * var(--u)) rgba(30, 16, 56, 0.5);
-}
-
-.stone__hub-layer,
-.stone__hub {
-    inset: calc(265 * var(--u));
-}
-
-.stone__hub-layer {
-    background: #51456f;
-    transform: translateZ(calc(var(--layer) * 4 * var(--u)));
-}
-
-.stone__hub-layer:nth-child(1 of .stone__hub-layer) {
-    box-shadow: 0 0 calc(24 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, 0.5);
-}
-
-.stone__hub {
-    border: calc(4 * var(--u)) solid #000;
-    background:
-        url('../assets/images/noise-transparent.png') 0 0 / 300px,
-        repeating-conic-gradient(from 0deg, rgba(30, 16, 56, 0.35) 0 2deg, transparent 2deg 30deg),
-        #b3a8cf;
-    box-shadow: inset 0 0 0 calc(5 * var(--u)) #cdc4e2;
-    translate: 0 0 calc(30 * var(--u));
+    border: calc(6 * var(--u)) solid #51456f;
+    background: radial-gradient(circle, #b9add8 32%, #40355c 33%, #9b90b8 35%);
 }
 
 .stone__stand {
     position: absolute;
     left: 50%;
-    bottom: calc(50% - 40 * var(--u));
+    bottom: calc(50% - var(--slot-y) * var(--u));
     transform-origin: 50% 100%;
-    transform: translateX(-50%) translateZ(calc(31 * var(--u))) rotateX(-50deg);
-}
-
-.stone__foot {
-    position: absolute;
-    left: calc(-14 * var(--u));
-    right: calc(-14 * var(--u));
-    bottom: calc(-10 * var(--u));
-    height: calc(18 * var(--u));
-    border: calc(3 * var(--u)) solid #000;
-    border-radius: calc(6 * var(--u));
-    background: #7a6d9c;
+    transform: translateX(-50%) translateZ(calc(var(--slot-height) * var(--u))) rotateX(calc(-1 * var(--tilt)));
 }
 
 .madness-card.stone__black-card {
@@ -376,6 +344,9 @@ body {
     margin: 0;
     padding: calc(16px * var(--black-card));
     font-size: calc(16.8px * var(--black-card));
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-width: 0;
     pointer-events: auto;
 }
 
@@ -384,14 +355,18 @@ body {
     left: 50%;
     top: 50%;
     transform-style: preserve-3d;
-    transform: translate(-50%, -50%) rotate(var(--seat-angle)) translate3d(0, calc(var(--seat-distance) * var(--u)), calc(2 * var(--u)));
+    transform: translate(-50%, -50%) rotate(var(--seat-angle)) translate3d(0, calc(var(--seat-distance) * var(--u)), var(--seat-z, calc((4 - var(--recess-depth)) * var(--u))));
+}
+
+.mill--flat .stone__seat {
+    --seat-z: 1px;
 }
 
 .stone__recesses,
 .stone__seat .card-set,
 .stone__seat .play-set {
     display: flex;
-    gap: calc(10 * var(--u));
+    gap: calc(var(--slot-gap) * var(--u));
 }
 
 .stone__seat .card-set {
@@ -407,51 +382,39 @@ body {
 .stone__recess {
     position: relative;
     flex: none;
-    box-sizing: border-box;
     width: calc(var(--seat-card) * var(--u));
-    aspect-ratio: 0.6;
+    aspect-ratio: var(--card-ratio);
     border-radius: calc(9 * var(--u));
+}
+
+.mill--flat .stone__recess {
     background: #574a78;
-    box-shadow:
-        inset 0 calc(9 * var(--u)) calc(9 * var(--u)) rgba(12, 4, 28, 0.75),
-        inset 0 0 0 calc(2 * var(--u)) rgba(12, 4, 28, 0.6),
-        0 calc(3 * var(--u)) 0 rgba(255, 255, 255, 0.35);
 }
 
 .stone__name {
     position: absolute;
     inset: 0;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
-    padding: 6%;
     overflow: hidden;
-    text-align: center;
-    overflow-wrap: anywhere;
     font-size: max(8px, calc(var(--seat-card) * 0.15 * var(--u)));
-    line-height: 1.1;
     font-weight: 900;
     color: rgba(255, 255, 255, 0.6);
-    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
 }
 
-.madness-card.stone__card {
+.mill--flat .stone__name {
+    display: flex;
+}
+
+.stone__card {
     flex: 1 1 0;
-    min-width: 0;
-    width: auto;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    border-width: calc(3 * var(--u));
+}
+
+.mill--flat .stone__card {
+    border: calc(3 * var(--u)) solid #141414;
     border-radius: calc(9 * var(--u));
-}
-
-.stone__seat .madness-card.stone__card::before {
-    background-size: 100px;
-}
-
-.stone__seat .madness-card.stone__card::after {
-    background-size: 80%;
+    background: #fff url('../assets/images/logo.png') center / 80% no-repeat;
 }
 
 .hand-area {
@@ -723,11 +686,18 @@ body {
 }
 
 .hand-deck > .draggable-card:not(:last-of-type) {
-    margin-right: calc(2px - var(--hand-overlap));
+    margin-right: calc(-14px * var(--hand) - var(--hand-overlap));
 }
 
-.hand-deck--active .draggable-card:hover {
-    --hover-y: -18px;
+.hand-deck > .draggable-card {
+    --fan-rot: calc(var(--fan-step, 0) * 4deg);
+    --fan-y: calc(var(--fan-step, 0) * var(--fan-step, 0) * 5px * var(--hand));
+    --fan-z: var(--fan-order, 1);
+}
+
+.hand-deck--active > .draggable-card:hover {
+    --fan-rot: 0deg;
+    --hover-y: -26px;
     --hover-scale: 1.08;
     z-index: 30;
     filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35));
@@ -738,7 +708,7 @@ body {
     opacity: 0.85;
 }
 
-.hand-deck--czar .draggable-card:hover {
+.hand-deck--czar > .draggable-card:hover {
     --hover-y: 0px;
     --hover-scale: 1;
     z-index: var(--fan-z);
@@ -758,6 +728,7 @@ body {
     font-size: 1.5rem;
     color: #fff;
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    text-align: center;
     border-radius: 1rem;
     pointer-events: none;
 }

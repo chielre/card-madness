@@ -325,21 +325,10 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
       </div>
       <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
-    <div class="stone">
-      <div class="stone__plane">
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__rotor">
-          <div class="stone__top"></div>
+    <div class="mill mill--flat"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
           <div class="stone__seat stone__seat--own">
             <div class="play-set" tabindex="0">
               <div class="play-slot stone__recess" data-slot-index="0">
@@ -351,30 +340,19 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Two</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
           <div class="stone__seat">
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Three</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
-        </div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub"></div>
-        <div class="stone__stand">
-          <div class="madness-card card-black card-anim stone__black-card">Testvraag over <span class="card-answer">______</span>.</div>
-          <div class="stone__foot"></div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">Testvraag over <span class="card-answer">______</span>.</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -815,21 +793,10 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
       </div>
       <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
-    <div class="stone">
-      <div class="stone__plane">
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__rotor">
-          <div class="stone__top"></div>
+    <div class="mill mill--flat"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
           <div class="stone__seat stone__seat--own">
             <div class="play-set" tabindex="0">
               <div class="play-slot stone__recess" data-slot-index="0">
@@ -841,24 +808,15 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Three</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <div class="card-set" data-set-player-id="p3">
-                <div class="madness-card card-white card-back stone__card" aria-hidden="true"></div>
-              </div>
-            </transition-stub>
+            <div class="card-set" data-set-player-id="p3">
+              <div class="stone__card" aria-hidden="true"></div>
+            </div>
           </div>
-        </div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub"></div>
-        <div class="stone__stand">
-          <div class="madness-card card-black card-anim stone__black-card">Testvraag over <span class="card-answer">______</span>.</div>
-          <div class="stone__foot"></div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">Testvraag over <span class="card-answer">______</span>.</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1299,21 +1257,10 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
       </div>
       <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
-    <div class="stone">
-      <div class="stone__plane">
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__rotor">
-          <div class="stone__top"></div>
+    <div class="mill mill--flat mill--dimmed"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
           <div class="stone__seat stone__seat--own">
             <div class="play-set" tabindex="0">
               <div class="play-slot stone__recess" data-slot-index="0">
@@ -1325,30 +1272,19 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Two</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
           <div class="stone__seat">
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Three</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
-        </div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub"></div>
-        <div class="stone__stand">
-          <div class="madness-card card-black card-anim stone__black-card">Testvraag over <span class="card-answer">______</span>.</div>
-          <div class="stone__foot"></div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">Testvraag over <span class="card-answer">______</span>.</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1806,21 +1742,10 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
       </div>
       <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
-    <div class="stone">
-      <div class="stone__plane">
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__rotor">
-          <div class="stone__top"></div>
+    <div class="mill mill--flat"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
           <div class="stone__seat stone__seat--own">
             <div class="play-set" tabindex="0">
               <div class="play-slot stone__recess" data-slot-index="0">
@@ -1832,30 +1757,19 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Me</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
           <div class="stone__seat">
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Three</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
-        </div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub"></div>
-        <div class="stone__stand">
-          <div class="madness-card card-black card-anim stone__black-card">Testvraag over <span class="card-answer">Een vierde antwoord</span>.</div>
-          <div class="stone__foot"></div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">Testvraag over <span class="card-answer">Een vierde antwoord</span>.</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -2351,21 +2265,10 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
       </div>
       <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
-    <div class="stone">
-      <div class="stone__plane">
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__rotor">
-          <div class="stone__top"></div>
+    <div class="mill mill--flat"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
           <div class="stone__seat stone__seat--own">
             <div class="play-set" tabindex="0">
               <div class="play-slot stone__recess" data-slot-index="0">
@@ -2377,38 +2280,25 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Me</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
           <div class="stone__seat">
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Two</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
           <div class="stone__seat">
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Three</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
-        </div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub"></div>
-        <div class="stone__stand">
-          <div class="madness-card card-black card-anim stone__black-card">...</div>
-          <div class="stone__foot"></div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">...</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -2838,21 +2728,10 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
       </div>
       <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
-    <div class="stone">
-      <div class="stone__plane">
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__rotor">
-          <div class="stone__top"></div>
+    <div class="mill mill--flat"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
           <div class="stone__seat stone__seat--own">
             <div class="play-set" tabindex="0">
               <div class="play-slot stone__recess" data-slot-index="0">
@@ -2864,38 +2743,25 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Me</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
           <div class="stone__seat">
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Two</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
           <div class="stone__seat">
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Three</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
-        </div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub"></div>
-        <div class="stone__stand">
-          <div class="madness-card card-black card-anim stone__black-card">...</div>
-          <div class="stone__foot"></div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">...</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -3340,21 +3206,10 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
       </div>
       <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
-    <div class="stone">
-      <div class="stone__plane">
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__layer"></div>
-        <div class="stone__rotor">
-          <div class="stone__top"></div>
+    <div class="mill mill--flat"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
           <div class="stone__seat stone__seat--own">
             <div class="play-set" tabindex="0">
               <div class="play-slot stone__recess" data-slot-index="0">
@@ -3366,38 +3221,25 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Me</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
           <div class="stone__seat">
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Two</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
           <div class="stone__seat">
             <div class="stone__recesses">
               <div class="stone__recess"><span class="stone__name">Three</span></div>
             </div>
-            <transition-stub appear="false" persisted="false" css="false">
-              <!--v-if-->
-            </transition-stub>
+            <!--v-if-->
           </div>
-        </div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub-layer"></div>
-        <div class="stone__hub"></div>
-        <div class="stone__stand">
-          <div class="madness-card card-black card-anim stone__black-card">...</div>
-          <div class="stone__foot"></div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">...</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
