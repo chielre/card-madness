@@ -39,7 +39,7 @@ Because of that split, the `packs/` directory is **git-ignored** and populated a
 
 ## Build & run
 
-All commands run with **Node 20** and **npm**. Tested in **Git Bash** on Windows (other shells may work).
+All commands run with **Node 22** and **npm**. Tested in **Git Bash** on Windows (other shells may work).
 
 From the repo root:
 ```bash
@@ -51,7 +51,7 @@ npm test           # vitest
 npm run check:contract  # compare socket events with ../card-madness-server (or SERVER_REPO_DIR)
 ```
 
-To play you also need a running server: see the README of the server repo.
+To play you also need a running server: see AGENTS.md in the server repo.
 
 ## Configuration
 
