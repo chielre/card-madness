@@ -12,6 +12,7 @@ export type WhiteCard = {
     card_id: number,
     name?: string,
     names?: string[],
+    blank?: boolean,
     text?: string,
 }
 
@@ -705,6 +706,12 @@ export const useLobbyStore = defineStore('lobby', {
             void request.catch((): Ack => ({ error: 'timeout' })).then((res) => {
                 if (res?.error && res.error !== 'already_voted') this.czarRating.myVote = null
             })
+        },
+        async fillBlankCard(card: WhiteCard, text: string): Promise<Ack> {
+            const request = useConnectionStore().emitWithAck<Ack>('player:card-fill', {
+                lobbyId: this.lobbyId, card: { pack: card.pack, card_id: card.card_id }, text,
+            })
+            return request.catch((): Ack => ({ error: 'timeout' }))
         },
         requestLockBoost(playerId: string) {
             if (!this.lobbyId) return

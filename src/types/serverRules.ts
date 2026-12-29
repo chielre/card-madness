@@ -11,12 +11,14 @@ export type ServerRules = {
             selectionLockTimeMs: number[]
             maxPlayers: number[]
             visibility: LobbyVisibility[]
+            blankCardsPerPlayer: number[]
         }
     }
     limits: {
         nameMaxLength: number
         passwordMaxLength: number
         lobbyCodeLength: number
+        blankCardTextMaxLength: number
     }
 }
 

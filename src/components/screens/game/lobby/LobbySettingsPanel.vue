@@ -24,6 +24,7 @@ const settingOptions = computed(() => connection.rules?.settings.options)
 const keepLobbyOpenToggle = toggleModel('keepLobbyOpen')
 const cardSwapEnabledToggle = toggleModel('cardSwapEnabled')
 const czarRatingEnabledToggle = toggleModel('czarRatingEnabled')
+const blankCardsEnabledToggle = toggleModel('blankCardsEnabled')
 
 const selectedRoundTimeMs = numberModel('roundTimeMs')
 const selectedCzarPickTimeMs = numberModel('czarPickTimeMs')
@@ -31,6 +32,7 @@ const selectedRoundCount = numberModel('roundCount')
 const selectedSelectionLockTimeMs = numberModel('selectionLockTimeMs')
 const selectedCzarRatingTimeMs = numberModel('czarRatingTimeMs')
 const selectedMaxPlayers = numberModel('maxPlayers')
+const selectedBlankCardsPerPlayer = numberModel('blankCardsPerPlayer')
 
 const visibilityDraft = ref<LobbyVisibility | null>(null)
 const passwordInput = ref('')
@@ -73,6 +75,7 @@ const savePassword = async () => {
 
 const visibilityOptions = computed(() => (settingOptions.value?.visibility ?? []).map((value) => ({ value, label: t(`visibility_${value}`) })))
 const maxPlayersOptions = computed(() => buildNumberOptions(settingOptions.value?.maxPlayers))
+const blankCardsOptions = computed(() => buildNumberOptions(settingOptions.value?.blankCardsPerPlayer))
 const roundTimeOptions = computed(() => buildTimeOptions(settingOptions.value?.roundTimeMs))
 const czarPickTimeOptions = computed(() => buildTimeOptions(settingOptions.value?.czarPickTimeMs))
 const roundCountOptions = computed(() => buildNumberOptions(settingOptions.value?.roundCount))
@@ -172,6 +175,12 @@ onBeforeUnmount(() => {
                         </SettingRow>
                         <SettingRow :title="$t('settings_card_swap')" :description="$t('settings_card_swap_description', lobby.points?.cardSwapCost ?? 0)">
                             <ToggleSwitch class="mt-1" name="card-swap-setting" v-model="cardSwapEnabledToggle" :disabled="!canEditSettings" />
+                        </SettingRow>
+                        <SettingRow :title="$t('settings_blank_cards')" :description="$t('settings_blank_cards_description')">
+                            <ToggleSwitch class="mt-1" name="blank-cards-setting" v-model="blankCardsEnabledToggle" :disabled="!canEditSettings" />
+                        </SettingRow>
+                        <SettingRow v-if="lobbySettings.blankCardsEnabled" :title="$t('settings_blank_cards_count')" :description="$t('settings_blank_cards_count_description')">
+                            <BaseSelect v-model="selectedBlankCardsPerPlayer" :options="blankCardsOptions" :disabled="!canEditSettings" name="blank-cards-count-setting" />
                         </SettingRow>
                         <SettingRow :title="$t('settings_czar_rating')" :description="$t('settings_czar_rating_description')">
                             <ToggleSwitch class="mt-1" name="czar-rating-setting" v-model="czarRatingEnabledToggle" :disabled="!canEditSettings" />

@@ -14,7 +14,7 @@ import { useUiStore } from '@/store/UiStore'
 import { resolvePacks } from '@/utils/packs'
 import { serverNow } from '@/utils/serverClock'
 import {
-    ME, REVEAL_SECONDS, buildRound, playerId, resolveRating, seedLobby, showCzarPick, startRoundTimer, vote,
+    ME, REVEAL_SECONDS, blankCard, buildRound, playerId, resolveRating, seedLobby, showCzarPick, startRoundTimer, vote,
     type RoundOptions, type SeedOptions,
 } from './previewData'
 
@@ -136,6 +136,7 @@ export const previewStates: PreviewState[] = [
         run: () => document.querySelector<HTMLElement>('[data-pack-id] button')?.click(),
     }),
     game('lobby-password', 'Lobby', 'Met wachtwoord', () => ({ phase: 'lobby', settings: { visibility: 'password' } })),
+    game('lobby-blank-cards', 'Lobby', 'Lege kaarten aan', () => ({ phase: 'lobby', settings: { blankCardsEnabled: true } })),
     game('lobby-leave', 'Lobby', 'Lobby verlaten', () => ({ phase: 'lobby' }), { run: () => { void useLobbyStore().confirmLeave() } }),
     game('lobby-reconnecting', 'Lobby', 'Opnieuw verbinden', () => ({ phase: 'lobby' }), { run: () => { useConnectionStore().isReconnecting = true } }),
 
@@ -152,6 +153,14 @@ export const previewStates: PreviewState[] = [
 
     game('board', 'Bord', 'Kaart kiezen', board(() => ({ czar: 1 }))),
     game('board-two-cards', 'Bord', 'Twee kaarten kiezen', board(() => ({ czar: 1, answers: 2 }))),
+    game('board-blank', 'Bord', 'Lege kaart in je hand', board(() => ({ czar: 1 }), { blank: blankCard() })),
+    game('board-blank-writing', 'Bord', 'Lege kaart: tekst schrijven', board(() => ({ czar: 1 }), { blank: blankCard() }), {
+        run: async ({ wait }) => {
+            await wait(0.5)
+            document.querySelector<HTMLElement>('.card-unfilled')?.click()
+        },
+    }),
+    game('board-blank-filled', 'Bord', 'Lege kaart: ingevuld', board(() => ({ czar: 1 }), { blank: blankCard('mijn zelfbedachte antwoord') })),
     game('board-new-round', 'Bord', 'Nieuwe ronde begint', board(() => ({ czar: 1 })), {
         run: async ({ wait }) => {
             await wait(0.5)

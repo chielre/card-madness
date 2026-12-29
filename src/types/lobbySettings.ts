@@ -11,6 +11,8 @@ export type LobbySettings = {
   selectionLockTimeMs: number
   visibility: LobbyVisibility
   maxPlayers: number
+  blankCardsEnabled: boolean
+  blankCardsPerPlayer: number
 }
 
 export type LobbySettingsInput = Partial<LobbySettings> | null | undefined

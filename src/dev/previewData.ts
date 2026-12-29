@@ -26,6 +26,8 @@ const packId = () => {
 
 export const loadPreviewCards = () => loadCards([packId()])
 
+export const blankCard = (text?: string): WhiteCard => ({ pack: '@blank', card_id: 1, blank: true, ...(text ? { text } : {}) })
+
 export const whiteCard = (cardId: number): WhiteCard => ({ pack: packId(), card_id: cardId, names: CARD_NAMES })
 
 const cardsPlayedBy = (index: number, count: number) =>
@@ -47,13 +49,14 @@ export type SeedOptions = {
     host?: number
     ready?: number[]
     myPoints?: number
+    blank?: WhiteCard
     waiting?: boolean
     packs?: string[]
     settings?: LobbySettingsInput
     round?: RoundState
 }
 
-export function seedLobby({ phase, players, host = ME, ready = [], myPoints, waiting, packs = [], settings, round }: SeedOptions) {
+export function seedLobby({ phase, players, host = ME, ready = [], myPoints, blank, waiting, packs = [], settings, round }: SeedOptions) {
     const lobby = useLobbyStore()
     const list: PlayerInput[] = NAMES.slice(0, players).map((name, index) => ({
         id: playerId(index),
@@ -70,7 +73,7 @@ export function seedLobby({ phase, players, host = ME, ready = [], myPoints, wai
         selectedPacks: packs,
         settings: { ...useConnectionStore().rules?.settings.defaults, ...settings },
         config: { points: PREVIEW_POINTS, lockBoostCooldownMs: 120 },
-        myCards: Array.from({ length: HAND_SIZE }, (_, i) => whiteCard(i)),
+        myCards: Array.from({ length: HAND_SIZE }, (_, i) => (blank && i === 2 ? blank : whiteCard(i))),
         ...(round ? { currentRound: round, currentRoundNumber: 3, gameRound: 1 } : {}),
     })
 }

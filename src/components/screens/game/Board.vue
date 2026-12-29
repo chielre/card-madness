@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import gsap from "gsap"
 import { Sortable } from "@shopify/draggable"
 
-import { resolveBlackCard } from "@/utils/cards"
+import { resolveBlackCard, type ResolvedCard } from "@/utils/cards"
 import { clamp } from "@/utils/math"
 import { serverNow } from "@/utils/serverClock"
 import { cssAttr } from "@/utils/dom"
@@ -20,9 +20,11 @@ import BoardTimer from "@/components/game/BoardTimer.vue"
 import SelectedCardsGrid from "@/components/game/SelectedCardsGrid.vue"
 import { usePendingSelections } from "@/components/game/usePendingSelections"
 import PlayerList from "@/components/game/PlayerList.vue"
+import BlankCardModal from "@/components/modals/game/BlankCardModal.vue"
 import GameHeaderActions from "@/components/game/GameHeaderActions.vue"
 import AppLogo from "@/components/layout/AppLogo.vue"
 import TrashCan from "vue-material-design-icons/TrashCan.vue"
+import Pencil from "vue-material-design-icons/Pencil.vue"
 
 
 const lobby = useLobbyStore()
@@ -53,6 +55,15 @@ const swapCost = computed(() => lobby.points?.cardSwapCost ?? 0)
 
 const blackCardHtml = computed(() => lobby.blackCardHtml || "...")
 const blackCardTemplateHtml = computed(() => lobby.blackCardTemplateHtml)
+
+const blankCard = ref<ResolvedCard | null>(null)
+const canFillBlankCard = computed(() => isRoundActive.value && lobby.canPlayCard)
+function openBlankCard(card: ResolvedCard | null) {
+    if (card?.unfilled && canFillBlankCard.value) blankCard.value = card
+}
+watch(canFillBlankCard, (canFill) => {
+    if (!canFill) blankCard.value = null
+})
 
 const LOCK_BOOST_PULSE_MS = 220
 
@@ -733,6 +744,9 @@ onMounted(() => {
                 } else {
                     returnToHand()
                 }
+            } else if (targetSlot && getCardFromEl(drag.source)?.unfilled) {
+                returnToHand()
+                openBlankCard(getCardFromEl(drag.source))
             } else if (targetSlot) {
                 const occupant = slotCardEl(targetSlot)
                 if (!occupant || occupant === drag.source) {
@@ -781,6 +795,7 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="flex justify-center items-center">
+        <BlankCardModal :card="blankCard" @close="blankCard = null" />
         <CzarCursor ref="czarCursorComponentRef" :board-area-ref="boardAreaRef" :board-grid-ref="boardGridRef" :black-card-ref="BlackCardRef" :czar-reveal-ready="czarRevealReady" @hover-change="startCzarHoverTyping" />
 
         <div>
@@ -825,7 +840,14 @@ onBeforeUnmount(() => {
 
             <div class="absolute bottom-0 left-0 right-0 flex justify-center">
                 <div v-show="isRoundActive" ref="handRef" class="hand-deck z-10 relative" :class="{ 'hand-deck--active': isRoundActive, 'hand-deck--czar': isCurrentPlayerCzar }">
-                    <div v-for="(white_card, index) in currentPlayerCards" :key="`${white_card.pack}-${white_card.card_id}-${index}`" class="madness-card card-white card-sm draggable-card" :data-pack="white_card.pack" :data-card-id="white_card.card_id" v-html="white_card.text"></div>
+                    <div v-for="(white_card, index) in currentPlayerCards" :key="`${white_card.pack}-${white_card.card_id}-${index}`" class="madness-card card-white card-sm draggable-card" :data-pack="white_card.pack" :data-card-id="white_card.card_id" :class="{ 'card-unfilled': white_card.unfilled }" @click="openBlankCard(white_card)">
+                        <div v-if="white_card.unfilled" class="card-unfilled__prompt">
+                            <Pencil :size="32" />
+                            <span>{{ $t('blank_card_prompt') }}</span>
+                            <span class="card-unfilled__action">{{ $t('blank_card_action') }}</span>
+                        </div>
+                        <div v-else v-html="white_card.text"></div>
+                    </div>
 
                     <div v-if="isCurrentPlayerCzar" class="hand-czar-banner">{{ $t('you_are_czar') }}</div>
                     <div v-if="isWaitingForRound" class="hand-czar-banner">{{ $t('joining_next_round') }}</div>
