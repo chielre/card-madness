@@ -51,8 +51,9 @@ function placeCzarToken(animate = false) {
   const tokenRect = tokenEl.getBoundingClientRect()
 
   const listRect = listEl.getBoundingClientRect()
-  const targetX = targetRect.right - listRect.left + 8
-  const targetY = targetRect.top - listRect.top + targetRect.height / 2
+  const zoom = listEl.currentCSSZoom ?? 1
+  const targetX = (targetRect.right - listRect.left) / zoom + 8
+  const targetY = (targetRect.top - listRect.top + targetRect.height / 2) / zoom
 
   gsap.set(tokenEl, { xPercent: 0, yPercent: -50 })
   if (!animate) {
@@ -65,7 +66,7 @@ function placeCzarToken(animate = false) {
 
   gsap.timeline()
     .to(tokenEl, { x: targetX - 28, duration: 0.2, ease: "power1.inOut" })
-    .to(tokenEl, { x: targetX + (tokenRect.width - 16), duration: 0.4, ease: "power2.inOut" }, 1)
+    .to(tokenEl, { x: targetX + (tokenRect.width / zoom - 16), duration: 0.4, ease: "power2.inOut" }, 1)
     .to(tokenEl, { x: targetX, duration: 0.2, ease: "power2.inOut" }, 2)
 }
 
@@ -151,21 +152,21 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="listWrapRef" class="absolute left-0 top-[50%] translate-y-[-50%] flex gap-2">
+  <div ref="listWrapRef" class="player-list absolute left-0 translate-y-[-50%] flex gap-2">
     <div v-show="currentCzarId" ref="czarTokenRef" class="czar-token ">
       CZAR
     </div>
-    <div ref="listRef" class="relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
+    <div ref="listRef" class="player-list__panel relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
 
 
-      <ul class="space-y-2">
+      <ul class="player-list__rows space-y-2">
         <li v-for="player in displayPlayers" :key="player.id" class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
           <div class="relative flex items-center gap-4">
             <div v-if="lobby.isPlayerCzar(player.id)" class="inline-flex items-center justify-center w-4 h-4 text-yellow-500" :data-player-dot="player.id">
               <Crown :size="18" />
             </div>
             <div v-else class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full" :class="getPlayerStatusClass(player)" :data-player-dot="player.id"></div>
-            <div>{{ player.name }}</div>
+            <div class="max-w-32 truncate" :title="player.name">{{ player.name }}</div>
             <div
               :data-swap-card="player.id"
               class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"

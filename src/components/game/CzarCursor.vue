@@ -4,11 +4,10 @@ import type { PropType } from "vue"
 import gsap from "gsap"
 
 import { useLobbyStore } from "@/store/LobbyStore"
-import { clamp01 } from "@/utils/math"
+import { fromSharedCursor, toSharedCursor } from "@/utils/stoneLayout"
 
 const props = defineProps({
-  boardAreaRef: { type: Object as PropType<HTMLElement | null>, default: null },
-  boardGridRef: { type: Object as PropType<HTMLElement | null>, default: null },
+  revealRef: { type: Object as PropType<HTMLElement | null>, default: null },
   blackCardRef: { type: Object as PropType<HTMLElement | null>, default: null },
   czarRevealReady: { type: Boolean, required: true },
 })
@@ -47,19 +46,12 @@ function getAreaRect(el: HTMLElement | null): CursorRect | null {
   return { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
 }
 
-function mergeRects(a: CursorRect, b: CursorRect): CursorRect {
-  const left = Math.min(a.left, b.left)
-  const top = Math.min(a.top, b.top)
-  const right = Math.max(a.left + a.width, b.left + b.width)
-  const bottom = Math.max(a.top + a.height, b.top + b.height)
-  return { left, top, width: right - left, height: bottom - top }
+function getCursorAreaRect(): CursorRect | null {
+  return getAreaRect(props.revealRef)
 }
 
-function getCursorAreaRect(): CursorRect | null {
-  const areaRect = getAreaRect(props.boardAreaRef)
-  const gridRect = getAreaRect(props.boardGridRef)
-  if (areaRect && gridRect) return mergeRects(areaRect, gridRect)
-  return areaRect ?? gridRect
+function getSetRects(): CursorRect[] {
+  return Array.from(props.revealRef?.querySelectorAll("[data-reveal-set]") ?? []).map((el) => el.getBoundingClientRect())
 }
 
 function refreshCzarCursorHotspot() {
@@ -89,19 +81,12 @@ function isCursorInBounds(x: number, y: number, rect: CursorRect | null = getCur
   )
 }
 
-function normalizeCursor(x: number, y: number, rect: CursorRect | null = getCursorAreaRect()) {
-  if (!rect) return null
-  const nx = (x - rect.left) / rect.width
-  const ny = (y - rect.top) / rect.height
-  return { x: clamp01(nx), y: clamp01(ny) }
+function normalizeCursor(x: number, y: number) {
+  return toSharedCursor({ x, y }, getSetRects())
 }
 
-function denormalizeCursor(pos: { x: number; y: number }, rect: CursorRect | null = getCursorAreaRect()) {
-  if (!rect) return null
-  return {
-    x: Math.round(rect.left + pos.x * rect.width),
-    y: Math.round(rect.top + pos.y * rect.height),
-  }
+function denormalizeCursor(pos: { x: number; y: number }) {
+  return fromSharedCursor(pos, getSetRects())
 }
 
 function setHoverPlayer(next: string | null) {
@@ -119,8 +104,8 @@ function clearCzarHover() {
 }
 
 function getCzarHoverCardAt(x: number, y: number) {
-  if (!props.boardGridRef) return null
-  const cards = Array.from(props.boardGridRef.querySelectorAll(".card-flip")) as HTMLElement[]
+  if (!props.revealRef) return null
+  const cards = Array.from(props.revealRef.querySelectorAll(".card-flip")) as HTMLElement[]
   if (!cards.length) return null
   let best: { card: HTMLElement; dist: number } | null = null
   for (const card of cards) {
@@ -151,8 +136,8 @@ function updateCzarHoverAt(x: number, y: number) {
   const playerId = nextCard?.getAttribute("data-selected-player-id") ?? null
   if (nextCard) {
     czarHoverCard = nextCard
-    const setCards = playerId && props.boardGridRef
-      ? Array.from(props.boardGridRef.querySelectorAll<HTMLElement>(`.card-flip[data-selected-player-id="${playerId}"]`))
+    const setCards = playerId && props.revealRef
+      ? Array.from(props.revealRef.querySelectorAll<HTMLElement>(`.card-flip[data-selected-player-id="${playerId}"]`))
       : [nextCard]
     czarHoverCards = setCards.length ? setCards : [nextCard]
     czarHoverCards.forEach((el) => el.classList.add("czar-card-hover"))
@@ -256,7 +241,7 @@ function onCzarPointerMove(e: PointerEvent) {
   const rect = getCursorAreaRect()
   if (!rect) return
   const inBounds = isCursorInBounds(e.clientX, e.clientY, rect)
-  const normalized = normalizeCursor(e.clientX, e.clientY, rect)
+  const normalized = normalizeCursor(e.clientX, e.clientY)
   if (!normalized) return
   if (!inBounds) {
     czarCursorPending = null
@@ -284,8 +269,7 @@ function onCzarPointerMove(e: PointerEvent) {
     const next = czarCursorPending
     czarCursorPending = null
     lastCzarCursor.value = next
-    const pos = denormalizeCursor(next, rect)
-    if (pos) setCzarCursorPosition(pos.x, pos.y)
+    setCzarCursorPosition(e.clientX, e.clientY)
     if (!czarCursorSentVisible) {
       czarCursorSentVisible = true
       if (!cursorVisible.value) showCzarCursor()
@@ -337,12 +321,10 @@ watch(
       if (cursorVisible.value) hideCzarCursor()
       return
     }
-    const rect = getCursorAreaRect()
-    if (!rect) return
     lastCzarCursor.value = { x: payload.x, y: payload.y }
     if (!isCzarPhase.value) return
     if (!cursorVisible.value) showCzarCursor()
-    const pos = denormalizeCursor(payload, rect)
+    const pos = denormalizeCursor(payload)
     if (!pos) return
     smoothCzarCursorPosition(pos.x, pos.y)
   }
