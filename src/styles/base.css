@@ -1497,6 +1497,7 @@ body {
     }
 
     .player-list__panel {
+        z-index: auto;
         width: 100%;
         padding: 2px;
         border-width: 2px 0 4px;

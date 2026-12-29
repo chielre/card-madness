@@ -79,6 +79,17 @@ describe('layoutReveal', () => {
     })
 })
 
+describe('layoutReveal rows', () => {
+    it.each([[2, 1, 1480, 900], [2, 1, 366, 600], [2, 2, 366, 338], [3, 1, 1480, 1000], [6, 1, 1035, 315]])('puts %i sets of %i next to each other in %i x %i', (count, cards, width, height) => {
+        expect(layoutReveal(count, cards, width, height).cols).toBe(count)
+    })
+
+    it('starts another row when the cards get too small', () => {
+        expect(layoutReveal(5, 1, 366, 338).cols).toBe(3)
+        expect(layoutReveal(14, 1, 1040, 420).cols).toBe(7)
+    })
+})
+
 describe('shared cursor', () => {
     const wide = [0, 1, 2, 3].map((i) => ({ left: i * 120, top: 500, width: 100, height: 160 }))
     const tall = [0, 1, 2, 3].map((i) => ({ left: (i % 2) * 90, top: 300 + Math.floor(i / 2) * 130, width: 80, height: 120 }))

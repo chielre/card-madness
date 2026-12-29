@@ -1851,8 +1851,8 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
           <div class="inline-flex items-center font-black select-none bg-white border-purple-950 text-purple-950 gap-2 text-lg border-3 border-b-6 px-3 py-2 rounded-xl"><span aria-hidden="true" class="material-design-icon account-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"><!--v-if--></path></svg></span> Two</div> koos jou kaart!
         </div>
       </div>
-      <div class="fixed left-1/2 top-1/2 z-30 w-[360px] max-w-[80vw] -translate-y-1/2 translate-x-[var(--scoreboard-offset)] opacity-0 pointer-events-none">
-        <div class="bg-white/95 border-4 border-b-8 border-black rounded-2xl p-4 text-black shadow-[0_18px_30px_rgba(0,0,0,0.35)]">
+      <div class="fixed z-30 opacity-0 left-1/2 top-1/2 w-[360px] max-w-[80vw] -translate-y-1/2 translate-x-[var(--scoreboard-offset)]">
+        <div class="flex flex-col bg-white/95 border-4 border-b-8 border-black rounded-2xl text-black shadow-[0_18px_30px_rgba(0,0,0,0.35)] p-4">
           <div class="text-lg font-black uppercase tracking-wide">Scoreboard</div>
           <ul class="mt-3 space-y-2"></ul>
         </div>
@@ -1870,7 +1870,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
           <div class="czar-rating-bar__fill"></div>
         </div>
       </div>
-      <div class="fixed left-1/2 [@media(max-height:500px)]:left-[82%] bottom-12 [@media(max-height:500px)]:bottom-4 -translate-x-1/2 z-[80] pointer-events-auto"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
+      <div class="fixed left-1/2 [@media(max-height:500px)]:left-[calc(50%-120px)] bottom-12 [@media(max-height:500px)]:bottom-4 w-max -translate-x-1/2 z-[80] pointer-events-auto"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
           <!--v-if-->Volgende ronde
           <!--v-if-->
           <transition-stub appear="false" persisted="false" css="false">

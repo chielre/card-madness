@@ -143,17 +143,20 @@ export function boardScale(width: number, height: number, handSize: number, play
 const REVEAL_GAP = 18
 export const REVEAL_CARD_GAP = 6
 const REVEAL_MAX_CARD_WIDTH = 190
+const REVEAL_READABLE_WIDTH = 110
+const REVEAL_MAX_SHRINK = 0.75
 
-/** The number of columns that gives the largest cards for `count` sets of `cards` cards. */
+/** Puts `count` sets of `cards` cards next to each other; another row only comes when the cards get too small. */
 export function layoutReveal(count: number, cards: number, width: number, height: number) {
-    let best = { cols: 1, cardWidth: 0 }
-    for (let cols = 1; cols <= Math.max(1, count); cols += 1) {
-        const rows = Math.ceil(count / cols)
+    const options = Array.from({ length: Math.max(1, count) }, (_, i) => {
+        const cols = Math.ceil(Math.max(1, count) / (i + 1))
+        const rows = Math.ceil(Math.max(1, count) / cols)
         const byWidth = (width / cols - REVEAL_GAP - (cards - 1) * REVEAL_CARD_GAP) / cards
         const byHeight = (height / rows - REVEAL_GAP) * CARD_RATIO
-        const cardWidth = Math.floor(Math.min(byWidth, byHeight, REVEAL_MAX_CARD_WIDTH))
-        if (cardWidth > best.cardWidth) best = { cols, cardWidth }
-    }
+        return { cols, cardWidth: Math.max(0, Math.floor(Math.min(byWidth, byHeight, REVEAL_MAX_CARD_WIDTH))) }
+    })
+    const largest = Math.max(...options.map(({ cardWidth }) => cardWidth))
+    const best = options.find(({ cardWidth }) => cardWidth >= Math.min(REVEAL_READABLE_WIDTH, largest * REVEAL_MAX_SHRINK))!
     const setWidth = cards * best.cardWidth + (cards - 1) * REVEAL_CARD_GAP
     return { ...best, gap: REVEAL_GAP, setWidth, rowWidth: best.cols * (setWidth + REVEAL_GAP) }
 }
