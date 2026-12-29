@@ -14,7 +14,7 @@ const ui = useUiStore()
 const { lobbies } = usePublicLobbies()
 
 const CreateLobby = () => {
-    router.push('lobby')
+    router.push({ name: 'lobby' })
 }
 
 const openPublicLobbies = () => {

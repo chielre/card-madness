@@ -755,20 +755,6 @@ export const useLobbyStore = defineStore('lobby', {
             this.selectedPacks = packs ?? []
         },
 
-        seedDevLobby(hostId: string) {
-            this.lobbyId = 'DEV01'
-            this.host = hostId
-            this.phase = 'lobby'
-            this.players = [
-                { id: hostId, name: 'Dev Host', ready: true },
-                { id: 'dev-1', name: 'Player One', ready: false },
-                { id: 'dev-2', name: 'Player Two', ready: true },
-                { id: 'dev-3', name: 'Player Three', ready: false },
-            ].map(normalizePlayer)
-            this.selectedPacks = []
-            this.setLobbySettings(useConnectionStore().rules?.settings.defaults)
-        },
-
         async startGame() {
             return useConnectionStore().emitWithAck('room:phase-set', { lobbyId: this.lobbyId, phase: 'starting' })
         },

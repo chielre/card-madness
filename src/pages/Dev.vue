@@ -1,30 +1,34 @@
 <script setup lang="ts">
-import { onMounted, watch } from "vue"
-import { useConnectionStore } from "@/store/ConnectionStore"
-import { useLobbyStore } from "@/store/LobbyStore"
-import GameRoomScreen from "@/components/screens/Game.vue"
-import { isDev } from "@/utils/env"
+import PageShell from '@/components/layout/PageShell.vue'
+import AppLogo from '@/components/layout/AppLogo.vue'
+import Panel from '@/components/ui/Panel.vue'
+import { previewGroups } from '@/dev/previewStates'
 
-const connection = useConnectionStore()
-const lobby = useLobbyStore()
-
-
-onMounted(() => {
-    if (!isDev) return
-    if (!connection.playerId) {
-        watch(
-            () => connection.playerId,
-            (id) => {
-                if (id) lobby.seedDevLobby(id)
-            },
-            { immediate: true }
-        )
-    } else {
-        lobby.seedDevLobby(connection.playerId ?? "dev-host")
-    }
-})
+const linkClass = 'block rounded-lg border-2 border-b-4 border-black px-3 py-2 font-bold hover:bg-yellow-200 transition duration-150'
 </script>
 
 <template>
-    <GameRoomScreen v-if="isDev" />
+    <PageShell>
+        <div class="w-full max-w-6xl mx-auto py-12 px-4">
+            <div class="flex items-center gap-6 mb-8">
+                <AppLogo :width="150" />
+                <h1 class="text-title text-white text-outline-black">Dev previews</h1>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+                <Panel v-for="group in previewGroups" :key="group.title" padding="sm">
+                    <h2 class="text-subheading mb-3">{{ group.title }}</h2>
+                    <ul class="space-y-2">
+                        <li v-for="state in group.states" :key="state.id">
+                            <RouterLink :to="{ name: 'dev-preview', params: { state: state.id } }" :class="linkClass">{{ state.title }}</RouterLink>
+                        </li>
+                    </ul>
+                </Panel>
+                <Panel padding="sm">
+                    <h2 class="text-subheading mb-3">Componenten</h2>
+                    <RouterLink :to="{ name: 'dev-ui' }" :class="linkClass">UI library</RouterLink>
+                </Panel>
+            </div>
+        </div>
+    </PageShell>
 </template>

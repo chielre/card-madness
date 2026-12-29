@@ -39,6 +39,7 @@ const routes: RouteRecordRaw[] = [
         ? [
             { path: '/dev', name: 'dev', component: () => import('@/pages/Dev.vue') },
             { path: '/dev/ui', name: 'dev-ui', component: () => import('@/pages/DevUi.vue') },
+            { path: '/dev/:state', name: 'dev-preview', component: () => import('@/pages/DevPreview.vue') },
         ]
         : []),
 ]
