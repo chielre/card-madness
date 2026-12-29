@@ -137,5 +137,21 @@
     "error_lobby_full": "Deze lobby is vol.",
     "error_server_full": "De server is vol, probeer het later opnieuw.",
     "kick_player": "Speler verwijderen",
-    "license": "Licentie"
+    "license": "Licentie",
+    "home_falling_black_1": "Deze lobby kan niet beginnen zonder :answer.",
+    "home_falling_black_2": "Wie heeft :answer op tafel laten liggen?",
+    "home_falling_black_3": "Mijn geheime talent? :answer.",
+    "home_falling_black_4": "Oma was erg onder de indruk van :answer.",
+    "home_falling_black_5": "Ik val liever op :answer.",
+    "home_falling_black_6": "Nog één potje, en dan :answer.",
+    "home_falling_black_7": "Help! Ik val en denk alleen aan :answer.",
+    "home_falling_black_8": "Volgens de dokter heb ik te veel :answer.",
+    "home_falling_white_1": "Een verdacht warme stoel.",
+    "home_falling_white_2": "Drie kilo losse sokken.",
+    "home_falling_white_3": "Mijn ex op een step.",
+    "home_falling_white_4": "Een wifi-wachtwoord van 64 tekens.",
+    "home_falling_white_5": "Oma's geheime moestuin.",
+    "home_falling_white_6": "Applaus op het verkeerde moment.",
+    "home_falling_white_7": "Een gans met een mening.",
+    "home_falling_white_8": "De laatste bitterbal."
 }

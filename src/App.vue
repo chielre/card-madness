@@ -10,6 +10,7 @@ import { onPageEnter, onPageLeave } from '@/utils/pageTransition'
 import SettingsModal from '@/components/modals/SettingsModal.vue'
 import ConfirmModal from '@/components/modals/ConfirmModal.vue'
 
+import AppBackground from '@/components/layout/AppBackground.vue'
 import LoadingPage from '@/components/screens/app/Loading.vue'
 import IntroSplash from '@/components/screens/app/IntroSplash.vue'
 import ConnectionError from '@/pages/ConnectionError.vue'
@@ -94,6 +95,8 @@ onMounted(() => {
 </script>
 
 <template>
+    <AppBackground />
+
     <IntroSplash
         v-if="showIntro"
         :is-connecting="isConnecting"

@@ -67,6 +67,80 @@ body {
 
 }
 
+.bg-stars-layer {
+    position: fixed;
+    inset: -24px;
+    z-index: -1;
+    will-change: transform;
+}
+
+.bg-stars {
+    position: absolute;
+    inset: calc(var(--tile) * -1) 0 0 calc(var(--tile) * -1);
+    background-size: var(--tile) var(--tile);
+    animation: bg-stars-drift var(--drift) infinite linear;
+    will-change: transform;
+}
+
+.bg-stars-far {
+    --tile: 300px;
+    --drift: 400s;
+    opacity: 0.5;
+    background-image:
+        radial-gradient(circle at 12% 18%, #fff, transparent 2.5px),
+        radial-gradient(circle at 67% 9%, #fff, transparent 2.5px),
+        radial-gradient(circle at 41% 47%, #fff, transparent 2.5px),
+        radial-gradient(circle at 88% 58%, #fff, transparent 2.5px),
+        radial-gradient(circle at 23% 83%, #fff, transparent 2.5px);
+}
+
+.bg-stars-mid {
+    --tile: 470px;
+    --drift: 320s;
+    opacity: 0.7;
+    background-image:
+        radial-gradient(circle at 28% 12%, #fff, transparent 3.2px),
+        radial-gradient(circle at 79% 34%, #ffd6fa, transparent 3.2px),
+        radial-gradient(circle at 9% 61%, #fff, transparent 3.2px),
+        radial-gradient(circle at 56% 86%, #d9d6ff, transparent 3.2px);
+}
+
+.bg-stars-near {
+    --tile: 710px;
+    --drift: 280s;
+    opacity: 0.9;
+    background-image:
+        radial-gradient(circle at 19% 37%, #fff, transparent 4.2px),
+        radial-gradient(circle at 72% 16%, #fff, transparent 4.2px),
+        radial-gradient(circle at 54% 78%, #ffd6fa, transparent 4.2px);
+}
+
+.bg-twinkle {
+    position: absolute;
+    border-radius: 9999px;
+    background: radial-gradient(circle, #fff 20%, transparent 70%);
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+    animation: bg-twinkle 6s infinite ease-in-out;
+}
+
+@keyframes bg-twinkle {
+    0%, 100% {
+        opacity: 0.15;
+        transform: scale(0.7);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes bg-stars-drift {
+    100% {
+        transform: translate(var(--tile), var(--tile));
+    }
+}
+
 
 
 .page-main .logo {
@@ -585,6 +659,15 @@ body {
     background: white;
     color: black;
     border-color: #9c9c9c;
+}
+
+.madness-card.falling-card-face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    backface-visibility: hidden;
 }
 
 .madness-card.card-back {
@@ -1110,6 +1193,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
     .bg-noise,
     .bg-grid,
+    .bg-stars,
+    .bg-twinkle,
     .page-main .logo,
     .madness-pack:hover .pack-background,
     .pack-info-pattern {

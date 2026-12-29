@@ -5,6 +5,7 @@ import { useUiStore } from '@/store/UiStore'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import PageShell from '@/components/layout/PageShell.vue'
+import FallingCards from '@/components/layout/FallingCards.vue'
 import AppLogo from '@/components/layout/AppLogo.vue'
 
 const router = useRouter()
@@ -32,6 +33,7 @@ const openLicense = () => {
 
 <template>
     <PageShell>
+        <FallingCards />
         <div>
             <AppLogo class="logo" />
             <div class="mt-16 flex flex-col gap-4">

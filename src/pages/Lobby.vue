@@ -307,11 +307,7 @@ watchPending(
 
 <template>
     <div class="page-main min-h-screen flex justify-center items-center px-8">
-        <div class="w-[1920px]">
-
-            <div class="bg-noise"></div>
-            <div class="bg-grid"></div>
-
+        <div class="w-[1920px]" data-page-wrapper>
             <JoinScreen v-if="!hasJoined && !isLoading && !shouldSkipName" v-model:name-input="nameInput" v-model:password-input="passwordInput" :password-required="passwordRequired" :error-message="errorMessage" @join="joinWithName" />
 
             <GameScreen v-else-if="hasJoined && !isLoading" />
