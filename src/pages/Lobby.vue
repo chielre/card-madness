@@ -216,6 +216,7 @@ const serverHandlers: Record<string, (payload: any) => void> = {
     'board:player-card-lock-boost': (payload: { playerId: string; selectionLockDurationMs?: number; selectionLockExpiresAt?: number }) => lobby.recordSelectionLockBoost(payload),
     'player:card-swapped': (payload: { playerId: string }) => lobby.recordCardSwapped(payload.playerId),
     'czar:cursor-update': (payload: { playerId?: string; x: number; y: number; visible?: boolean }) => lobby.recordCzarCursor(payload),
+    'czar:selection-updated': (payload: { selection: Parameters<typeof lobby.setCzarSelection>[0] }) => lobby.setCzarSelection(payload.selection),
     'czar:rating-started': (payload: { durationMs?: number; expiresAt?: number }) => lobby.startCzarRating(payload),
     'czar:rating-voted': (payload: Parameters<typeof lobby.recordCzarRatingVote>[0]) => lobby.recordCzarRatingVote(payload),
     'czar:rating-result': (payload: Parameters<typeof lobby.resolveCzarRating>[0]) => lobby.resolveCzarRating(payload),

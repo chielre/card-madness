@@ -5,6 +5,7 @@ import { useLobbyStore } from '@/store/LobbyStore'
 
 import LobbyScreen from '@/components/screens/game/Lobby.vue'
 import IntroScreen from '@/components/screens/game/Intro.vue'
+import CzarSelectionScreen from '@/components/screens/game/CzarSelection.vue'
 import BoardScreen from '@/components/screens/game/Board.vue'
 import ResultsScreen from '@/components/screens/game/Results.vue'
 import FinalResultsScreen from '@/components/screens/game/FinalResults.vue'
@@ -99,6 +100,7 @@ onBeforeUnmount(() => {
     <div>
         <LobbyScreen v-show="showLobbyScreen" ref="LobbyScreenRef" />
         <IntroScreen v-show="showIntroScreen" ref="IntroScreenRef" />
+        <CzarSelectionScreen v-if="lobby.phase === 'czar-selection'" />
         <BoardScreen v-show="showBoardScreen" ref="BoardScreenRef" />
         <ResultsScreen v-show="showCzarResultsScreen" ref="ResultsScreenRef" />
         <FinalResultsScreen v-show="showResultsScreen" />

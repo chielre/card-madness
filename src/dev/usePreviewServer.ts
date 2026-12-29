@@ -55,8 +55,12 @@ export function usePreviewServer(getState: () => PreviewState | null, wait: Prev
                 lobby.updatePlayer(playerId(0), { ready: true })
                 break
             case 'player:card-fill':
+                if (getState()?.cardFillFails) return { error: 'timeout' }
                 lobby.setCurrentPlayerCards((lobby.currentPlayer?.white_cards ?? []).map((own) =>
                     own.blank && own.card_id === payload.card.card_id ? { ...own, text: payload.text.trim() } : own))
+                break
+            case 'czar:selection-vote':
+                lobby.czarSelection?.votedIds.push(playerId(0))
                 break
             case 'czar:rating-vote':
                 vote(0, payload.vote)

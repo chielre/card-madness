@@ -1,5 +1,5 @@
 import { useConnectionStore } from '@/store/ConnectionStore'
-import { useLobbyStore, type LobbyListEntry, type PlayerInput, type RoundState, type SelectedCardEntry, type WhiteCard } from '@/store/LobbyStore'
+import { useLobbyStore, type CzarSelection, type LobbyListEntry, type PlayerInput, type RoundState, type SelectedCardEntry, type WhiteCard } from '@/store/LobbyStore'
 import type { LobbySettingsInput } from '@/types/lobbySettings'
 import { getBlackCardAnswerCount, loadCards } from '@/utils/cards'
 import { resolvePacks } from '@/utils/packs'
@@ -92,6 +92,37 @@ export function buildRound({ czar, played = [], locked = [], answers = 1, open =
         blackCard: blackCard(answers, blackCardSkip),
         playerSelectedCards: played.map(entry),
     }
+}
+
+const CZAR_VOTE_MS = 30_000
+
+export function askCzarQuestion(attempt = 1) {
+    const lobby = useLobbyStore()
+    lobby.setCzarSelection({
+        question: { pack: packId(), question_id: attempt - 1 }, attempt, maxAttempts: 4,
+        status: 'voting', votedIds: [], ranking: [], drawn: false,
+    })
+    lobby.setPhaseTimer('czar-selection', CZAR_VOTE_MS, serverNow() + CZAR_VOTE_MS)
+    lobby.setPhase('czar-selection')
+}
+
+export function recordCzarVotes(votes: Record<number, number>, status: CzarSelection['status'] = 'voting', drawn = false) {
+    const lobby = useLobbyStore()
+    const selection = lobby.czarSelection
+    if (!selection) return
+    const byId = Object.fromEntries(Object.entries(votes)
+        .filter(([voter, target]) => Math.max(Number(voter), target) < lobby.players.length)
+        .map(([voter, target]) => [playerId(Number(voter)), playerId(target)]))
+    const targets = Object.values(byId)
+    lobby.setCzarSelection({
+        ...selection, status, drawn, votedIds: Object.keys(byId),
+        ...(status === 'voting' ? {} : {
+            votes: byId,
+            ranking: lobby.players
+                .map(({ id }) => ({ playerId: id, votes: targets.filter((target) => target === id).length }))
+                .sort((a, b) => b.votes - a.votes),
+        }),
+    })
 }
 
 export function startRoundTimer(durationMs = 60_000) {

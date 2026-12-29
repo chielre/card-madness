@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { useConnectionStore } from './ConnectionStore'
 import { resolveBlackCard, resolveWhiteCards, tryResolveWhiteCards, getBlackCardAnswerCount } from "@/utils/cards"
-import type { ResolvedCard } from "@/utils/cards"
+import type { CzarQuestionRef, ResolvedCard } from "@/utils/cards"
 import router from '@/router'
 import { i18n } from '@/i18n'
 import { useUiStore } from './UiStore'
@@ -60,6 +60,18 @@ export type PointsConfig = {
     czarRatingBonus: number
 }
 
+export type CzarSelection = {
+    question: CzarQuestionRef
+    attempt: number
+    maxAttempts: number
+    status: 'voting' | 'tie' | 'decided'
+    votedIds: string[]
+    votes?: Record<string, string>
+    myVote?: string | null
+    ranking: { playerId: string; votes: number }[]
+    drawn: boolean
+}
+
 export type CzarRatingVote = 'up' | 'down'
 
 export type CzarRatingState = {
@@ -102,6 +114,7 @@ type Game = {
     currentRound?: RoundState | null,
     currentRoundNumber?: number,
     gameRound?: number,
+    czarSelection?: CzarSelection | null,
     phaseTimerPhase?: string,
     phaseTimerDurationMs?: number,
     phaseTimerExpiresAt?: number,
@@ -178,6 +191,7 @@ const initialRuntimeState = () => ({
     selectionLockBoostTick: 0,
     czarCursor: null as { playerId?: string; x: number; y: number; visible?: boolean } | null,
     czarCursorTick: 0,
+    czarSelection: null as CzarSelection | null,
     czarRating: emptyCzarRating() as CzarRatingState,
     lastCzarRatingVote: null as { playerId: string; vote: CzarRatingVote } | null,
 })
@@ -403,6 +417,8 @@ export const useLobbyStore = defineStore('lobby', {
             if (res.currentRound !== undefined) {
                 this.currentRound = res.currentRound ?? null
             }
+
+            if (res.czarSelection !== undefined) this.setCzarSelection(res.czarSelection)
 
             if (res.phaseTimerPhase !== undefined || res.phaseTimerDurationMs !== undefined || res.phaseTimerExpiresAt !== undefined) {
                 this.setPhaseTimer(res.phaseTimerPhase, res.phaseTimerDurationMs, res.phaseTimerExpiresAt)
@@ -661,6 +677,21 @@ export const useLobbyStore = defineStore('lobby', {
         recordCzarCursor(payload: { playerId?: string; x: number; y: number; visible?: boolean }) {
             this.czarCursor = payload
             this.czarCursorTick += 1
+        },
+
+        setCzarSelection(selection: CzarSelection | null) {
+            const id = this.currentPlayerId
+            const known = !!id && !!selection?.votedIds.includes(id) && this.czarSelection?.attempt === selection.attempt
+            this.czarSelection = selection && {
+                ...selection,
+                myVote: selection.myVote ?? (id ? selection.votes?.[id] : null) ?? (known ? this.czarSelection?.myVote : null) ?? null,
+            }
+        },
+        async voteForCzar(playerId: string) {
+            const selection = this.czarSelection
+            if (selection?.status !== 'voting' || selection.myVote) return
+            selection.myVote = playerId
+            await this.resyncOnError(useConnectionStore().emitWithAck<Ack>('czar:selection-vote', { lobbyId: this.lobbyId, playerId }))
         },
 
         resetCzarRating() {
