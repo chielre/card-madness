@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { serverNow } from "@/utils/serverClock"
 import { useSlideVisibility } from "@/composables/useSlideVisibility"
 
 import CountdownTimer from "@/components/CountdownTimer.vue"
@@ -40,7 +41,7 @@ function resetTimer() {
 }
 
 function getRemainingSeconds(expiresAt?: number, durationMs?: number) {
-  const now = Date.now()
+  const now = serverNow()
   const remainingMs = expiresAt ? Math.max(0, expiresAt - now) : Math.max(0, durationMs ?? 0)
   return { now, remainingMs, remainingSeconds: Math.ceil(remainingMs / 1000) }
 }

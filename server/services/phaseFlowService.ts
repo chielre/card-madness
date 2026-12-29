@@ -16,7 +16,7 @@ import {
     selectPlayerCard,
     setRound,
 } from './gameService.js'
-import { startCzarRatingFlow } from './czarRatingService.js'
+import { resolveCzarRatingAndBroadcast, startCzarRatingFlow } from './czarRatingService.js'
 import { phaseTimer, roundTimer } from '../utils/timers.js'
 import {
     clearSelectionLockTimer,
@@ -258,6 +258,43 @@ export const completeCzarPick = ({ io, games, lobbyId, playerId, entry, auto = f
     transitionPhase({ games, io, lobbyId, to: 'czar-result' })
     if (!auto) startCzarRatingFlow({ io, games, lobbyId })
     return { ok: true }
+}
+
+export const resumeLobbyTimers = ({ io, games, lobbyId, phaseMs, roundMs, locks }: Ctx & {
+    phaseMs: number | null, roundMs: number | null, locks: { playerId: string, delayMs: number }[]
+}) => {
+    const game = games.get(lobbyId)
+    const ctx = { io, games, lobbyId }
+    const resumePhase = (phase: Phase, onTimeout: () => unknown) =>
+        schedulePhaseTimer({ io, lobbyId, phase, durationMs: phaseMs ?? undefined, onTimeout })
+
+    if (game.phase === 'starting') resumePhase('starting', () => returnToLobbyFromStarting(ctx))
+    if (game.phase === 'intro') resumePhase('intro', () => startNextTurn(ctx))
+    if (game.phase === 'czar') resumePhase('czar', () => completeCzarPick({ ...ctx, auto: true }))
+    if (game.phase === 'board') {
+        for (const { playerId, delayMs } of locks) {
+            scheduleSelectionLockTimer({ lobbyId, playerId, delayMs, onTimeout: () => lockSelection({ ...ctx, playerId }) })
+        }
+        roundTimer.schedule({
+            io,
+            lobbyId,
+            label: game.currentRound,
+            durationMs: roundMs ?? 1000,
+            onTimeout: () => startCzarWhenLocksSettled(ctx),
+        })
+    }
+
+    const rating = getCurrentRound(game)?.czarRating
+    if (game.phase === 'czar-result' && rating?.active) {
+        const timer = phaseTimer.schedule({
+            io,
+            lobbyId,
+            label: 'czar-rating',
+            durationMs: phaseMs ?? 1000,
+            onTimeout: () => resolveCzarRatingAndBroadcast(ctx),
+        })
+        rating.expiresAt = timer.expiresAt
+    }
 }
 
 export const advanceTurn = ({ io, games, lobbyId, playerId }: Ctx & { playerId: string }) => {

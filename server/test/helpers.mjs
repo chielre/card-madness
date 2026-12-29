@@ -44,6 +44,7 @@ export const startServer = async ({ env = {} } = {}) => {
             METRICS_ENABLED: '0',
             COMMUNITY_PACKS_UPDATE_ON_SERVER_START: '0',
             SERVER_WS_ORIGINS: '',
+            STATE_FILE: 'off',
             ...env,
         },
         stdio: ['ignore', 'ignore', 'pipe'],

@@ -11,4 +11,5 @@ export interface RoomPlayer {
     pointsLost: number
     pointsLostThisRound: number
     isBot?: boolean
+    deviceId?: string
 }

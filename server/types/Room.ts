@@ -59,6 +59,7 @@ export interface Room {
     settings: LobbySettings
     passwordHash: string | null
     createdAt: number
+    bannedIds: string[]
 }
 
 export type Games = Map<string, Room>

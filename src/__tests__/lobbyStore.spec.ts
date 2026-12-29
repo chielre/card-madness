@@ -15,7 +15,7 @@ const fakeSocket = {
     })),
 }
 const conn = reactive({
-    socketId: 'me' as string | null,
+    playerId: 'me' as string | null,
     isConnected: true,
     getSocketSafe: () => fakeSocket,
     ensureSocket: vi.fn(async () => fakeSocket),
@@ -51,7 +51,7 @@ describe('LobbyStore', () => {
         fakeSocket.ackResponse = undefined
         conn.emitWithAck.mockReset()
         conn.emitWithAck.mockResolvedValue({})
-        conn.socketId = 'me'
+        conn.playerId = 'me'
         fakeSocket.id = 'me'
     })
 
@@ -173,10 +173,9 @@ describe('LobbyStore', () => {
         lobby.clearPendingSwapCard()
         lobby.clearPendingCzarSelectedEntry()
         expect([lobby.pendingSelectedCards, lobby.pendingUnselectedCard, lobby.pendingSwapCard, lobby.pendingCzarSelectedEntry]).toEqual([null, null, null, null])
-        lobby.recordUnselectRejected()
         lobby.recordCardSwapped('p2')
         lobby.recordCardSwapped('')
-        expect([lobby.unselectRejectedTick, lobby.cardSwappedTick, lobby.lastSwappedPlayerId]).toEqual([1, 1, 'p2'])
+        expect([lobby.cardSwappedTick, lobby.lastSwappedPlayerId]).toEqual([1, 'p2'])
     })
 
     it('record selected / unselected / locked upserts round entries', () => {
@@ -251,10 +250,10 @@ describe('LobbyStore', () => {
 
         lobby.submitCzarRatingVote('up')
         expect(lobby.czarRating.myVote).toBe('up')
-        expect(fakeSocket.emit).toHaveBeenCalledWith('czar:rating-vote', { lobbyId: '1', vote: 'up' })
+        expect(conn.emitWithAck).toHaveBeenCalledWith('czar:rating-vote', { lobbyId: '1', vote: 'up' })
         expect(lobby.hasRated).toBe(true)
         lobby.submitCzarRatingVote('down')
-        expect(fakeSocket.emit).toHaveBeenCalledTimes(1)
+        expect(conn.emitWithAck).toHaveBeenCalledTimes(1)
 
         lobby.recordCzarRatingVote({ playerId: 'me', vote: 'up', up: 1, down: 1 })
         expect(lobby.czarRating.myVote).toBe('up')
@@ -329,18 +328,51 @@ describe('LobbyStore', () => {
         expect(lobby.selectedPacks).toEqual(['cm_nsfw'])
     })
 
+    it('a refused action resyncs with the server state', async () => {
+        const lobby = useLobbyStore()
+        const state = (entries: any[], extra = {}) => ({
+            lobbyId: '7', host: 'me', phase: 'board', players: players(), currentRound: { ...round(), playerSelectedCards: entries },
+            currentRoundNumber: 1, ...extra,
+        })
+        lobby.applyServerState(state([]) as any)
+
+        conn.emitWithAck.mockResolvedValueOnce(state([]))
+        await lobby.resyncOnError(Promise.resolve({ error: 'rate_limited' }))
+        expect(conn.emitWithAck).toHaveBeenLastCalledWith('room:state', { lobbyId: '7' })
+        expect([lobby.ownSelectionConfirmedTick, lobby.ownSelectionMissingTick]).toEqual([0, 1])
+
+        conn.emitWithAck.mockResolvedValueOnce(state([{ playerId: 'me', cards: [], locked: true }], { currentRoundNumber: 2 }))
+        const started = lobby.roundStartedTick
+        await lobby.resyncOnError(Promise.reject(new Error('timeout')))
+        expect([lobby.ownSelectionConfirmedTick, lobby.roundStartedTick]).toEqual([1, started + 1])
+
+        conn.emitWithAck.mockClear()
+        await lobby.resyncOnError(Promise.resolve({ ok: true }))
+        expect(conn.emitWithAck).not.toHaveBeenCalled()
+
+        await lobby.requestNextRound()
+        await lobby.returnToLobby()
+        expect(conn.emitWithAck.mock.calls.map((c) => c[0])).toEqual(['round:next', 'room:phase-set'])
+    })
+
+    it('a refused rating vote can be cast again', async () => {
+        const lobby = useLobbyStore()
+        lobby.applyServerState({ lobbyId: '1', host: 'p2', phase: 'czar-result', players: players() as any, selectedPacks: [], currentRound: round() })
+        lobby.startCzarRating({ durationMs: 1000, expiresAt: 5 })
+        conn.emitWithAck.mockResolvedValueOnce({ error: 'rate_limited' })
+        lobby.submitCzarRatingVote('up')
+        await vi.waitFor(() => expect(lobby.czarRating.myVote).toBeNull())
+    })
+
     it('fire-and-forget emits', async () => {
         const lobby = useLobbyStore()
         lobby.lobbyId = '7'
-        await lobby.returnToLobby()
-        await lobby.requestNextRound()
-        await lobby.setServerPhase('czar')
         await lobby.spawnBot()
         lobby.sendCzarCursor({ x: 0.5, y: 0.25 }, false)
         await lobby.setPlayerLanguage('7', 'en')
         const events = fakeSocket.emit.mock.calls.map((c) => c[0])
-        expect(events).toEqual(['room:phase-set', 'round:next', 'room:phase-set', 'dev:spawn-bot', 'czar:cursor-update', 'player:language'])
-        expect(fakeSocket.emit.mock.calls[4][1]).toEqual({ lobbyId: '7', x: 0.5, y: 0.25, visible: false })
+        expect(events).toEqual(['dev:spawn-bot', 'czar:cursor-update', 'player:language'])
+        expect(fakeSocket.emit.mock.calls[1][1]).toEqual({ lobbyId: '7', x: 0.5, y: 0.25, visible: false })
     })
 
     it('keeps the own hand when the server leaves white_cards out (K3)', () => {

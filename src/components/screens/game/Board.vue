@@ -5,6 +5,7 @@ import { Sortable } from "@shopify/draggable"
 
 import { resolveBlackCard } from "@/utils/cards"
 import { clamp } from "@/utils/math"
+import { serverNow } from "@/utils/serverClock"
 import { cssAttr } from "@/utils/dom"
 import { getAnswerTextsFromHtml, useBlackCardTypewriter } from "@/composables/useBlackCardTypewriter"
 
@@ -214,8 +215,7 @@ function findOwnCardEl(card: { pack: string; card_id: number | string }): HTMLEl
         ?? (handRef.value?.querySelector(sel) as HTMLElement | null)
 }
 
-function handleUnselectRejected(tick: number) {
-    if (!tick) return
+function restoreOwnSelection() {
     if (lobby.phase !== "board") return
     const currentId = currentPlayerId.value
     if (!currentId || !playRef.value) return
@@ -237,6 +237,20 @@ function handleUnselectRejected(tick: number) {
     syncPlaySlotState()
 
     if (entry?.locked) clearPendingSelection(currentId)
+}
+
+function returnOwnSelection() {
+    if (lastEmittedSetKey === null || !handRef.value) return
+    slotEls().forEach((slot) => {
+        const el = slotCardEl(slot) as HTMLElement | null
+        if (!el) return
+        setCardPlacement(el, false)
+        handRef.value!.appendChild(el)
+    })
+    lastEmittedSetKey = null
+    lastEmittedCards = []
+    syncPlaySlotState()
+    if (currentPlayerId.value) clearPendingSelection(currentPlayerId.value)
 }
 
 function onCzarRevealReady(ready: boolean) {
@@ -569,7 +583,7 @@ function handleSelectedCardAnim(tick: number) {
             if (!staleSelfEcho) {
                 const durationMs = lobby.selectionLockDurationMs || CARD_LOCK_WINDOW_MS
                 const expiresAt = lobby.selectionLockExpiresAt
-                const remainingMs = expiresAt ? Math.max(0, expiresAt - Date.now()) : durationMs
+                const remainingMs = expiresAt ? Math.max(0, expiresAt - serverNow()) : durationMs
                 startPendingSelection(playerId, remainingMs, durationMs)
             }
         }
@@ -584,7 +598,7 @@ function handleSelectionLockBoost(tick: number) {
     if (isCardLocked(payload.playerId)) return
     if (payload.playerId === currentPlayerId.value && lastEmittedSetKey === null) return
     const remainingMs = payload.selectionLockExpiresAt
-        ? Math.max(0, payload.selectionLockExpiresAt - Date.now())
+        ? Math.max(0, payload.selectionLockExpiresAt - serverNow())
         : Math.max(0, payload.selectionLockDurationMs ?? 0)
     if (remainingMs <= 0) return
     refreshPendingSelection(payload.playerId, remainingMs)
@@ -605,11 +619,13 @@ watch(() => lobby.roundStartedTick, handleRoundStarted)
 watch(() => lobby.phase, handlePhaseChange)
 watch(() => lobby.selectedCardAnimTick, handleSelectedCardAnim)
 watch(() => lobby.selectionLockBoostTick, handleSelectionLockBoost)
-watch(() => lobby.unselectRejectedTick, handleUnselectRejected)
+watch(() => lobby.ownSelectionConfirmedTick, () => nextTick(restoreOwnSelection))
+watch(() => lobby.ownSelectionMissingTick, () => nextTick(returnOwnSelection))
 
 
 onMounted(() => {
     if (!handRef.value || !playRef.value) return
+    if (lobby.ownSelection) nextTick(restoreOwnSelection)
 
     handRef.value.addEventListener("pointerdown", onPointerDown, true)
     playRef.value.addEventListener("pointerdown", onPointerDown, true)

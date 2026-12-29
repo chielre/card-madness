@@ -5,7 +5,7 @@ The game server for **Card Madness**, a mad HTML5 multiplayer card game based on
 The server is the single source of truth. The Vue client (repo root, `src/`) only sends what a player wants to do and renders whatever the server broadcasts back.
 
 > [!NOTE]
-> There is no database. Restarting the server drops every lobby.
+> There is no database. Lobbies are saved to one JSON file (`STATE_FILE`) every 2 seconds and restored at start, so running games survive a restart. After a hard crash up to about 2 seconds of play can be lost. Run one server process per file.
 
 ## Requirements
 
@@ -76,11 +76,15 @@ The server reads the **shared `.env` in the repo root** (`dotenv.config({ path: 
 | `PACKS_DIR` | `packs` | Pack folder, relative to the repo root or absolute |
 | `COMMUNITY_PACKS_UPDATE_ON_SERVER_START` | `0` | Run `scripts/install-packs.mjs` before the server starts |
 | `COMMUNITY_PACKS_*` (others) | see `.env.example` | Filters for the pack download script (NSFW, only `cm_*`, deprecated, clean dir) |
+| `STATE_FILE` | `server/data/lobbies.json` | Where lobbies are saved (relative to the repo root or absolute). `off` = don't save. Files older than 15 minutes are ignored |
+| `TRUST_PROXY` | `0` | `1` = take the client IP from the last `X-Forwarded-For` entry. Set it **only** behind your own reverse proxy; without it the per-IP guess limit can't tell players behind that proxy apart |
+| `DISCONNECT_GRACE_MS` | `30000` | How long a dropped player keeps the seat |
+| `RESTORE_GRACE_MS` | `60000` | The same, after a server restart |
 | `METRICS_ENABLED` | `0` | Start a Prometheus endpoint |
 | `METRICS_HOST` / `METRICS_PORT` | `127.0.0.1` / `9100` | Where `/metrics` is served |
 | `CONSOLE_INTERVAL` | `1000` | Dashboard refresh in ms (only on a terminal) |
 
-Hard limits live in `config/limits.ts`: 2000 lobbies, 20 events/s per socket (burst 40), 60 czar-cursor updates/s, 1 password attempt/s per socket (burst 5), at most 100 lobbies in `room:list`. A socket is in one lobby at a time. Players per lobby is the `maxPlayers` lobby setting (3–15, default 10).
+Hard limits live in `config/limits.ts`: 2000 lobbies, 20 events/s per socket (burst 40), 60 czar-cursor updates/s, 1 password attempt/s per socket (burst 5), per IP 20 wrong lobby codes or passwords (one more every 5 s), at most 100 lobbies in `room:list`. A player is in one lobby at a time. Players per lobby is the `maxPlayers` lobby setting (3–15, default 10).
 
 ## Lobby visibility
 
@@ -89,6 +93,12 @@ The `visibility` lobby setting is `private` (default), `public` or `password`:
 - `private`: only joinable with the link or code, never listed.
 - `public`: listed in `room:list`, anyone may join (only `maxPlayers` applies).
 - `password`: listed, joining needs the host's password (also via link/code). The host sends it with `room:settings-update` (`password` next to `settings`); the server stores only a scrypt hash on the lobby and never sends it back. Switching away from `password` drops the hash. Setting `password` without a password gives `password_required`.
+
+## Sessions
+
+The client sends `auth: { token, device }` when it connects (32–128 characters each, random, secret). The player id is a hash of `token`, so a player who reconnects with the same token gets the same seat, hand and points back. A second connection with the same token replaces the first. Without a token the socket id is the player id and a disconnect removes the player at once.
+
+A kicked player can't rejoin that lobby with the same token or the same `device`. Someone who clears the browser data or uses another browser can.
 
 ## Card packs
 
@@ -120,6 +130,7 @@ server/
 │   ├── registerHandlers.ts    # wires all handlers + disconnect
 │   ├── safeHandler.ts         # `on(event, handler)`: payload/ack normalising, rate limit, try/catch
 │   ├── validate.ts            # payload guards (lobby id, cards, names, packs, phases, …)
+│   ├── session.handlers.ts    # session:hello (own id, server clock, pack versions)
 │   ├── room.handlers.ts       # create / join / exists / state / leave / kick / settings / phase-set
 │   ├── player.handlers.ts     # ready, language, play / unplay / swap cards, lock boost, czar cursor
 │   ├── round.handlers.ts      # czar pick, rating vote, next turn
@@ -131,6 +142,8 @@ server/
 │   ├── phaseService.ts        # transitionPhase(): the only way to change phase
 │   ├── phaseFlowService.ts    # turn orchestration: start, turns, czar pick, selections, timers
 │   ├── lobbyService.ts        # removing players (leave/kick/disconnect) + keeping the game going
+│   ├── sessionService.ts      # player id from the session token, seat kept after a disconnect
+│   ├── persistenceService.ts  # saving and restoring lobbies
 │   ├── czarRatingService.ts   # audience thumbs up/down after a czar pick
 │   ├── botService.ts          # bot players (dev)
 │   ├── PackService.ts         # pack update on start
@@ -171,13 +184,14 @@ All payloads are objects that include `lobbyId` (a 5-digit string). Events with 
 
 | Event | Payload | Ack |
 |-------|---------|-----|
+| `session:hello` | `{}` | `{ ok, playerId, serverTime, lobbyId, packs }` (`packs`: version hash per pack) |
 | `room:create` | `{ hostName, language, settings?, password? }` (leaves any other lobby; `password` is needed for `visibility: 'password'`, otherwise the lobby becomes `private`) | `{ lobbyId, phase, host, selectedPacks, settings }` |
 | `room:join` | `{ lobbyId, name, language, password? }` (`password_required` / `wrong_password` for password lobbies, `lobby_full` at `maxPlayers`) | full state snapshot (`players` without other hands, `myCards`/`hand`, `config.points`) |
 | `room:exists` | `{ lobbyId }` | `{ ok, phase, joinable, keepLobbyOpen, playerCount, maxPlayers, passwordRequired }` (for the Join page) |
 | `room:list` | `{}` | `{ lobbies: [{ lobbyId, visibility, phase, started, joinable, playerCount, maxPlayers, packs, language }] }`: public and password lobbies, not started first, no player names |
 | `room:state` | `{ lobbyId }` (members only) | full state snapshot |
 | `room:leave` | `{ lobbyId }` | `{ ok }` |
-| `room:kick` | `{ lobbyId, playerId }` (host only) | `{ ok }` |
+| `room:kick` | `{ lobbyId, playerId }` (host only) | `{ ok }`; the player gets `kicked` when joining again |
 | `room:settings-update` | `{ lobbyId, settings, password? }` (host, lobby phase; `password_required`, `password_too_long`) | `{ ok, settings }` |
 | `room:phase-set` | `{ lobbyId, phase, durationMs?, nextPhase? }` (host; `board`/`czar` only with `STAGE=development`) | full state snapshot |
 | `packs:update` | `{ lobbyId, packs: string[] }` (host, lobby phase, installed packs) | `{ ok, packs }` |

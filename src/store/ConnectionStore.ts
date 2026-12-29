@@ -1,14 +1,30 @@
 import { defineStore } from 'pinia'
+import type { Socket } from 'socket.io-client'
 import { connectSocket, getSocket } from '@/ws/socket'
 import { i18n } from '@/i18n'
+import { syncServerClock } from '@/utils/serverClock'
+import { findOutdatedPacks } from '@/utils/packVersions'
+
+type Hello = {
+    error?: string
+    playerId?: string
+    serverTime?: number
+    lobbyId?: string | null
+    packs?: Record<string, string>
+}
 
 let connecting: Promise<void> | null = null
+let boundSocket: Socket | null = null
 
 export const useConnectionStore = defineStore('connection', {
     state: () => ({
         isConnecting: false,
         isConnected: false,
-        socketId: null as string | null,
+        isReconnecting: false,
+        reconnectTick: 0,
+        playerId: null as string | null,
+        sessionLobbyId: null as string | null,
+        outdatedPacks: [] as string[],
         error: null as string | null,
     }),
 
@@ -23,32 +39,12 @@ export const useConnectionStore = defineStore('connection', {
             connecting = (async () => {
                 try {
                     const socket = await connectSocket()
-
-                    this.isConnected = true
-                    this.socketId = socket.id ?? null
-                    this.error = null
-
-                    socket.on('disconnect', () => {
-                        this.isConnected = false
-                        this.socketId = null
-                    })
-
-                    socket.on('connect', () => {
-                        this.isConnected = true
-                        this.socketId = socket.id ?? null
-                        this.error = null
-                    })
-
-                    socket.on('connect_error', (err: Error) => {
-                        this.error = err.message
-                        this.isConnected = false
-                        this.socketId = null
-                    })
+                    this.bindLifecycle(socket)
+                    await this.openSession(socket)
                 } catch (e: unknown) {
                     this.error =
                         e instanceof Error ? e.message : i18n.global.t('error_no_connection')
-                    this.isConnected = false
-                    this.socketId = null
+                    this.dropSession()
                 } finally {
                     this.isConnecting = false
                     connecting = null
@@ -58,16 +54,57 @@ export const useConnectionStore = defineStore('connection', {
             return connecting
         },
 
+        bindLifecycle(socket: Socket) {
+            if (boundSocket === socket) return
+            boundSocket = socket
+
+            socket.on('disconnect', () => {
+                this.isConnected = false
+                if (socket.active) this.isReconnecting = true
+                else this.dropSession()
+            })
+            socket.on('connect', async () => {
+                await this.openSession(socket)
+                if (this.isConnected) this.reconnectTick += 1
+            })
+            socket.on('connect_error', (err: Error) => {
+                this.error = err.message
+                if (!socket.active) this.dropSession()
+            })
+            socket.io.on('reconnect_failed', () => this.dropSession())
+        },
+
+        async openSession(socket: Socket) {
+            const sentAt = Date.now()
+            const hello: Hello = await socket.timeout(5000).emitWithAck('session:hello', {}).catch(() => ({}))
+            if (!socket.connected) {
+                if (!socket.active) this.dropSession()
+                else this.isReconnecting = true
+                return
+            }
+
+            if (typeof hello.serverTime === 'number') syncServerClock(hello.serverTime, sentAt, Date.now())
+            this.playerId = hello.playerId ?? socket.id ?? null
+            this.sessionLobbyId = hello.lobbyId ?? null
+            this.outdatedPacks = findOutdatedPacks(hello.packs ?? {})
+            this.isConnected = true
+            this.isReconnecting = false
+            this.error = null
+        },
+
+        dropSession() {
+            this.isConnected = false
+            this.isReconnecting = false
+            this.playerId = null
+        },
+
         async ensureSocket() {
-            if (!this.isConnected) {
+            if (!this.isConnected && !this.isReconnecting) {
                 await this.connect()
             }
 
             const socket = getSocket()
             if (!socket) throw new Error(i18n.global.t('error_socket_unavailable'))
-
-            this.socketId = socket.id ?? this.socketId
-
             return socket
         },
 

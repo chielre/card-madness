@@ -8,6 +8,7 @@ import ThumbDown from "vue-material-design-icons/ThumbDown.vue"
 
 import { resolveWhiteCards } from "@/utils/cards"
 import { useI18n } from "vue-i18n"
+import { serverNow } from "@/utils/serverClock"
 import { useLobbyStore } from "@/store/LobbyStore"
 import { getRoundPointDelta as getRoundPointDeltaFor } from "@/utils/scoring"
 import { makeRefSetter } from "@/utils/dom"
@@ -827,10 +828,10 @@ function startRatingCountdown() {
   const fill = ratingBarFillRef.value
   if (!fill) return
   const durationMs = lobby.czarRating.durationMs || 30000
-  const expiresAt = lobby.czarRating.expiresAt || (Date.now() + durationMs)
+  const expiresAt = lobby.czarRating.expiresAt || (serverNow() + durationMs)
 
   const step = () => {
-    const remaining = Math.max(0, expiresAt - Date.now())
+    const remaining = Math.max(0, expiresAt - serverNow())
     const pct = Math.max(0, Math.min(1, remaining / durationMs))
     fill.style.width = `${pct * 100}%`
     if (remaining > 0 && ratingUiVisible.value && !lobby.czarRating.resolved) {

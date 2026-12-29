@@ -16,7 +16,7 @@ export const removePlayerFromLobby = ({ io, games, socketRooms, lobbyId, playerI
 
     clearSelectionLockTimer({ lobbyId, playerId })
     trackLeave(socketRooms, playerId, lobbyId)
-    io.sockets.sockets.get(playerId)?.leave(lobbyId)
+    io.in(playerId).socketsLeave(lobbyId)
 
     if (res.deleted) {
         clearLobbyTimers(lobbyId)
@@ -44,10 +44,10 @@ export const removePlayerFromLobby = ({ io, games, socketRooms, lobbyId, playerI
     return res
 }
 
-export const leaveOtherLobbies = ({ io, games, socketRooms, socketId, keepLobbyId = null }: {
-    io: any, games: Games, socketRooms: Map<string, Set<string>>, socketId: string, keepLobbyId?: string | null
+export const leaveOtherLobbies = ({ io, games, socketRooms, playerId, keepLobbyId = null }: {
+    io: any, games: Games, socketRooms: Map<string, Set<string>>, playerId: string, keepLobbyId?: string | null
 }) => {
-    for (const lobbyId of [...(socketRooms.get(socketId) ?? [])]) {
-        if (lobbyId !== keepLobbyId) removePlayerFromLobby({ io, games, socketRooms, lobbyId, playerId: socketId })
+    for (const lobbyId of [...(socketRooms.get(playerId) ?? [])]) {
+        if (lobbyId !== keepLobbyId) removePlayerFromLobby({ io, games, socketRooms, lobbyId, playerId })
     }
 }

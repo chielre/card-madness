@@ -94,7 +94,7 @@ describe('DOM snapshots', () => {
         pinia = createPinia()
         setActivePinia(pinia)
         ;(i18n.global.locale as any).value = 'nl'
-        useConnectionStore().$patch({ isConnected: true, socketId: 'me' })
+        useConnectionStore().$patch({ isConnected: true, playerId: 'me' })
         vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['nl'])
     })
 

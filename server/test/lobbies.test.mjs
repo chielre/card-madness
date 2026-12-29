@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { startServer, client, ack, closeAll } from './helpers.mjs'
+import { startServer, client, ack, closeAll, sleep } from './helpers.mjs'
 
 test('lobby visibility, password and max players', async (t) => {
     const server = await startServer()
@@ -88,4 +88,46 @@ test('room:create can set a password lobby at once', async (t) => {
     const res = await ack(a, 'room:create', { hostName: 'A', settings: { visibility: 'password' }, password: 'pw' })
     assert.equal(res.settings.visibility, 'password')
     assert.equal((await ack(b, 'room:join', { lobbyId: res.lobbyId, name: 'B', password: 'pw' })).lobbyId, res.lobbyId)
+})
+
+test('a connection that drops while the password is hashed leaves no lobby behind', async (t) => {
+    const server = await startServer({ env: { DISCONNECT_GRACE_MS: '100' } })
+    t.after(() => server.stop())
+    const settings = { visibility: 'password' }
+    for (let i = 0; i < 5; i++) {
+        const s = await client(server.url, i % 2 ? { auth: { token: `tab-${i}`.padEnd(40, '-') } } : {})
+        s.emit('room:create', { hostName: 'Ghost', settings, password: 'hunter2' })
+        await sleep(5)
+        s.close()
+    }
+    const host = await client(server.url)
+    t.after(() => closeAll(host))
+    const { lobbyId } = await ack(host, 'room:create', { hostName: 'A', settings, password: 'hunter2' })
+    const guest = await client(server.url)
+    guest.emit('room:join', { lobbyId, name: 'B', password: 'hunter2' })
+    await sleep(5)
+    guest.close()
+    await sleep(1000)
+    const { lobbies } = await ack(host, 'room:list', {})
+    assert.deepEqual(lobbies.map((l) => [l.lobbyId, l.playerCount]), [[lobbyId, 1]])
+})
+
+test('guessing passwords is limited per IP, over several connections', async (t) => {
+    const server = await startServer({ env: { TRUST_PROXY: '1' } })
+    t.after(() => server.stop())
+    const from = (ip) => client(server.url, { extraHeaders: { 'x-forwarded-for': ip } })
+    const host = await from('10.0.0.9')
+    const { lobbyId } = await ack(host, 'room:create', { hostName: 'A', settings: { visibility: 'password' }, password: 'hunter2' })
+    const errors = []
+    for (let i = 0; i < 6; i++) {
+        const s = await from('10.0.0.1')
+        assert.equal((await ack(s, 'room:join', { lobbyId, name: 'X' })).error, i < 5 ? 'password_required' : 'rate_limited')
+        for (let j = 0; j < 4; j++) errors.push((await ack(s, 'room:join', { lobbyId, name: 'X', password: `guess${i}${j}` })).error)
+        s.close()
+    }
+    assert.ok(errors.filter((e) => e === 'wrong_password').length <= 21)
+    assert.equal(errors.at(-1), 'rate_limited')
+    const guest = await from('10.0.0.2')
+    t.after(() => closeAll(host, guest))
+    assert.equal((await ack(guest, 'room:join', { lobbyId, name: 'B', password: 'hunter2' })).lobbyId, lobbyId)
 })

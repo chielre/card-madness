@@ -116,14 +116,22 @@ const getBoardContext = (games: Games, lobbyId: string, playerId: string) => {
 const withoutUnprotectedPassword = (settings: Room['settings'], passwordHash: string | null) =>
     settings.visibility === 'password' && !passwordHash ? { ...settings, visibility: 'private' as const } : settings
 
-export const createGame = ({ games, hostId, hostName, language, settings, passwordHash = null }: {
-    games: Games, hostId: string, hostName: string, language?: unknown, settings?: unknown, passwordHash?: string | null
+export const banPlayer = (game: Room, playerId: string) => {
+    const deviceId = findPlayer(game, playerId)?.deviceId
+    game.bannedIds.push(playerId, ...(deviceId ? [deviceId] : []))
+}
+
+export const isBanned = (game: Room, { id, deviceId }: { id: string, deviceId?: string }) =>
+    game.bannedIds.includes(id) || (!!deviceId && game.bannedIds.includes(deviceId))
+
+export const createGame = ({ games, hostId, hostName, language, settings, passwordHash = null, deviceId }: {
+    games: Games, hostId: string, hostName: string, language?: unknown, settings?: unknown, passwordHash?: string | null, deviceId?: string
 }) => {
     if (games.size >= MAX_LOBBIES) return { error: 'server_full' }
     const lobbyId = createUniqueLobbyCode(games)
     if (!lobbyId) return { error: 'server_full' }
 
-    const host = newPlayer({ id: hostId, name: hostName, language: language as string })
+    const host = newPlayer({ id: hostId, name: hostName, language: language as string, deviceId })
     const normalized = normalizeLobbySettings(settings as any)
     const game: Room = {
         lobbyId,
@@ -139,6 +147,7 @@ export const createGame = ({ games, hostId, hostName, language, settings, passwo
         settings: withoutUnprotectedPassword(normalized, passwordHash),
         passwordHash: normalized.visibility === 'password' ? passwordHash : null,
         createdAt: Date.now(),
+        bannedIds: [],
     }
     games.set(lobbyId, game)
     return { game }

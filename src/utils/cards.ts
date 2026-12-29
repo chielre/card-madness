@@ -51,6 +51,11 @@ function buildCardsByLanguage() {
     }
 }
 
+export function getCardsByLanguage() {
+    buildCardsByLanguage()
+    return cardsByLanguage
+}
+
 const cardsByPackCache = new Map<string, Record<string, CardPackRaw>>()
 
 function getCardsByPack(language = DEFAULT_LANGUAGE): Record<string, CardPackRaw> {

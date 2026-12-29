@@ -1,8 +1,10 @@
 import {
+    banPlayer,
     createGame,
     findPlayer,
     getListedLobbies,
     givePlayerHand,
+    isBanned,
     isPasswordProtected,
     joinGame,
     updateLobbySettings,
@@ -23,21 +25,32 @@ import { isDevStage } from '../utils/env.js'
 import { selectionLockTimers } from '../state/store.js'
 import { buildLobbySnapshot, lobbyListEntry, publicPlayer } from './emitters.js'
 import { INVALID, isId, isLobbyId, isOptionalDuration, isPhase, isPlainObject, parseName } from './validate.js'
-import { createTokenBucket } from './safeHandler.js'
+import { createKeyedBuckets, createTokenBucket } from '../utils/tokenBucket.js'
+import type { Room } from '../types/Room.js'
 import type { HandlerCtx } from './registerHandlers.js'
 
-export const registerRoomHandlers = ({ io, socket, on, games, socketRooms }: HandlerCtx) => {
+const guesses = createKeyedBuckets(RATE_LIMITS.guess)
+
+export const registerRoomHandlers = ({ io, socket, playerId, on, games, socketRooms }: HandlerCtx) => {
     const passwordAttempt = createTokenBucket(RATE_LIMITS.password)
 
     const memberLobby = (lobbyId: unknown) => {
         if (!isLobbyId(lobbyId)) return null
         const game = games.get(lobbyId)
-        return game && findPlayer(game, socket.id) ? game : null
+        return game && findPlayer(game, playerId) ? game : null
+    }
+
+    const lookupLobby = (lobbyId: string): Room | { error: string } => {
+        if (!guesses.take(socket.data.ip)) return { error: 'rate_limited' }
+        const game = games.get(lobbyId)
+        if (!game) return { error: 'not_found' }
+        guesses.refund(socket.data.ip)
+        return game
     }
 
     const enterRoom = (lobbyId: string) => {
         socket.join(lobbyId)
-        trackJoin(socketRooms, socket.id, lobbyId)
+        trackJoin(socketRooms, playerId, lobbyId)
     }
 
     on('room:create', async ({ hostName, language, settings, password }, reply) => {
@@ -46,8 +59,18 @@ export const registerRoomHandlers = ({ io, socket, on, games, socketRooms }: Han
         const hashed = await hashLobbyPassword(password)
         if ('error' in hashed) return reply(hashed)
 
-        leaveOtherLobbies({ io, games, socketRooms, socketId: socket.id })
-        const res = createGame({ games, hostId: socket.id, hostName: parsed.name, language, settings, passwordHash: hashed.passwordHash })
+        if (!socket.connected) return
+
+        leaveOtherLobbies({ io, games, socketRooms, playerId })
+        const res = createGame({
+            games,
+            hostId: playerId,
+            hostName: parsed.name,
+            language,
+            settings,
+            passwordHash: hashed.passwordHash,
+            deviceId: socket.data.deviceId,
+        })
         if ('error' in res) return reply(res)
         const { game } = res
 
@@ -66,37 +89,42 @@ export const registerRoomHandlers = ({ io, socket, on, games, socketRooms }: Han
         const parsed = parseName(name)
         if ('error' in parsed) return reply(parsed)
 
-        let existing = games.get(lobbyId)
-        if (!existing) return reply({ error: 'not_found' })
-        if (findPlayer(existing, socket.id)) return reply(buildLobbySnapshot(existing, socket.id))
+        const banned = (game: Room) => isBanned(game, { id: playerId, deviceId: socket.data.deviceId })
+        let existing = lookupLobby(lobbyId)
+        if ('error' in existing) return reply(existing)
+        if (findPlayer(existing, playerId)) return reply(buildLobbySnapshot(existing, playerId))
+        if (banned(existing)) return reply({ error: 'kicked' })
         if (isPasswordProtected(existing)) {
-            if (!passwordAttempt()) return reply({ error: 'rate_limited' })
+            if (!passwordAttempt.take() || !guesses.take(socket.data.ip)) return reply({ error: 'rate_limited' })
             const access = await checkLobbyPassword(existing, password)
+            if (!('error' in access) || access.error === 'password_required') guesses.refund(socket.data.ip)
             if ('error' in access) return reply(access)
+            if (!socket.connected) return
             existing = games.get(lobbyId)
             if (!existing) return reply({ error: 'not_found' })
+            if (banned(existing)) return reply({ error: 'kicked' })
         }
         if (!existing.settings.keepLobbyOpen && existing.phase !== 'lobby') return reply({ error: 'lobby_closed' })
 
-        leaveOtherLobbies({ io, games, socketRooms, socketId: socket.id, keepLobbyId: lobbyId })
-        const res = joinGame({ games, lobbyId, player: { id: socket.id, name: parsed.name, language } })
+        leaveOtherLobbies({ io, games, socketRooms, playerId, keepLobbyId: lobbyId })
+        const res = joinGame({ games, lobbyId, player: { id: playerId, name: parsed.name, language, deviceId: socket.data.deviceId } })
         if ('error' in res) return reply(res)
         const { game, player } = res
 
         if (!['lobby', 'starting'].includes(game.phase)) {
-            givePlayerHand({ games, lobbyId, playerId: socket.id })
+            givePlayerHand({ games, lobbyId, playerId })
             socket.emit('room:player-cards-updated', { cards: player.white_cards })
         }
 
         enterRoom(lobbyId)
         socket.to(lobbyId).emit('room:player-joined', publicPlayer(player))
-        reply(buildLobbySnapshot(game, socket.id))
+        reply(buildLobbySnapshot(game, playerId))
 
         const round = game.rounds?.[game.currentRound]
-        selectionLockTimers.get(lobbyId)?.forEach((info, playerId) => {
-            if (!round?.playerSelectedCards?.some((entry) => entry.playerId === playerId)) return
+        selectionLockTimers.get(lobbyId)?.forEach((info, selectorId) => {
+            if (!round?.playerSelectedCards?.some((entry) => entry.playerId === selectorId)) return
             socket.emit('board:player-card-selected', {
-                playerId,
+                playerId: selectorId,
                 selectionLockDurationMs: info.durationMs,
                 selectionLockExpiresAt: info.expiresAt,
                 sync: true,
@@ -106,8 +134,8 @@ export const registerRoomHandlers = ({ io, socket, on, games, socketRooms }: Han
 
     on('room:exists', ({ lobbyId }, reply) => {
         if (!isLobbyId(lobbyId)) return reply(INVALID)
-        const game = games.get(lobbyId)
-        if (!game) return reply({ error: 'not_found' })
+        const game = lookupLobby(lobbyId)
+        if ('error' in game) return reply(game)
         reply({
             ok: true,
             phase: game.phase,
@@ -127,25 +155,26 @@ export const registerRoomHandlers = ({ io, socket, on, games, socketRooms }: Han
         if (!isLobbyId(lobbyId)) return reply(INVALID)
         const game = memberLobby(lobbyId)
         if (!game) return reply({ error: 'not_found' })
-        reply(buildLobbySnapshot(game, socket.id))
+        reply(buildLobbySnapshot(game, playerId))
     })
 
     on('room:leave', ({ lobbyId }, reply) => {
         if (!isLobbyId(lobbyId)) return reply(INVALID)
         if (!memberLobby(lobbyId)) return reply({ error: 'not_found' })
-        removePlayerFromLobby({ io, games, socketRooms, lobbyId, playerId: socket.id })
+        removePlayerFromLobby({ io, games, socketRooms, lobbyId, playerId })
         reply({ ok: true })
     })
 
-    on('room:kick', ({ lobbyId, playerId }, reply) => {
-        if (!isLobbyId(lobbyId) || !isId(playerId)) return reply(INVALID)
+    on('room:kick', ({ lobbyId, playerId: targetId }, reply) => {
+        if (!isLobbyId(lobbyId) || !isId(targetId)) return reply(INVALID)
         const game = games.get(lobbyId)
         if (!game) return reply({ error: 'not_found' })
-        if (game.host !== socket.id) return reply({ error: 'not_host' })
-        if (playerId === game.host || !findPlayer(game, playerId)) return reply({ error: 'invalid_player' })
+        if (game.host !== playerId) return reply({ error: 'not_host' })
+        if (targetId === game.host || !findPlayer(game, targetId)) return reply({ error: 'invalid_player' })
 
-        removePlayerFromLobby({ io, games, socketRooms, lobbyId, playerId })
-        io.to(playerId).emit('room:kicked', { lobbyId })
+        banPlayer(game, targetId)
+        removePlayerFromLobby({ io, games, socketRooms, lobbyId, playerId: targetId })
+        io.to(targetId).emit('room:kicked', { lobbyId })
         reply({ ok: true })
     })
 
@@ -154,7 +183,7 @@ export const registerRoomHandlers = ({ io, socket, on, games, socketRooms }: Han
         const canEdit = () => {
             const game = games.get(lobbyId)
             if (!game) return { error: 'not_found' }
-            if (game.host !== socket.id) return { error: 'not_host' }
+            if (game.host !== playerId) return { error: 'not_host' }
             if (game.phase !== 'lobby') return { error: 'invalid_phase' }
             return null
         }
@@ -176,14 +205,14 @@ export const registerRoomHandlers = ({ io, socket, on, games, socketRooms }: Han
         if (nextPhase !== undefined && nextPhase !== null && !isPhase(nextPhase)) return reply(INVALID)
         const game = games.get(lobbyId)
         if (!game) return reply({ error: 'not_found' })
-        if (game.host !== socket.id) return reply({ error: 'not_host' })
+        if (game.host !== playerId) return reply({ error: 'not_host' })
 
         const ctx = { io, games, lobbyId, durationMs: durationMs ?? undefined }
         const res = phase === 'board' || phase === 'czar'
             ? (phase === 'board' ? devJumpToBoard(ctx) : devJumpToCzar(ctx))
             : setPhaseWithTimer({ ...ctx, phase, nextPhase })
         if (res && 'error' in res) return reply(res)
-        reply(buildLobbySnapshot(game, socket.id))
+        reply(buildLobbySnapshot(game, playerId))
     })
 
     const devJumpToBoard = ({ io, games, lobbyId, durationMs }) => {
