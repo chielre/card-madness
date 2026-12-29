@@ -66,6 +66,7 @@ export type CzarSelection = {
     attempt: number
     maxAttempts: number
     status: 'voting' | 'tie' | 'decided'
+    lotteryStartsAt?: number
     votingOpensAt?: number
     votedIds: string[]
     votes?: Record<string, string>

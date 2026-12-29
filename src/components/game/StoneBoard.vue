@@ -39,7 +39,13 @@ const seatedPlayers = computed(() => {
 })
 
 const blackCardWidth = computed(() => (200 * props.blackCard) / props.unit)
-const layout = computed(() => layoutStone(seatedPlayers.value.length, answers.value, blackCardWidth.value))
+const hasOwnSeat = computed(() => seatedPlayers.value.some(({ id }) => id === lobby.currentPlayerId))
+/** The seat in front is always your own, so without one (as the czar) it stays plain stone. */
+const layout = computed(() => {
+    const free = hasOwnSeat.value ? 0 : 1
+    const { seats, ...rest } = layoutStone(seatedPlayers.value.length + free, answers.value, blackCardWidth.value)
+    return { ...rest, seats: seats.slice(free) }
+})
 
 const seatStyle = ({ angle, distance, cardWidth }: Seat) => ({
     '--seat-angle': `${angle}deg`,

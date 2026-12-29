@@ -9,6 +9,7 @@ import Tab from '@/components/ui/Tab.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import SettingRow from '@/components/ui/SettingRow.vue'
+import SubSettings from '@/components/ui/SubSettings.vue'
 import TextInput from '@/components/ui/TextInput.vue'
 import IconButton from '@/components/ui/IconButton.vue'
 import { useConnectionStore } from '@/store/ConnectionStore'
@@ -153,19 +154,23 @@ onBeforeUnmount(() => {
                         <SettingRow :title="$t('settings_lobby_open')" :description="$t('settings_lobby_open_description')">
                             <ToggleSwitch class="mt-1" name="lobby-open-setting" v-model="keepLobbyOpenToggle" :disabled="!canEditSettings" />
                         </SettingRow>
-                        <SettingRow :title="$t('settings_visibility')" :description="$t('settings_visibility_description')">
-                            <BaseSelect v-model="selectedVisibility" :options="visibilityOptions" :disabled="!canEditSettings" name="visibility-setting" />
-                        </SettingRow>
-                        <SettingRow v-if="showPasswordInput" :title="$t('settings_password')" :description="$t('settings_password_description')">
-                            <form class="flex flex-col gap-2 w-full" @submit.prevent="savePassword">
-                                <div class="flex items-center gap-2">
-                                    <TextInput v-model="passwordInput" size="sm" type="password" autocomplete="new-password" :maxlength="connection.rules?.limits.passwordMaxLength" :placeholder="$t('settings_password_placeholder')" />
-                                    <IconButton icon="ContentSave" size="sm" color="black" :label="$t('settings_password_save')" :disabled="!passwordInput" @click="savePassword" />
-                                </div>
-                                <p v-if="passwordError" class="text-red-600 text-sm font-bold">{{ passwordError }}</p>
-                                <p v-else-if="passwordSaved" class="text-green-700 text-sm font-bold">{{ $t('settings_password_saved') }}</p>
-                            </form>
-                        </SettingRow>
+                        <div>
+                            <SettingRow :title="$t('settings_visibility')" :description="$t('settings_visibility_description')">
+                                <BaseSelect v-model="selectedVisibility" :options="visibilityOptions" :disabled="!canEditSettings" name="visibility-setting" />
+                            </SettingRow>
+                            <SubSettings :open="showPasswordInput" :scroll-to="canEditSettings">
+                                <SettingRow :title="$t('settings_password')" :description="$t('settings_password_description')">
+                                    <form class="flex flex-col gap-2 w-full" @submit.prevent="savePassword">
+                                        <div class="flex items-center gap-2">
+                                            <TextInput v-model="passwordInput" size="sm" type="password" autocomplete="new-password" :maxlength="connection.rules?.limits.passwordMaxLength" :placeholder="$t('settings_password_placeholder')" />
+                                            <IconButton icon="ContentSave" size="sm" color="black" :label="$t('settings_password_save')" :disabled="!passwordInput" @click="savePassword" />
+                                        </div>
+                                        <p v-if="passwordError" class="text-red-600 text-sm font-bold">{{ passwordError }}</p>
+                                        <p v-else-if="passwordSaved" class="text-green-700 text-sm font-bold">{{ $t('settings_password_saved') }}</p>
+                                    </form>
+                                </SettingRow>
+                            </SubSettings>
+                        </div>
                         <SettingRow :title="$t('settings_max_players')" :description="$t('settings_max_players_description')">
                             <BaseSelect v-model="selectedMaxPlayers" :options="maxPlayersOptions" :disabled="!canEditSettings" name="max-players-setting" />
                         </SettingRow>
@@ -183,31 +188,43 @@ onBeforeUnmount(() => {
                         <SettingRow :title="$t('settings_round_count')" :description="$t('settings_round_count_description')">
                             <BaseSelect v-model="selectedRoundCount" :options="roundCountOptions" :disabled="!canEditSettings" name="round-count-setting" />
                         </SettingRow>
-                        <SettingRow :title="$t('settings_czar_selection')" :description="$t('settings_czar_selection_description')">
-                            <BaseSelect v-model="selectedCzarSelectionMode" :options="czarSelectionModeOptions" :disabled="!canEditSettings" name="czar-selection-setting" />
-                            <p v-if="isCzarSelectionOn && !hasCzarQuestions" class="text-red-600 text-sm font-bold">{{ $t('settings_czar_selection_no_questions') }}</p>
-                        </SettingRow>
-                        <SettingRow v-if="isCzarSelectionOn" :title="$t('settings_czar_vote_time')" :description="$t('settings_czar_vote_time_description')">
-                            <BaseSelect v-model="selectedCzarVoteTimeMs" :options="czarVoteTimeOptions" :disabled="!canEditSettings" name="czar-vote-time-setting" />
-                        </SettingRow>
+                        <div>
+                            <SettingRow :title="$t('settings_czar_selection')" :description="$t('settings_czar_selection_description')">
+                                <BaseSelect v-model="selectedCzarSelectionMode" :options="czarSelectionModeOptions" :disabled="!canEditSettings" name="czar-selection-setting" />
+                                <p v-if="isCzarSelectionOn && !hasCzarQuestions" class="text-red-600 text-sm font-bold">{{ $t('settings_czar_selection_no_questions') }}</p>
+                            </SettingRow>
+                            <SubSettings :open="isCzarSelectionOn" :scroll-to="canEditSettings">
+                                <SettingRow :title="$t('settings_czar_vote_time')" :description="$t('settings_czar_vote_time_description')">
+                                    <BaseSelect v-model="selectedCzarVoteTimeMs" :options="czarVoteTimeOptions" :disabled="!canEditSettings" name="czar-vote-time-setting" />
+                                </SettingRow>
+                            </SubSettings>
+                        </div>
                         <SettingRow :title="$t('settings_selection_lock_time')" :description="$t('settings_selection_lock_time_description')">
                             <BaseSelect v-model="selectedSelectionLockTimeMs" :options="selectionLockTimeOptions" :disabled="!canEditSettings" name="selection-lock-time-setting" />
                         </SettingRow>
                         <SettingRow :title="$t('settings_card_swap')" :description="$t('settings_card_swap_description', lobby.points?.cardSwapCost ?? 0)">
                             <ToggleSwitch class="mt-1" name="card-swap-setting" v-model="cardSwapEnabledToggle" :disabled="!canEditSettings" />
                         </SettingRow>
-                        <SettingRow :title="$t('settings_blank_cards')" :description="$t('settings_blank_cards_description')">
-                            <ToggleSwitch class="mt-1" name="blank-cards-setting" v-model="blankCardsEnabledToggle" :disabled="!canEditSettings" />
-                        </SettingRow>
-                        <SettingRow v-if="lobbySettings.blankCardsEnabled" :title="$t('settings_blank_cards_count')" :description="$t('settings_blank_cards_count_description')">
-                            <BaseSelect v-model="selectedBlankCardsPerPlayer" :options="blankCardsOptions" :disabled="!canEditSettings" name="blank-cards-count-setting" />
-                        </SettingRow>
-                        <SettingRow :title="$t('settings_czar_rating')" :description="$t('settings_czar_rating_description')">
-                            <ToggleSwitch class="mt-1" name="czar-rating-setting" v-model="czarRatingEnabledToggle" :disabled="!canEditSettings" />
-                        </SettingRow>
-                        <SettingRow v-if="lobbySettings.czarRatingEnabled" :title="$t('settings_czar_rating_time')" :description="$t('settings_czar_rating_time_description')">
-                            <BaseSelect v-model="selectedCzarRatingTimeMs" :options="czarRatingTimeOptions" :disabled="!canEditSettings" name="czar-rating-time-setting" />
-                        </SettingRow>
+                        <div>
+                            <SettingRow :title="$t('settings_blank_cards')" :description="$t('settings_blank_cards_description')">
+                                <ToggleSwitch class="mt-1" name="blank-cards-setting" v-model="blankCardsEnabledToggle" :disabled="!canEditSettings" />
+                            </SettingRow>
+                            <SubSettings :open="lobbySettings.blankCardsEnabled" :scroll-to="canEditSettings">
+                                <SettingRow :title="$t('settings_blank_cards_count')" :description="$t('settings_blank_cards_count_description')">
+                                    <BaseSelect v-model="selectedBlankCardsPerPlayer" :options="blankCardsOptions" :disabled="!canEditSettings" name="blank-cards-count-setting" />
+                                </SettingRow>
+                            </SubSettings>
+                        </div>
+                        <div>
+                            <SettingRow :title="$t('settings_czar_rating')" :description="$t('settings_czar_rating_description')">
+                                <ToggleSwitch class="mt-1" name="czar-rating-setting" v-model="czarRatingEnabledToggle" :disabled="!canEditSettings" />
+                            </SettingRow>
+                            <SubSettings :open="lobbySettings.czarRatingEnabled" :scroll-to="canEditSettings">
+                                <SettingRow :title="$t('settings_czar_rating_time')" :description="$t('settings_czar_rating_time_description')">
+                                    <BaseSelect v-model="selectedCzarRatingTimeMs" :options="czarRatingTimeOptions" :disabled="!canEditSettings" name="czar-rating-time-setting" />
+                                </SettingRow>
+                            </SubSettings>
+                        </div>
                     </div>
                 </Tab>
             </Tabs>

@@ -65,6 +65,18 @@ describe('czar selection', () => {
         expect(send).toHaveBeenCalledTimes(1)
     })
 
+    it('introduces the vote before the lottery', async () => {
+        useLobbyStore().setCzarSelection(voting({ lotteryStartsAt: serverNow() + 3200, votingOpensAt: serverNow() + 8200 }))
+        const send = vi.spyOn(useConnectionStore(), 'emitWithAck').mockResolvedValue({ ok: true })
+        const w = mountScreen()
+        await nextTick()
+        expect(w.find('[data-czar-intro]').text()).toContain('Three')
+        await tile(w, 'me').find('button').trigger('click')
+        expect(send).not.toHaveBeenCalled()
+        gsap.globalTimeline.timeScale(50)
+        await vi.waitFor(() => expect(w.find('[data-czar-intro]').exists()).toBe(false))
+    })
+
     it('shows the winner at once after a reconnect', () => {
         useLobbyStore().setCzarSelection(decided)
         expect(mountScreen().find('[role="status"]').text()).toBe('Two is de czar!')

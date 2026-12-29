@@ -32,6 +32,7 @@
     "czar_selection_mode_round": "After a round",
     "czar_selection_mode_always": "Always",
     "czar_selection_title": "Who will be the czar?",
+    "czar_selection_intro": "You all vote. The czar picks the best card later on.",
     "czar_selection_attempt": "Question {n} of at most {max}",
     "czar_selection_choose": "Choose a player. You can also vote for yourself.",
     "czar_selection_waiting": "Your vote is in. {voted} of {total} players have voted.",

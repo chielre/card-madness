@@ -21,6 +21,7 @@ const { t } = useI18n()
 const REEL_LENGTH = 30
 const REEL_TARGET = REEL_LENGTH - 3
 const MIN_REEL_SECONDS = 1.5
+const MIN_INTRO_SECONDS = 1.8
 const TICK_INTERVAL_MS = 60
 const WINNER_ROTATION = 7
 
@@ -30,12 +31,14 @@ const timerFillRef = ref<HTMLElement | null>(null)
 const reelRef = ref<HTMLElement | null>(null)
 const winnerCardRef = ref<HTMLElement | null>(null)
 const shockwaveRef = ref<HTMLElement | null>(null)
+const introRef = ref<HTMLElement | null>(null)
+const isIntro = ref(false)
 const reelQuestions = ref<string[]>([])
 const isDrawing = computed(() => reelQuestions.value.length > 0)
 
 const selection = computed(() => lobby.czarSelection)
 const isVoting = computed(() => selection.value?.status === 'voting')
-const canVote = computed(() => isVoting.value && !isDrawing.value && !selection.value?.myVote)
+const canVote = computed(() => isVoting.value && !isIntro.value && !isDrawing.value && !selection.value?.myVote)
 const question = computed(() => (selection.value && resolveCzarQuestion(selection.value.question)) ?? t('czar_selection_title'))
 const winnerId = computed(() => (selection.value?.status === 'decided' ? selection.value.ranking[0]?.playerId ?? null : null))
 const winnerName = computed(() => lobby.getPlayer(winnerId.value ?? '')?.name ?? '')
@@ -72,6 +75,7 @@ const enter = (targets: gsap.TweenTarget, stagger = 0) => {
     return gsap.fromTo(targets, { autoAlpha: 0, y: motion.offset }, { autoAlpha: 1, y: 0, ...motion.enter, stagger, clearProps: 'opacity,visibility,transform' })
 }
 
+let introTl: gsap.core.Timeline | null = null
 let drawTl: gsap.core.Timeline | null = null
 let winnerTl: gsap.core.Timeline | null = null
 
@@ -88,11 +92,57 @@ const openVote = () => {
     void nextTick(runTimer)
 }
 
-const showQuestion = async () => {
+const playIntro = (root: HTMLElement, seconds: number) => {
+    const names = gsap.utils.shuffle(Array.from(root.querySelectorAll<HTMLElement>('[data-intro-name]')))
+    const crown = root.querySelector('[data-intro-crown]')
+    const leave = 0.35
+    const searchAt = 1.15
+    const search = { step: 0 }
+    const steps = 12
+    let current = -1
+
+    const highlight = () => {
+        const step = Math.min(steps - 1, Math.floor(search.step))
+        if (step === current) return
+        current = step
+        names.forEach((el, i) => el.classList.toggle('bg-yellow-300', i === step % names.length))
+        void audio.playPop()
+    }
+
+    introTl = gsap.timeline({
+        onComplete: () => {
+            isIntro.value = false
+            void nextTick(() => {
+                enter(rootRef.value?.querySelectorAll('[data-intro-hidden]') ?? [])
+                void showQuestion(false)
+            })
+        },
+    })
+        .from(crown, { y: -window.innerHeight * 0.7, rotate: -50, duration: 0.7, ease: 'bounce.out' }, 0)
+        .call(() => void audio.playReadySwoosh(), [], 0.05)
+        .from(root.querySelector('[data-intro-title]'), { scale: 0, autoAlpha: 0, duration: 0.55, ease: 'back.out(2)' }, 0.3)
+        .from(root.querySelector('[data-intro-text]'), { autoAlpha: 0, y: motion.offset, ...motion.enter }, 0.6)
+        .from(names, { autoAlpha: 0, scale: 0.7, ...motion.pop, stagger: Math.min(motion.stagger, 0.4 / names.length) }, 0.75)
+        .to(search, { step: steps, duration: seconds - leave - searchAt, ease: 'none', onUpdate: highlight }, searchAt)
+        .to(crown, { rotate: 12, duration: 0.22, ease: 'power1.inOut', repeat: Math.max(1, Math.floor((seconds - leave - searchAt) / 0.22) - 1), yoyo: true }, searchAt)
+        .to(root, { autoAlpha: 0, scale: 1.12, duration: leave, ease: 'power2.in' }, seconds - leave)
+}
+
+const showQuestion = async (withIntro = true) => {
+    introTl?.kill()
     drawTl?.kill()
     winnerTl?.kill()
+    isIntro.value = false
     const current = selection.value
     if (!current) return
+
+    const introSeconds = ((current.lotteryStartsAt ?? 0) - serverNow()) / 1000
+    if (withIntro && current.status === 'voting' && introSeconds >= MIN_INTRO_SECONDS && !prefersReducedMotion()) {
+        isIntro.value = true
+        await nextTick()
+        if (introRef.value) return playIntro(introRef.value, introSeconds)
+        isIntro.value = false
+    }
 
     const seconds = ((current.votingOpensAt ?? 0) - serverNow()) / 1000
     const reel = buildReel(getCzarQuestionTexts(lobby.selectedPacks))
@@ -143,6 +193,8 @@ const spinReel = (reel: HTMLElement, seconds: number) => {
 }
 
 const revealWinner = async () => {
+    introTl?.kill()
+    isIntro.value = false
     drawTl?.kill()
     if (isDrawing.value) openVote()
     await nextTick()
@@ -189,7 +241,7 @@ const runTimer = () => {
 watch(() => [lobby.phaseTimerExpiresAt, selection.value?.status], () => nextTick(runTimer))
 watch(() => selection.value && `${selection.value.question.pack}:${selection.value.question.question_id}:${selection.value.attempt}`, () => {
     isWinnerRevealed.value = false
-    void nextTick(showQuestion)
+    void nextTick(() => showQuestion())
 })
 watch(winnerId, (id) => { if (id) void revealWinner() })
 
@@ -199,6 +251,7 @@ onMounted(() => {
     runTimer()
 })
 onBeforeUnmount(() => {
+    introTl?.kill()
     drawTl?.kill()
     winnerTl?.kill()
     killTweensWithin(rootRef.value)
@@ -214,12 +267,21 @@ onBeforeUnmount(() => {
             <GameHeaderActions />
         </div>
 
-        <div class="text-center" data-fly data-shake>
+        <div v-if="isIntro" ref="introRef" class="fixed inset-0 z-20 flex flex-col items-center justify-center gap-5 px-6 text-center pointer-events-none" data-czar-intro>
+            <Crown :size="150" class="text-yellow-400 drop-shadow-[0_8px_0_#000]" data-intro-crown />
+            <h1 class="text-display" data-intro-title>{{ $t('czar_selection_title') }}</h1>
+            <p class="text-heading text-white text-outline-black" data-intro-text>{{ $t('czar_selection_intro') }}</p>
+            <div class="mt-4 flex max-w-4xl flex-wrap justify-center gap-3">
+                <span v-for="tile in tiles" :key="tile.id" class="rounded-xl border-4 border-b-8 border-black bg-white px-4 py-2 text-lg font-black text-black" data-intro-name>{{ tile.name }}</span>
+            </div>
+        </div>
+
+        <div class="text-center" :class="{ invisible: isIntro }" data-fly data-shake data-intro-hidden>
             <h1 class="text-title text-white text-outline-black">{{ $t('czar_selection_title') }}</h1>
             <Badge v-if="selection && selection.attempt > 1" class="mt-2" color="yellow" size="md">{{ $t('czar_selection_attempt', { n: selection.attempt, max: selection.maxAttempts }) }}</Badge>
         </div>
 
-        <div class="relative">
+        <div class="relative" :class="{ invisible: isIntro }">
             <div data-fly data-shake>
                 <div ref="questionRef" class="madness-card card-black" :class="{ invisible: isDrawing }" data-czar-question>{{ question }}</div>
             </div>
@@ -242,13 +304,13 @@ onBeforeUnmount(() => {
             </template>
         </div>
 
-        <div class="czar-rating-bar w-96" :class="{ invisible: !isVoting || isDrawing }">
+        <div class="czar-rating-bar w-96" :class="{ invisible: !isVoting || isDrawing || isIntro }">
             <div ref="timerFillRef" class="czar-rating-bar__fill"></div>
         </div>
 
-        <p class="text-heading text-white text-outline-black text-center" role="status" data-fly data-shake>{{ statusText }}</p>
+        <p class="text-heading text-white text-outline-black text-center" :class="{ invisible: isIntro }" role="status" data-fly data-shake data-intro-hidden>{{ statusText }}</p>
 
-        <div class="flex min-h-36 flex-wrap justify-center items-start gap-4 max-w-6xl" data-shake>
+        <div class="flex min-h-36 flex-wrap justify-center items-start gap-4 max-w-6xl" :class="{ invisible: isIntro }" data-shake>
             <div v-for="tile in tiles" :key="tile.id" class="flex flex-col items-center gap-2" data-fly :data-vote-player="tile.id">
                 <button
                     type="button"
