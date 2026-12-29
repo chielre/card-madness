@@ -133,5 +133,7 @@
     "no_other_players": "No other players.",
     "back_to_lobby": "Back to lobby",
     "error_lobby_full": "This lobby is full.",
-    "error_server_full": "The server is full, please try again later."
+    "error_server_full": "The server is full, please try again later.",
+    "kick_player": "Kick player",
+    "license": "License"
 }

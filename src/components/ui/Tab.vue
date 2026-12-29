@@ -14,10 +14,21 @@ onMounted(() => {
 });
 
 const isActive = computed(() => tabs?.active.value === props.name);
+
+const stackClasses = {
+    never: { base: '', hidden: 'hidden' },
+    always: { base: 'col-start-1 row-start-1', hidden: 'invisible' },
+    'below-lg': { base: 'max-lg:col-start-1 max-lg:row-start-1', hidden: 'max-lg:invisible lg:hidden' },
+} as const
+
+const classes = computed(() => {
+    const stack = stackClasses[tabs?.stableHeight ?? 'never']
+    return ['min-w-0', stack.base, isActive.value ? '' : stack.hidden]
+});
 </script>
 
 <template>
-    <div v-show="isActive">
+    <div :class="classes" :aria-hidden="!isActive" :inert="!isActive">
         <slot />
     </div>
 </template>

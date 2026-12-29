@@ -2,7 +2,6 @@
 import { cssAttr } from "@/utils/dom"
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import gsap from "gsap"
-import Close from "vue-material-design-icons/Close.vue"
 import Crown from "vue-material-design-icons/Crown.vue"
 
 import { useLobbyStore } from "@/store/LobbyStore"
@@ -177,9 +176,7 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="flex items-center gap-3">
-            <IconButton v-if="lobby.canCurrentPlayerKickPlayer(player.id)" size="sm" @click.stop="kickPlayer(player.id)">
-              <Close />
-            </IconButton>
+            <IconButton v-if="lobby.canCurrentPlayerKickPlayer(player.id)" variant="ghost" size="sm" icon="Close" :label="$t('kick_player')" @click.stop="kickPlayer(player.id)" />
             <Badge color="purple" size="md">{{ $t('points_short', { points: player.points ?? 0 }) }}</Badge>
           </div>
         </li>

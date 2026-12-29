@@ -35,7 +35,7 @@ const classes = computed(() => [
     sizeClasses[props.size],
     props.shape === 'pill' ? 'rounded-full' : 'rounded-md uppercase',
     props.weight === 'bold' ? 'font-bold' : 'font-black',
-    'border-black',
+    'border-black select-none',
 ])
 </script>
 

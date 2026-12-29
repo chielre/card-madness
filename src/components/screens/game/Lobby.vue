@@ -80,9 +80,9 @@ defineExpose({ openReadyModal, closeReadyModal })
     <section>
 
 
-        <div class="flex justify-between items-center gap-4">
+        <div class="flex flex-wrap justify-between items-center gap-4">
 
-            <div class="p-4 flex-1 flex items-center gap-4">
+            <div class="p-4 flex-1 flex flex-wrap items-center gap-4">
                 <AppLogo class="" :width="150" />
                 <div class="flex gap-2 items-center">
 
@@ -93,20 +93,20 @@ defineExpose({ openReadyModal, closeReadyModal })
             <GameHeaderActions />
 
         </div>
-        <div class="flex gap-6 mt-8">
+        <div class="flex flex-col lg:flex-row gap-6 mt-4 lg:mt-8 px-4 lg:px-0 pb-8 lg:pb-0">
 
             <LobbyPlayerList />
 
             <PackPicker ref="packPickerRef" @show-info="openPackInfo" />
 
 
-            <div class="flex flex-col gap-4 w-88 max-w-full">
+            <div class="flex flex-col gap-4 w-full lg:w-88 shrink-0">
 
                 <LobbySettingsPanel />
 
 
                 <div v-if="lobby.isHost">
-                    <BaseButton size="lg" @click="startGame">{{ $t('start_game') }}</BaseButton>
+                    <BaseButton size="lg" class="w-full lg:w-auto" @click="startGame">{{ $t('start_game') }}</BaseButton>
 
                 </div>
             </div>

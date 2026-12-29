@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router'
 import { useUiStore } from '@/store/UiStore'
 
 import BaseButton from '@/components/ui/BaseButton.vue'
+import IconButton from '@/components/ui/IconButton.vue'
 import PageShell from '@/components/layout/PageShell.vue'
 import AppLogo from '@/components/layout/AppLogo.vue'
 
@@ -40,11 +41,11 @@ const openLicense = () => {
 
             <div class="flex justify-between items-center mt-8">
                 <div class="flex justify-between items-center gap-3">
-                    <BaseButton @click="openGithubRepository()" icon="Github" color="pink" size="md"></BaseButton>
-                    <BaseButton @click="openLicense()" icon="ScaleBalance" color="pink" size="md"></BaseButton>
+                    <IconButton color="pink" icon="Github" label="GitHub" @click="openGithubRepository()" />
+                    <IconButton color="pink" icon="ScaleBalance" :label="$t('license')" @click="openLicense()" />
                 </div>
                 <div class="flex justify-between items-center gap-3">
-                    <BaseButton icon="Cog" color="pink" size="md" @click="ui.openSettings"></BaseButton>
+                    <IconButton color="pink" icon="Cog" :label="$t('settings_title')" @click="ui.openSettings" />
                 </div>
 
             </div>

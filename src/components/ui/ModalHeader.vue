@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BaseButton from '@/components/ui/BaseButton.vue'
+import IconButton from '@/components/ui/IconButton.vue'
 
 withDefaults(defineProps<{
     title: string
@@ -13,7 +13,7 @@ const emit = defineEmits<{ close: [] }>()
 
 <template>
     <div class="flex items-center justify-between">
-        <h3 class="text-2xl font-black">{{ title }}</h3>
-        <BaseButton icon="Close" size="sm" :color="closeColor" @click="emit('close')" />
+        <h3 class="text-heading">{{ title }}</h3>
+        <IconButton icon="Close" size="sm" :color="closeColor" :label="$t('close')" @click="emit('close')" />
     </div>
 </template>

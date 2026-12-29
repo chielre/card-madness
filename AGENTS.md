@@ -24,7 +24,7 @@ Because of that split, the `packs/` directory is **git-ignored** and populated a
 .
 ├── src/                     # Vue 3 client
 │   ├── pages/               # routed views (Main, CreateLobby, Lobby, Join, Dev, ConnectionError)
-│   ├── components/          # game/, modals/, screens/, ui/ (shared UI library, previewed at /dev/ui in development)
+│   ├── components/          # game/, modals/, screens/, ui/ (shared UI library + icons.ts registry, typography classes in styles/base.css, previewed at /dev/ui in development)
 │   ├── store/               # Pinia stores: LobbyStore, ConnectionStore, AudioStore, UiStore
 │   ├── ws/socket.ts         # singleton socket.io-client connection
 │   ├── utils/cards.ts       # resolve black/white card text + :name / :answer templating

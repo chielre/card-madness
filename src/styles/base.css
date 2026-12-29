@@ -10,21 +10,31 @@ body {
     color: #000;
 }
 
-@layer utilities {
-    .text-outline-black {
-        text-shadow:
-            2px 0 #000,
-            -2px 0 #000,
-            0 2px #000,
-            0 -2px #000,
-            1px 1px #000,
-            -1px -1px #000,
-            1px -1px #000,
-            0px 4px #000,
-            -1px 1px #000;
-    }
+@utility text-outline-black {
+    text-shadow:
+        2px 0 #000,
+        -2px 0 #000,
+        0 2px #000,
+        0 -2px #000,
+        1px 1px #000,
+        -1px -1px #000,
+        1px -1px #000,
+        0px 4px #000,
+        -1px 1px #000;
 }
 
+
+
+@layer components {
+    .text-display { @apply text-6xl font-black text-white text-outline-black; }
+    .text-title { @apply text-4xl font-black; }
+    .text-heading { @apply text-2xl font-black; }
+    .text-subheading { @apply text-xl font-black; }
+    .text-label { @apply text-lg font-bold; }
+    .text-body { @apply text-base font-medium; }
+    .text-caption { @apply text-sm text-gray-600; }
+    .text-tag { @apply text-xs font-black uppercase tracking-wide; }
+}
 
 .bg-noise {
     position: fixed;
@@ -447,6 +457,17 @@ body {
 
 }
 
+.pack-info-pattern {
+    background-size: 100px;
+    animation: pack-pattern-scroll 6s infinite linear;
+}
+
+@keyframes pack-pattern-scroll {
+    to {
+        background-position: 100px 100px;
+    }
+}
+
 
 .madness-card {
     box-sizing: border-box;
@@ -865,7 +886,14 @@ body {
 
 
 .btn-animated {
-    background: #230336;
+    --btn-bg: #230336;
+    --btn-edge: #1d042c;
+    --btn-glow: rgba(0, 0, 0, .25);
+    --btn-inset: rgba(255, 255, 255, 0.1);
+    --btn-depth: 10px;
+    --btn-hover-depth: 7px;
+
+    background: var(--btn-bg);
     color: #fff;
     font-weight: 700;
     text-shadow: 0 2px 1px #000;
@@ -879,119 +907,61 @@ body {
     padding-top: 1rem;
     padding-bottom: 1rem;
 
-
     box-shadow:
-        0 10px 0 #1d042c,
-        0 8px 6px rgba(0, 0, 0, .25),
-        inset 0 -1px 3px 1px rgba(255, 255, 255, 0.1);
+        0 var(--btn-depth) 0 var(--btn-edge),
+        0 8px 6px var(--btn-glow),
+        inset 0 -1px 3px 1px var(--btn-inset);
 
     transition: transform .15s cubic-bezier(0.959, 0.261, 0.323, 0.796), box-shadow .15s cubic-bezier(0.959, 0.261, 0.323, 0.796);
 }
 
 .btn-animated.btn-pink {
-    background: var(--color-pink-600);
-    box-shadow:
-        0 10px 0 var(--color-pink-900),
-        0 8px 6px --alpha(var(--color-pink-950) / 80%),
-        inset 0 -1px 3px 1px --alpha(var(--color-pink-100) / 40%);
-}
-
-.btn-animated:hover.btn-pink {
-    box-shadow:
-        0 7px 0 var(--color-pink-900),
-        0 8px 6px --alpha(var(--color-pink-950) / 80%),
-        inset 0 -1px 3px 1px --alpha(var(--color-pink-100) / 40%);
-}
-
-.btn-animated:active.btn-pink {
-    box-shadow:
-        0 1px 0 var(--color-pink-900),
-        0 8px 6px --alpha(var(--color-pink-950) / 80%),
-        inset 0 -1px 3px 1px --alpha(var(--color-pink-100) / 40%);
+    --btn-bg: var(--color-pink-600);
+    --btn-edge: var(--color-pink-900);
+    --btn-glow: --alpha(var(--color-pink-950) / 80%);
+    --btn-inset: --alpha(var(--color-pink-100) / 40%);
 }
 
 .btn-animated.btn-blue {
-    background: var(--color-blue-600);
-    box-shadow:
-        0 10px 0 var(--color-blue-900),
-        0 8px 6px --alpha(var(--color-blue-950) / 80%),
-        inset 0 -1px 3px 1px --alpha(var(--color-blue-100) / 40%);
-}
-
-.btn-animated:hover.btn-blue {
-    box-shadow:
-        0 7px 0 var(--color-blue-900),
-        0 8px 6px --alpha(var(--color-blue-950) / 80%),
-        inset 0 -1px 3px 1px --alpha(var(--color-blue-100) / 40%);
-}
-
-.btn-animated:active.btn-blue {
-    box-shadow:
-        0 1px 0 var(--color-blue-900),
-        0 8px 6px --alpha(var(--color-blue-950) / 80%),
-        inset 0 -1px 3px 1px --alpha(var(--color-blue-100) / 40%);
+    --btn-bg: var(--color-blue-600);
+    --btn-edge: var(--color-blue-900);
+    --btn-glow: --alpha(var(--color-blue-950) / 80%);
+    --btn-inset: --alpha(var(--color-blue-100) / 40%);
 }
 
 .btn-animated.btn-green {
-    background: var(--color-green-600);
-    box-shadow:
-        0 10px 0 var(--color-green-900),
-        0 8px 6px --alpha(var(--color-green-950) / 80%),
-        inset 0 -1px 3px 1px --alpha(var(--color-blue-100) / 40%);
+    --btn-bg: var(--color-green-600);
+    --btn-edge: var(--color-green-900);
+    --btn-glow: --alpha(var(--color-green-950) / 80%);
+    --btn-inset: --alpha(var(--color-green-100) / 40%);
 }
-
-.btn-animated:hover.btn-green {
-    box-shadow:
-        0 7px 0 var(--color-green-900),
-        0 8px 6px --alpha(var(--color-green-950) / 80%),
-        inset 0 -1px 3px 1px --alpha(var(--color-green-100) / 40%);
-}
-
-.btn-animated:active.btn-green {
-    box-shadow:
-        0 1px 0 var(--color-green-900),
-        0 8px 6px --alpha(var(--color-green-950) / 80%),
-        inset 0 -1px 3px 1px --alpha(var(--color-green-100) / 40%);
-}
-
 
 .btn-animated.btn-black {
-    background: var(--color-gray-900);
-    color: #fff;
-    box-shadow:
-        0 10px 0 var(--color-black),
-        0 8px 6px --alpha(var(--color-black) / 20%),
-        inset 0 -1px 3px 1px --alpha(var(--color-gray-600) / 40%);
+    --btn-bg: var(--color-gray-900);
+    --btn-edge: var(--color-black);
+    --btn-glow: --alpha(var(--color-black) / 20%);
+    --btn-inset: --alpha(var(--color-gray-600) / 40%);
 }
 
-.btn-animated:hover.btn-black {
-    box-shadow:
-        0 7px 0 var(--color-black),
-        0 8px 6px --alpha(var(--color-black) / 20%),
-        inset 0 -1px 3px 1px --alpha(var(--color-gray-600) / 40%);
+.btn-animated.btn-shallow {
+    --btn-depth: 6px;
+    --btn-hover-depth: 4px;
 }
 
-.btn-animated:active.btn-black {
+.btn-animated:not(:disabled):hover {
+    transform: translateY(calc(var(--btn-depth) - var(--btn-hover-depth)));
     box-shadow:
-        0 1px 0 var(--color-black),
-        0 8px 6px --alpha(var(--color-black) / 20%),
-        inset 0 -1px 3px 1px --alpha(var(--color-gray-600) / 40%);
+        0 var(--btn-hover-depth) 0 var(--btn-edge),
+        0 8px 6px var(--btn-glow),
+        inset 0 -1px 3px 1px var(--btn-inset);
 }
 
-.btn-animated:hover {
-    transform: translateY(3px);
+.btn-animated:not(:disabled):active {
+    transform: translateY(var(--btn-depth));
     box-shadow:
-        0 7px 0 #1d042c,
-        0 8px 6px rgba(0, 0, 0, .25),
-        inset 0 -1px 3px 1px rgba(255, 255, 255, 0.1);
-}
-
-.btn-animated:active {
-    transform: translateY(10px);
-    box-shadow:
-        0 1px 0 #1d042c,
-        0 3px 4px rgba(0, 0, 0, .25),
-        inset 0 -1px 3px 1px rgba(255, 255, 255, 0.1);
+        0 1px 0 var(--btn-edge),
+        0 3px 4px var(--btn-glow),
+        inset 0 -1px 3px 1px var(--btn-inset);
 }
 
 .btn-icon-only {
@@ -1005,10 +975,10 @@ body {
 .btn-sm {
     font-size: 1rem;
 
-    padding-right: 1.75rem;
-    padding-left: 1.75rem;
-    padding-top: .75rem;
-    padding-bottom: .75rem;
+    padding-right: 1.25rem;
+    padding-left: 1.25rem;
+    padding-top: .6rem;
+    padding-bottom: .6rem;
 }
 
 .btn-sm.btn-icon-only {
@@ -1028,6 +998,85 @@ body {
     height: 4rem;
 
 
+}
+
+.icon-btn {
+    padding: 0;
+    border-radius: 0.75rem;
+}
+
+.icon-btn-sm { width: 2.25rem; height: 2.25rem; }
+.icon-btn-md { width: 2.75rem; height: 2.75rem; }
+.icon-btn-lg { width: 3.5rem; height: 3.5rem; }
+
+.icon-btn-sm svg { width: 1.1rem; height: 1.1rem; }
+.icon-btn-md svg { width: 1.3rem; height: 1.3rem; }
+.icon-btn-lg svg { width: 1.6rem; height: 1.6rem; }
+
+.icon-btn-ghost.icon-btn-sm { width: 1.75rem; height: 1.75rem; }
+.icon-btn-ghost.icon-btn-md { width: 2.5rem; height: 2.5rem; }
+
+@layer components {
+    .icon-btn-ghost {
+        position: relative;
+        cursor: pointer;
+        transition: transform .15s ease-out;
+    }
+
+    .icon-btn-ghost::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: currentColor;
+        opacity: 0;
+        transition: opacity .15s ease-out;
+    }
+
+    .icon-btn-ghost:not(:disabled):hover::before {
+        opacity: .15;
+    }
+
+    .icon-btn-ghost:not(:disabled):active {
+        transform: scale(.92);
+    }
+}
+
+.field {
+    outline: 0 solid --alpha(var(--color-yellow-400) / 70%);
+    outline-offset: 0;
+    transition: outline-width .2s ease-out, outline-offset .2s ease-out, background-color .15s ease-out;
+}
+
+.field:not(:disabled):hover {
+    background-color: var(--color-gray-50);
+}
+
+.field:focus-visible,
+.field[data-state="open"] {
+    outline-width: 3px;
+    outline-offset: 1px;
+}
+
+.select-content {
+    transform-origin: var(--reka-select-content-transform-origin);
+}
+
+.select-content[data-state="open"] {
+    animation: select-pop .25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.select-content[data-state="closed"] {
+    animation: select-out .15s ease-in forwards;
+}
+
+@keyframes select-pop {
+    from { opacity: 0; transform: translateY(-6px) scale(.94); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes select-out {
+    to { opacity: 0; transform: translateY(-4px) scale(.96); }
 }
 
 /* Visible scrollbar for the lobby/game settings panel so it's clear there's more to scroll */
@@ -1062,7 +1111,16 @@ body {
     .bg-noise,
     .bg-grid,
     .page-main .logo,
-    .madness-pack:hover .pack-background {
+    .madness-pack:hover .pack-background,
+    .pack-info-pattern {
+        animation: none;
+    }
+
+    .field {
+        transition: none;
+    }
+
+    .select-content[data-state] {
         animation: none;
     }
 }

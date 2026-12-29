@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import Close from 'vue-material-design-icons/Close.vue'
 import { useLobbyStore } from '@/store/LobbyStore'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import Badge from '@/components/ui/Badge.vue'
@@ -29,7 +28,7 @@ const copyLobbyLink = async () => {
 </script>
 
 <template>
-    <Panel padding="sm" class="w-100 flex justify-between flex-col">
+    <Panel padding="sm" class="w-full lg:w-100 shrink-0 flex justify-between flex-col">
         <ul class="space-y-2">
             <li v-for="player in lobby.players" :key="player.id" class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
                 <div class="flex items-center gap-4">
@@ -38,9 +37,7 @@ const copyLobbyLink = async () => {
                 </div>
                 <div class="flex items-center gap-4 ">
                     <div class="flex gap-4 opacity-0 group-hover:opacity-100">
-                        <IconButton v-if="canKickPlayer(player.id)" @click.stop="kickPlayer(player.id)">
-                            <Close />
-                        </IconButton>
+                        <IconButton v-if="canKickPlayer(player.id)" variant="ghost" icon="Close" :label="$t('kick_player')" @click.stop="kickPlayer(player.id)" />
                     </div>
                     <Badge v-if="player.id === lobby.host" color="yellow" size="lg">{{ $t('host') }}</Badge>
                     <Badge v-else-if="player.id === lobby.currentPlayerId" color="gray" size="lg">{{ $t('you') }}</Badge>

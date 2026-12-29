@@ -10,7 +10,7 @@ import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import SettingRow from '@/components/ui/SettingRow.vue'
 import TextInput from '@/components/ui/TextInput.vue'
-import BaseButton from '@/components/ui/BaseButton.vue'
+import IconButton from '@/components/ui/IconButton.vue'
 import { LOBBY_SETTINGS_LIMITS, LOBBY_VISIBILITIES, type LobbyVisibility } from '@/types/lobbySettings'
 
 const lobby = useLobbyStore()
@@ -95,6 +95,7 @@ const updateSettingsScroll = () => {
 }
 
 let settingsMutationObserver: MutationObserver | null = null
+let settingsResizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
     void nextTick(updateSettingsScroll)
@@ -111,11 +112,18 @@ onMounted(() => {
         })
     }
     window.addEventListener('resize', updateSettingsScroll)
+    if (el && typeof ResizeObserver !== 'undefined') {
+        settingsResizeObserver = new ResizeObserver(() => updateSettingsScroll())
+        settingsResizeObserver.observe(el)
+        if (el.firstElementChild) settingsResizeObserver.observe(el.firstElementChild)
+    }
 })
 
 onBeforeUnmount(() => {
     settingsMutationObserver?.disconnect()
     settingsMutationObserver = null
+    settingsResizeObserver?.disconnect()
+    settingsResizeObserver = null
     window.removeEventListener('resize', updateSettingsScroll)
 })
 </script>
@@ -125,9 +133,9 @@ onBeforeUnmount(() => {
         <div
             ref="settingsScrollRef"
             @scroll="updateSettingsScroll"
-            class="settings-scroll bg-white border-4 border-b-8 rounded-xl border-black p-6 text-black overflow-y-auto max-h-[calc(100vh-280px)]"
+            class="settings-scroll bg-white border-4 border-b-8 rounded-xl border-black p-6 text-black lg:overflow-y-auto lg:h-[calc(100vh-280px)]"
         >
-            <Tabs>
+            <Tabs stable-height="below-lg">
                 <Tab name="lobby" :label="$t('settings_lobby_tab')">
                     <div class="space-y-5">
                         <SettingRow :title="$t('settings_lobby_open')" :description="$t('settings_lobby_open_description')">
@@ -137,9 +145,11 @@ onBeforeUnmount(() => {
                             <BaseSelect v-model="selectedVisibility" :options="visibilityOptions" :disabled="!canEditSettings" name="visibility-setting" />
                         </SettingRow>
                         <SettingRow v-if="showPasswordInput" :title="$t('settings_password')" :description="$t('settings_password_description')">
-                            <form class="flex flex-col gap-2" @submit.prevent="savePassword">
-                                <TextInput v-model="passwordInput" type="password" autocomplete="new-password" :maxlength="LOBBY_SETTINGS_LIMITS.passwordMaxLength" :placeholder="$t('settings_password_placeholder')" />
-                                <BaseButton size="sm" :disabled="!passwordInput">{{ $t('settings_password_save') }}</BaseButton>
+                            <form class="flex flex-col gap-2 w-full" @submit.prevent="savePassword">
+                                <div class="flex items-center gap-2">
+                                    <TextInput v-model="passwordInput" size="sm" type="password" autocomplete="new-password" :maxlength="LOBBY_SETTINGS_LIMITS.passwordMaxLength" :placeholder="$t('settings_password_placeholder')" />
+                                    <IconButton icon="ContentSave" size="sm" color="black" :label="$t('settings_password_save')" :disabled="!passwordInput" @click="savePassword" />
+                                </div>
                                 <p v-if="passwordError" class="text-red-600 text-sm font-bold">{{ passwordError }}</p>
                                 <p v-else-if="passwordSaved" class="text-green-700 text-sm font-bold">{{ $t('settings_password_saved') }}</p>
                             </form>

@@ -133,5 +133,7 @@
     "no_other_players": "Geen extra spelers in de lijst.",
     "back_to_lobby": "Terug naar lobby",
     "error_lobby_full": "Deze lobby is vol.",
-    "error_server_full": "De server is vol, probeer het later opnieuw."
+    "error_server_full": "De server is vol, probeer het later opnieuw.",
+    "kick_player": "Speler verwijderen",
+    "license": "Licentie"
 }

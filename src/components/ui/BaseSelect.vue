@@ -1,71 +1,76 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed } from 'vue'
+import {
+    SelectContent,
+    SelectIcon,
+    SelectItem,
+    SelectItemIndicator,
+    SelectItemText,
+    SelectPortal,
+    SelectRoot,
+    SelectTrigger,
+    SelectValue,
+    SelectViewport,
+} from 'reka-ui'
+import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
+import Check from 'vue-material-design-icons/Check.vue'
 
 type SelectValue = string | number
 
-type SelectOption = {
-  value: SelectValue
-  label: string
-}
-
-const props = withDefaults(
-  defineProps<{
+const props = withDefaults(defineProps<{
     modelValue: SelectValue
-    options: SelectOption[]
+    options: { value: SelectValue; label: string }[]
     disabled?: boolean
     name?: string
-    size?: "sm" | "md"
-  }>(),
-  {
+    size?: 'sm' | 'md'
+}>(), {
     disabled: false,
-    name: "select",
-    size: "md",
-  }
-)
-
-const emit = defineEmits<{
-  (e: "update:modelValue", value: SelectValue): void
-}>()
-
-const optionMap = computed(() => {
-  return new Map(props.options.map((option) => [String(option.value), option.value]))
+    name: 'select',
+    size: 'md',
 })
 
-const value = computed<string>({
-  get: () => String(props.modelValue ?? ""),
-  set: (next) => {
-    if (props.disabled) return
-    emit("update:modelValue", optionMap.value.get(next) ?? next)
-  },
+const emit = defineEmits<{ 'update:modelValue': [value: SelectValue] }>()
+
+const optionMap = computed(() => new Map(props.options.map((option) => [String(option.value), option.value])))
+
+const value = computed({
+    get: () => String(props.modelValue ?? ''),
+    set: (next: string) => emit('update:modelValue', optionMap.value.get(next) ?? next),
 })
 </script>
 
 <template>
-  <div class="relative w-full">
-    <select
-      v-model="value"
-      :name="name"
-      :disabled="disabled"
-      :class="size === 'sm'
-        ? 'w-full appearance-none bg-white border-2 border-b-4 border-black rounded-xl px-3 py-2 pr-10 font-bold text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50'
-        : 'w-full appearance-none bg-white border-3 border-b-6 border-black rounded-xl px-4 py-3 pr-12 text-lg font-black text-black leading-tight outline-none disabled:cursor-not-allowed disabled:opacity-50'"
-    >
-      <option
-        v-for="option in options"
-        :key="String(option.value)"
-        :value="String(option.value)"
-      >
-        {{ option.label }}
-      </option>
-    </select>
-    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-black">
-      <svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5">
-        <path
-          fill-rule="evenodd"
-          d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.118l3.71-3.887a.75.75 0 1 1 1.08 1.04l-4.25 4.453a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z"
-          clip-rule="evenodd"
-        />
-      </svg>
-    </div>
-  </div>
+    <SelectRoot v-model="value" :name="name" :disabled="disabled">
+        <SelectTrigger
+            class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+            :class="size === 'sm' ? 'border-2 border-b-4 px-3 py-2 font-bold' : 'border-3 border-b-6 px-4 py-3 text-lg font-black'"
+        >
+            <SelectValue class="truncate" />
+            <SelectIcon as-child>
+                <ChevronDown class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+            </SelectIcon>
+        </SelectTrigger>
+
+        <SelectPortal>
+            <SelectContent
+                position="popper"
+                :side-offset="8"
+                class="select-content z-100 min-w-(--reka-select-trigger-width) max-h-(--reka-select-content-available-height) overflow-hidden bg-white border-3 border-b-6 border-black rounded-xl"
+            >
+                <SelectViewport class="p-1">
+                    <SelectItem
+                        v-for="option in options"
+                        :key="String(option.value)"
+                        :value="String(option.value)"
+                        class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg font-bold text-black cursor-pointer outline-none select-none data-highlighted:bg-yellow-300 data-[state=checked]:font-black"
+                    >
+                        <SelectItemText>{{ option.label }}</SelectItemText>
+                        <SelectItemIndicator>
+                            <Check class="h-5 w-5" />
+                        </SelectItemIndicator>
+                    </SelectItem>
+                </SelectViewport>
+            </SelectContent>
+        </SelectPortal>
+    </SelectRoot>
 </template>

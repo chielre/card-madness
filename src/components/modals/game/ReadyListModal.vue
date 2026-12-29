@@ -202,7 +202,6 @@ defineExpose({ open, close })
                 </div>
 
                 <div class="flex items-center justify-center gap-4 mt-8">
-                    <BaseButton color="pink" icon="Logout" @click="lobby.confirmLeaveLobby">{{ $t('leave_lobby_action') }}</BaseButton>
                     <BaseButton @click="setPlayerReady" v-if="!currentPlayer?.ready">{{ $t('i_am_ready') }}</BaseButton>
                 </div>
             </div>

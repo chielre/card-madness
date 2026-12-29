@@ -76,7 +76,7 @@ defineExpose({ resetFilters })
             </div>
 
         </div>
-        <div class="grid grid-cols-4 grid-rows-2 auto-rows-max max-h-[calc(100vh-300px)] content-start overflow-y-auto overflow-x-visible gap-3 p-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 auto-rows-max lg:max-h-[calc(100vh-300px)] content-start lg:overflow-y-auto gap-3 p-3">
             <CardPack v-for="pack in filteredPacks" :pack="pack" :key="pack.id" :selected="selectedPackIds.includes(pack.id)" @click="selectPack(pack.id)" @show-info="(id) => emit('show-info', id)" />
         </div>
     </div>

@@ -1,12 +1,36 @@
 <script setup lang="ts">
-import PersonIcon from "vue-material-design-icons/Account.vue"
+import PersonIcon from 'vue-material-design-icons/Account.vue'
 
-defineProps<{ name: string }>()
+withDefaults(defineProps<{
+    name: string
+    color?: 'purple' | 'black' | 'yellow' | 'pink' | 'blue' | 'green'
+    size?: 'sm' | 'md' | 'lg'
+}>(), {
+    color: 'purple',
+    size: 'md',
+})
+
+const colors = {
+    purple: 'bg-white border-purple-950 text-purple-950',
+    black: 'bg-white border-black text-black',
+    yellow: 'bg-yellow-300 border-black text-black',
+    pink: 'bg-pink-200 border-pink-900 text-pink-900',
+    blue: 'bg-blue-200 border-blue-900 text-blue-900',
+    green: 'bg-green-200 border-green-900 text-green-900',
+} as const
+
+const sizes = {
+    sm: 'gap-1 text-sm border-2 border-b-4 px-2 py-1 rounded-lg',
+    md: 'gap-2 text-lg border-3 border-b-6 px-3 py-2 rounded-xl',
+    lg: 'gap-2 text-2xl border-4 border-b-8 px-4 py-3 rounded-xl',
+} as const
+
+const iconSizes = { sm: 16, md: 24, lg: 30 } as const
 </script>
 
 <template>
-  <div class="flex gap-2 bg-white border-3 text-lg border-purple-950 border-b-6 px-3 py-2 rounded-xl text-purple-950 font-black">
-    <PersonIcon />
+  <div class="inline-flex items-center font-black select-none" :class="[colors[color], sizes[size]]">
+    <PersonIcon :size="iconSizes[size]" />
     {{ name }}
   </div>
 </template>
