@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, nextTick, onBeforeUnmount } from "vue"
 import gsap from "gsap"
-import "@/utils/gsap"
+import { motion } from "@/utils/gsap"
 
 import { useI18n } from 'vue-i18n'
 
@@ -93,7 +93,7 @@ function playOutro(cards: HTMLElement[]) {
         .fromTo(
             readyModal.value,
             { opacity: 1, scale: 1 },
-            { opacity: 0, scale: 0, duration: 1.5, ease: "readyBounce" },
+            { opacity: 0, scale: 0.8, ...motion.exit },
             0
         )
         .fromTo(
@@ -104,8 +104,7 @@ function playOutro(cards: HTMLElement[]) {
                 scale: 0.6,
                 y: 40,
                 rotate: () => gsap.utils.random(-12, 12),
-                duration: 0.8,
-                ease: "cardBounce",
+                ...motion.exit,
                 stagger: { each: 0.08, from: "random" },
             },
             0
@@ -116,7 +115,7 @@ function playOutro(cards: HTMLElement[]) {
             { opacity: 1, scale: 1, duration: 1.5, ease: "readyBounce" },
             0
         )
-        .to(readyTextRef.value, { opacity: 0, scale: 0, duration: 1, ease: "readyBounce" }, 1.7)
+        .to(readyTextRef.value, { opacity: 0, scale: 0.6, ...motion.exit }, 1.7)
         .fromTo(readyModalWrapper.value, { opacity: 1 }, { opacity: 0, duration: 0.1 }, 2)
         .call(() => {
             setReadyText(t("everybody_ready"))
@@ -144,7 +143,7 @@ async function open() {
         .timeline()
         .fromTo(readyModalWrapper.value, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: "power1.out" }, 0)
         .fromTo(readyTextRef.value, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 1.5, ease: "readyBounce" }, 0)
-        .to(readyTextRef.value, { opacity: 0, scale: 0, duration: 1, ease: "readyBounce" }, 1.7)
+        .to(readyTextRef.value, { opacity: 0, scale: 0.6, ...motion.exit }, 1.7)
         .fromTo(readyModal.value, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 1.5, ease: "readyBounce" }, 2)
         .fromTo(
             cards,
@@ -202,7 +201,7 @@ defineExpose({ open, close })
                     </div>
                 </div>
 
-                <div class="flex items-center justify-center mt-8">
+                <div class="flex items-center justify-center gap-4 mt-8">
                     <BaseButton @click="setPlayerReady" v-if="!currentPlayer?.ready">{{ $t('i_am_ready') }}</BaseButton>
                 </div>
             </div>

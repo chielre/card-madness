@@ -7,6 +7,7 @@ import { useAudioStore } from '@/store/AudioStore'
 import { useLobbyStore } from '@/store/LobbyStore'
 import { useUiStore } from '@/store/UiStore'
 import { devFlag, flag } from '@/utils/env'
+import { onPageEnter, onPageLeave } from '@/utils/pageTransition'
 
 import SettingsModal from '@/components/modals/SettingsModal.vue'
 import ConfirmModal from '@/components/modals/ConfirmModal.vue'
@@ -125,7 +126,11 @@ onMounted(() => {
     <ConnectionError v-else-if="!isConnected && !connection.isReconnecting" />
 
     <main v-else class="flex-1 min-h-screen overflow-hidden">
-        <RouterView />
+        <RouterView v-slot="{ Component }">
+            <Transition :css="false" mode="out-in" @enter="onPageEnter" @leave="onPageLeave">
+                <component :is="Component" />
+            </Transition>
+        </RouterView>
         <SettingsModal />
         <ConfirmModal />
         <div v-if="connection.isReconnecting" role="status" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-white text-black font-bold border-4 border-black rounded-xl px-5 py-2">

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import type { Socket } from 'socket.io-client'
 import { useConnectionStore } from '@/store/ConnectionStore'
 import { useLobbyStore } from '@/store/LobbyStore'
@@ -23,6 +23,8 @@ const ui = useUiStore()
 const { t, locale } = useI18n()
 
 const nameInput = ref('')
+const passwordInput = ref(lobby.takeJoinPassword(route.params.id as string))
+const passwordRequired = ref(false)
 const isLoading = ref(true)
 const errorMessage = ref('')
 
@@ -32,6 +34,7 @@ let readyMapInitialized = false
 let socket: Socket | null = connection.getSocketSafe()
 let disposed = false
 let kicked = false
+let leaveConfirmed = false
 
 const lobbyId = route.params.id as string
 
@@ -61,9 +64,11 @@ const loadPlayers = async () => {
         const res = await lobby.fetchState(lobbyId)
         if (disposed) return
         if (res?.error) {
-            const exists = await lobby.checkLobbyExists(lobbyId)
+            const info = await lobby.fetchLobbyInfo(lobbyId)
+            const exists = !!info || await lobby.checkLobbyExists(lobbyId)
             if (disposed) return
             if (!exists) return roomNotFound()
+            passwordRequired.value = !!info?.passwordRequired
         }
         updateReadyMap(lobby.players)
     } catch (e) {
@@ -80,13 +85,17 @@ const JOIN_ERRORS: Record<string, string> = {
     kicked: 'error_kicked',
     rate_limited: 'error_rate_limited',
     server_full: 'error_server_full',
+    password_required: 'error_password_required',
+    wrong_password: 'error_wrong_password',
 }
 
 const joinWithName = async () => {
     if (!nameInput.value.trim()) return
     try {
-        const res = await lobby.joinLobby(lobbyId, nameInput.value.trim(), locale.value)
+        const password = passwordRequired.value ? passwordInput.value : undefined
+        const res = await lobby.joinLobby(lobbyId, nameInput.value.trim(), locale.value, password)
         if (res?.error === 'not_found') return roomNotFound()
+        if (res?.error === 'password_required') passwordRequired.value = true
         if (res?.error && JOIN_ERRORS[res.error]) {
             errorMessage.value = t(JOIN_ERRORS[res.error])
             return
@@ -223,9 +232,16 @@ onMounted(async () => {
     }
 })
 
+onBeforeRouteLeave(async () => {
+    if (kicked || leaveConfirmed || !hasJoined.value) return true
+    leaveConfirmed = await lobby.confirmLeave()
+    return leaveConfirmed
+})
+
 onBeforeUnmount(() => {
     disposed = true
     if (!kicked) lobby.leaveLobby(lobbyId)
+    else lobby.resetLobby()
     if (boundSocket) unbindSocket(boundSocket)
     boundSocket = null
 })
@@ -234,7 +250,7 @@ watch(() => connection.reconnectTick, async () => {
     if (disposed || !hasJoined.value) return
     const res = await lobby.resyncState(lobbyId)
     if (disposed || res.error !== 'not_found') return
-    lobby.$reset()
+    lobby.resetLobby()
     await loadPlayers()
 })
 
@@ -285,7 +301,7 @@ watchPending(
             <div class="bg-noise"></div>
             <div class="bg-grid"></div>
 
-            <JoinScreen v-if="!hasJoined && !isLoading && !shouldSkipName" v-model:name-input="nameInput" :error-message="errorMessage" @join="joinWithName" />
+            <JoinScreen v-if="!hasJoined && !isLoading && !shouldSkipName" v-model:name-input="nameInput" v-model:password-input="passwordInput" :password-required="passwordRequired" :error-message="errorMessage" @join="joinWithName" />
 
             <GameScreen v-else-if="hasJoined && !isLoading" />
         </div>

@@ -1,15 +1,7 @@
 <script setup lang="ts">
 import { computed, useSlots } from 'vue'
 
-import Plus from 'vue-material-design-icons/Plus.vue'
-import Close from 'vue-material-design-icons/Close.vue'
-import Github from 'vue-material-design-icons/Github.vue'
-import Cog from 'vue-material-design-icons/Cog.vue'
-import ScaleBalance from 'vue-material-design-icons/ScaleBalance.vue'
-import Minus from 'vue-material-design-icons/Minus.vue'
-import Logout from 'vue-material-design-icons/Logout.vue'
-import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
-
+import { icons, type IconName } from './icons'
 
 type ButtonType = 'animated' | 'block'
 type ButtonColor = 'white' | 'black' | 'blue' | 'pink' | 'green'
@@ -20,7 +12,7 @@ const props = withDefaults(defineProps<{
   color?: ButtonColor
   size?: ButtonSize
   disabled?: boolean
-  icon?: 'Plus' | 'Close' | 'Minus' | 'ScaleBalance' | 'Github' | 'Cog' | 'Logout' | 'ContentCopy'
+  icon?: IconName
   iconPosition?: 'left' | 'right'
   iconClass?: string
 }>(), {
@@ -33,19 +25,6 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{ click: [] }>()
-
-
-
-const icons = {
-  Plus,
-  Github,
-  Cog,
-  ScaleBalance,
-  Close,
-  Minus,
-  Logout,
-  ContentCopy
-} as const
 
 const Icon = computed(() => (props.icon ? icons[props.icon] : null))
 const isIconOnly = computed(() => !!props.icon && !useSlots().default)

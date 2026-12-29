@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import Close from 'vue-material-design-icons/Close.vue'
 import { useLobbyStore } from '@/store/LobbyStore'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import Badge from '@/components/ui/Badge.vue'
+import IconButton from '@/components/ui/IconButton.vue'
+import Panel from '@/components/ui/Panel.vue'
 
 const lobby = useLobbyStore()
 const router = useRouter()
@@ -26,7 +28,7 @@ const copyLobbyLink = async () => {
 </script>
 
 <template>
-    <div class="w-100 bg-white border-4 border-b-8 rounded-xl border-black p-4 flex justify-between flex-col">
+    <Panel padding="sm" class="w-full lg:w-100 shrink-0 flex justify-between flex-col">
         <ul class="space-y-2">
             <li v-for="player in lobby.players" :key="player.id" class="group flex justify-between items-center gap-4 text-black text-2xl font-bold p-4 rounded-xl even:bg-gray-100">
                 <div class="flex items-center gap-4">
@@ -35,16 +37,10 @@ const copyLobbyLink = async () => {
                 </div>
                 <div class="flex items-center gap-4 ">
                     <div class="flex gap-4 opacity-0 group-hover:opacity-100">
-                        <button v-if="canKickPlayer(player.id)" type="button" class="flex items-center justify-center w-10 h-10 hover:bg-gray-200 rounded-lg" @click.stop="kickPlayer(player.id)">
-                            <Close />
-                        </button>
+                        <IconButton v-if="canKickPlayer(player.id)" variant="ghost" icon="Close" :label="$t('kick_player')" @click.stop="kickPlayer(player.id)" />
                     </div>
-                    <div v-if="player.id === lobby.host" class="text-sm font-black px-2 py-1 rounded-full bg-yellow-300 text-black border-4 border-b-8 border-black">
-                        {{ $t('host') }}
-                    </div>
-                    <div v-else-if="player.id === lobby.currentPlayerId" class="text-sm font-black px-2 py-1 rounded-full bg-gray-200 text-black  border-4 border-b-8 border-black">
-                        {{ $t("you") }}
-                    </div>
+                    <Badge v-if="player.id === lobby.host" color="yellow" size="lg">{{ $t('host') }}</Badge>
+                    <Badge v-else-if="player.id === lobby.currentPlayerId" color="gray" size="lg">{{ $t('you') }}</Badge>
 
                 </div>
 
@@ -55,5 +51,5 @@ const copyLobbyLink = async () => {
 
             <BaseButton class="w-full" size="sm" icon="ContentCopy" @click="copyLobbyLink">{{ $t('copy_link') }}</BaseButton>
         </div>
-    </div>
+    </Panel>
 </template>

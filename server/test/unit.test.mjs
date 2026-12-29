@@ -162,8 +162,41 @@ test('lobby caps: duplicate join is a no-op, full lobby is refused', () => {
     assert.equal(again.alreadyJoined, true)
     assert.equal(game.players.length, 2)
     for (let i = 0; i < 20; i++) gs.joinGame({ games, lobbyId: game.lobbyId, player: { id: `P${i}`, name: 'P' } })
-    assert.equal(game.players.length, 12)
+    assert.equal(game.players.length, settingsCfg.DEFAULT_LOBBY_SETTINGS.maxPlayers)
     assert.equal(gs.joinGame({ games, lobbyId: game.lobbyId, player: { id: 'Z', name: 'Z' } }).error, 'lobby_full')
+})
+
+test('visibility and maxPlayers are normalized', () => {
+    const n = settingsCfg.normalizeLobbySettings
+    assert.equal(n({}).visibility, 'private')
+    assert.equal(n({ visibility: 'secret' }).visibility, 'private')
+    assert.equal(n({ visibility: 'public' }).visibility, 'public')
+    assert.equal(n({ maxPlayers: 1 }).maxPlayers, 3)
+    assert.equal(n({ maxPlayers: 99 }).maxPlayers, 15)
+})
+
+test('a password lobby needs a password hash', () => {
+    const games = new Map()
+    const { game } = gs.createGame({ games, hostId: 'A', hostName: 'A', settings: { visibility: 'password' } })
+    assert.equal(game.settings.visibility, 'private')
+    assert.equal(gs.updateLobbySettings({ games, lobbyId: game.lobbyId, settings: { visibility: 'password' } }).error, 'password_required')
+    assert.equal(game.settings.visibility, 'private')
+    gs.updateLobbySettings({ games, lobbyId: game.lobbyId, settings: { visibility: 'password' }, passwordHash: 'h' })
+    assert.equal(game.passwordHash, 'h')
+    gs.updateLobbySettings({ games, lobbyId: game.lobbyId, settings: { visibility: 'public' } })
+    assert.equal(game.passwordHash, null)
+})
+
+test('getListedLobbies: public and password lobbies only, open lobbies first', () => {
+    const games = new Map()
+    const make = (visibility, passwordHash = null) =>
+        gs.createGame({ games, hostId: visibility, hostName: 'X', settings: { visibility }, passwordHash }).game
+    make('private')
+    const pub = make('public')
+    const locked = make('password', 'h')
+    pub.phase = 'board'
+    const listed = gs.getListedLobbies(games)
+    assert.deepEqual(listed.map((g) => g.lobbyId), [locked.lobbyId, pub.lobbyId])
 })
 
 test('leaveGame: host goes to a human, a bot-only lobby is deleted', () => {

@@ -3,6 +3,7 @@ import { cssAttr } from "@/utils/dom"
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import type { PropType } from "vue"
 import gsap from "gsap"
+import { killTweensWithin } from "@/utils/gsap"
 import { useLobbyStore } from "@/store/LobbyStore"
 import type { SelectedCardEntry } from "@/store/LobbyStore"
 
@@ -361,6 +362,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  killTweensWithin(gridRef.value)
   if (czarFlipTimeout) {
     clearTimeout(czarFlipTimeout)
     czarFlipTimeout = null

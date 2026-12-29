@@ -1,5 +1,6 @@
 import type { BlackCard, CardSelector, PlayerSelectedCardEntry } from './Cards.js'
 import type { RoomPlayer } from './Player.js'
+import type { LobbyVisibility } from '../config/lobbySettings.js'
 
 export type Phase =
     | 'lobby'
@@ -38,6 +39,8 @@ export interface LobbySettings {
     czarRatingEnabled: boolean
     czarRatingTimeMs: number
     selectionLockTimeMs: number
+    visibility: LobbyVisibility
+    maxPlayers: number
 }
 
 export interface Room {
@@ -54,6 +57,8 @@ export interface Room {
     rounds: Record<number, RoundState>
     selectedPacks: string[]
     settings: LobbySettings
+    passwordHash: string | null
+    createdAt: number
     bannedIds: string[]
 }
 

@@ -181,3 +181,25 @@ export function resolveBlackCard(card: BlackCardInput, answerHtml?: string | str
 
     return { pack: card.pack, card_id: card.card_id, text: hydrateCardText(text, undefined, card.names, answerHtml) }
 }
+
+export type SampleCard = { color: 'black' | 'white'; text: string }
+
+function shuffled<T>(items: T[]): T[] {
+    const copy = [...items]
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        ;[copy[i], copy[j]] = [copy[j], copy[i]]
+    }
+    return copy
+}
+
+export function getPackSampleCards(packId: string, count = 10, names: string[] = [], language = getActiveLanguage()): SampleCard[] {
+    const packJson = getCardsByPack(language)[packId]
+    if (!packJson) return []
+    const name = () => (names.length ? names[Math.floor(Math.random() * names.length)] : undefined)
+    const blackCount = Math.min(Math.ceil(count * 0.4), packJson.black?.length ?? 0)
+    const whiteCount = Math.min(count - blackCount, packJson.white?.length ?? 0)
+    const black = shuffled(packJson.black ?? []).slice(0, blackCount).map((text) => ({ color: 'black' as const, text: hydrateCardText(text, name()) }))
+    const white = shuffled(packJson.white ?? []).slice(0, whiteCount).map((text) => ({ color: 'white' as const, text: hydrateCardText(text, name()) }))
+    return shuffled([...black, ...white])
+}

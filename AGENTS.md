@@ -24,7 +24,7 @@ Because of that split, the `packs/` directory is **git-ignored** and populated a
 .
 ├── src/                     # Vue 3 client
 │   ├── pages/               # routed views (Main, CreateLobby, Lobby, Join, Dev, ConnectionError)
-│   ├── components/          # game/, modals/, screens/, ui/ (BaseButton/Modal/Select, ToggleSwitch)
+│   ├── components/          # game/, modals/, screens/, ui/ (shared UI library + icons.ts registry, typography classes in styles/base.css, previewed at /dev/ui in development)
 │   ├── store/               # Pinia stores: LobbyStore, ConnectionStore, AudioStore, UiStore
 │   ├── ws/socket.ts         # singleton socket.io-client connection
 │   ├── utils/cards.ts       # resolve black/white card text + :name / :answer templating
@@ -138,6 +138,7 @@ These four patterns recur everywhere — learn them before adding features:
 - **Card templating**: `:answer` = the played white card; `:name` = a name from a pool (player names, falling back to a default list when no player names are available). Resolution logic is **mirrored** in `server/utils/cards.ts` and `src/utils/cards.ts` — keep them in sync.
 - **Packs**: `pack.json` = metadata (`id`, `name`, `nsfw`, `language.supported_languages`, …); `cards/<lang>.json` = `{ black: [...], white: [...] }` indexed by `card_id`. Loaded/cached from `PACKS_DIR` in `server/utils/packs.ts`.
 - **Lobby settings are mirrored too**: shape + clamps live in both `server/config/lobbySettings.ts` and `src/types/lobbySettings.ts` (and the `LobbySettings` interface in `server/types/Room.ts`). Settings are edited in the **Game tab of `screens/game/Lobby.vue`**, sent via `LobbyStore.updateLobbySettings`, and persisted on `Room.settings`. Adding a setting means touching all of these.
+- **Lobby visibility** (`public` / `password` / `private`, default `private`) and `maxPlayers` (3–15) are lobby settings. The password itself is never a setting: it travels next to `settings` in `room:settings-update` / `room:create` and in `room:join`, and only a scrypt hash is kept on the `Room`. Public and password lobbies are listed by `room:list` (Join page).
 - **Client path aliases** (`vite.config.ts`): `@`, `@components`, `@game`, `@store`, `@ws`, `@assets`. Vite `base` is `/card-madness/` (GitHub Pages).
 
 ## Adding a feature — the path through the layers

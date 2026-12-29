@@ -112,7 +112,7 @@ function animateChangedDigits() {
 
 function hideNonLastSeconds() {
     const targets = [digitRefs.value[0], digitRefs.value[1], colonRef.value, digitRefs.value[2]].filter(Boolean)
-    if (targets.length) gsap.to(targets, { autoAlpha: 0, y: -8, duration: 0.2, ease: 'power2.out' })
+    if (targets.length) gsap.to(targets, { autoAlpha: 0, y: -8, duration: 0.2, ease: 'power2.in' })
 
     const lastDigit = digitRefs.value[3]
     if (lastDigit) gsap.to(lastDigit, { scale: 1.6, duration: 0.2, ease: 'power2.out' })

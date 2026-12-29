@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { gsap } from 'gsap'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import makerLogo from '@/assets/images/maker-logo.svg?raw'
@@ -38,6 +38,7 @@ const controls = ref<HTMLElement | null>(null)
 
 const sceneReady = ref(false)
 const controlsAnimatedIn = ref(false)
+let introTl: gsap.core.Timeline | null = null
 
 const controlsVisible = computed(() =>
     sceneReady.value && (props.isConnecting || props.isConnected || props.isPreloadingAudio)
@@ -67,6 +68,11 @@ const animateControlsIn = () => {
 
 watch(controlsVisible, (visible) => {
     if (visible) animateControlsIn()
+})
+
+onBeforeUnmount(() => {
+    introTl?.kill()
+    if (controls.value) gsap.killTweensOf(controls.value)
 })
 
 onMounted(async () => {
@@ -146,6 +152,7 @@ onMounted(async () => {
     }
 
     const timeline = gsap.timeline()
+    introTl = timeline
 
     timeline
         .to(wrapper, {

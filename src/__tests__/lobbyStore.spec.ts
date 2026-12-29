@@ -29,6 +29,8 @@ vi.mock('@/router', () => ({ default: { push: vi.fn(), replace: vi.fn() } }))
 import { useLobbyStore, DEFAULT_POINTS } from '@/store/LobbyStore'
 const CARD_SWAP_COST = DEFAULT_POINTS.cardSwapCost
 import { DEFAULT_LOBBY_SETTINGS } from '@/types/lobbySettings'
+import { useUiStore } from '@/store/UiStore'
+import router from '@/router'
 
 const players = () => ([
     { id: 'me', name: 'Me', ready: true, points: 3, white_cards: [{ pack: 'cm_base', card_id: 1 }] },
@@ -417,6 +419,32 @@ describe('LobbyStore', () => {
         expect(await lobby.checkLobbyExists('')).toBe(false)
     })
 
+    it('lobby list, lobby info and passwords', async () => {
+        const lobby = useLobbyStore()
+        const entry = { lobbyId: '12345', visibility: 'public', phase: 'lobby', started: false, joinable: true, playerCount: 1, maxPlayers: 10, packs: [], language: 'nl' }
+        conn.emitWithAck.mockResolvedValueOnce({ lobbies: [entry] })
+        expect(await lobby.fetchLobbyList()).toEqual([entry])
+        expect(conn.emitWithAck).toHaveBeenLastCalledWith('room:list', {})
+
+        conn.emitWithAck.mockResolvedValueOnce({ ok: true, passwordRequired: true })
+        expect((await lobby.fetchLobbyInfo('12345'))?.passwordRequired).toBe(true)
+        conn.emitWithAck.mockResolvedValueOnce({ error: 'not_found' })
+        expect(await lobby.fetchLobbyInfo('12345')).toBeNull()
+
+        conn.emitWithAck.mockResolvedValueOnce({ error: 'wrong_password' })
+        await lobby.joinLobby('12345', 'Me', 'nl', 'pw')
+        expect(conn.emitWithAck).toHaveBeenLastCalledWith('room:join', { lobbyId: '12345', name: 'Me', language: 'nl', password: 'pw' })
+
+        conn.emitWithAck.mockResolvedValueOnce({ ok: true, settings: { visibility: 'password' } })
+        await lobby.updateLobbySettings('12345', { visibility: 'password' }, 'pw')
+        expect(conn.emitWithAck).toHaveBeenLastCalledWith('room:settings-update', { lobbyId: '12345', settings: { visibility: 'password' }, password: 'pw' })
+        expect(lobby.settings.visibility).toBe('password')
+
+        lobby.rememberJoinPassword('12345', 'secret')
+        expect(lobby.takeJoinPassword('12345')).toBe('secret')
+        expect(lobby.takeJoinPassword('12345')).toBe('')
+    })
+
     it('setSelectedPacks reverts when the server rejects it (K8)', async () => {
         const lobby = useLobbyStore()
         lobby.selectedPacks = ['a']
@@ -439,5 +467,40 @@ describe('LobbyStore', () => {
         lobby.currentRound!.cardSelector.selectedCard = { playerId: 'p3', cards: [{ pack: 'cm_base', card_id: 1 }] }
         expect(lobby.blackCardHtml).not.toContain('______')
         expect(lobby.blackCardTemplateHtml).toContain('______')
+    })
+
+    it('leaveLobby resets the store and emits room:leave', async () => {
+        const lobby = useLobbyStore()
+        lobby.applyServerState({ lobbyId: '12345', host: 'me', phase: 'starting', players: players() as any, selectedPacks: ['cm_base'] as any, settings: { roundCount: 3 } })
+        const res = await lobby.leaveLobby('12345')
+        expect(conn.emitWithAck).toHaveBeenCalledWith('room:leave', { lobbyId: '12345' })
+        expect(res).toEqual({})
+        expect([lobby.lobbyId, lobby.phase, lobby.host]).toEqual(['', 'lobby', ''])
+        expect(lobby.players).toEqual([])
+        expect(lobby.selectedPacks).toEqual([])
+        expect(lobby.settings).toEqual(DEFAULT_LOBBY_SETTINGS)
+    })
+
+    it('leaveLobby resolves with an error when the ack times out', async () => {
+        conn.emitWithAck.mockRejectedValueOnce(new Error('timeout'))
+        await expect(useLobbyStore().leaveLobby('12345')).resolves.toEqual({ error: 'timeout' })
+    })
+
+    it('confirmLeave asks through the confirm dialog', async () => {
+        const ui = useUiStore()
+        const pending = useLobbyStore().confirmLeave()
+        expect(ui.isConfirmOpen).toBe(true)
+        expect(ui.confirmIsDestructive).toBe(true)
+        ui.resolveConfirm(true)
+        await expect(pending).resolves.toBe(true)
+    })
+
+    it('confirmLeaveLobby navigates home and reports an aborted navigation', async () => {
+        const replace = vi.mocked(router.replace)
+        replace.mockResolvedValueOnce(undefined)
+        await expect(useLobbyStore().confirmLeaveLobby()).resolves.toBe(true)
+        expect(replace).toHaveBeenCalledWith({ name: 'main' })
+        replace.mockResolvedValueOnce({ type: 4 } as any)
+        await expect(useLobbyStore().confirmLeaveLobby()).resolves.toBe(false)
     })
 })

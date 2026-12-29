@@ -84,7 +84,15 @@ The server reads the **shared `.env` in the repo root** (`dotenv.config({ path: 
 | `METRICS_HOST` / `METRICS_PORT` | `127.0.0.1` / `9100` | Where `/metrics` is served |
 | `CONSOLE_INTERVAL` | `1000` | Dashboard refresh in ms (only on a terminal) |
 
-Hard limits live in `config/limits.ts`: 2000 lobbies, 12 players per lobby, 20 events/s per socket (burst 40), 60 czar-cursor updates/s, and per IP 20 wrong lobby codes (one more every 5 s). A player is in one lobby at a time.
+Hard limits live in `config/limits.ts`: 2000 lobbies, 20 events/s per socket (burst 40), 60 czar-cursor updates/s, 1 password attempt/s per socket (burst 5), per IP 20 wrong lobby codes or passwords (one more every 5 s), at most 100 lobbies in `room:list`. A player is in one lobby at a time. Players per lobby is the `maxPlayers` lobby setting (3–15, default 10).
+
+## Lobby visibility
+
+The `visibility` lobby setting is `private` (default), `public` or `password`:
+
+- `private`: only joinable with the link or code, never listed.
+- `public`: listed in `room:list`, anyone may join (only `maxPlayers` applies).
+- `password`: listed, joining needs the host's password (also via link/code). The host sends it with `room:settings-update` (`password` next to `settings`); the server stores only a scrypt hash on the lobby and never sends it back. Switching away from `password` drops the hash. Setting `password` without a password gives `password_required`.
 
 ## Sessions
 
@@ -177,13 +185,14 @@ All payloads are objects that include `lobbyId` (a 5-digit string). Events with 
 | Event | Payload | Ack |
 |-------|---------|-----|
 | `session:hello` | `{}` | `{ ok, playerId, serverTime, lobbyId, packs }` (`packs`: version hash per pack) |
-| `room:create` | `{ hostName, language, settings? }` (leaves any other lobby) | `{ lobbyId, phase, host, selectedPacks, settings }` |
-| `room:join` | `{ lobbyId, name, language }` | full state snapshot (`players` without other hands, `myCards`/`hand`, `config.points`) |
-| `room:exists` | `{ lobbyId }` | `{ ok, phase, joinable, keepLobbyOpen, playerCount }` (for the Join page) |
+| `room:create` | `{ hostName, language, settings?, password? }` (leaves any other lobby; `password` is needed for `visibility: 'password'`, otherwise the lobby becomes `private`) | `{ lobbyId, phase, host, selectedPacks, settings }` |
+| `room:join` | `{ lobbyId, name, language, password? }` (`password_required` / `wrong_password` for password lobbies, `lobby_full` at `maxPlayers`) | full state snapshot (`players` without other hands, `myCards`/`hand`, `config.points`) |
+| `room:exists` | `{ lobbyId }` | `{ ok, phase, joinable, keepLobbyOpen, playerCount, maxPlayers, passwordRequired }` (for the Join page) |
+| `room:list` | `{}` | `{ lobbies: [{ lobbyId, visibility, phase, started, joinable, playerCount, maxPlayers, packs, language }] }`: public and password lobbies, not started first, no player names |
 | `room:state` | `{ lobbyId }` (members only) | full state snapshot |
 | `room:leave` | `{ lobbyId }` | `{ ok }` |
 | `room:kick` | `{ lobbyId, playerId }` (host only) | `{ ok }`; the player gets `kicked` when joining again |
-| `room:settings-update` | `{ lobbyId, settings }` (host, lobby phase) | `{ ok, settings }` |
+| `room:settings-update` | `{ lobbyId, settings, password? }` (host, lobby phase; `password_required`, `password_too_long`) | `{ ok, settings }` |
 | `room:phase-set` | `{ lobbyId, phase, durationMs?, nextPhase? }` (host; `board`/`czar` only with `STAGE=development`) | full state snapshot |
 | `packs:update` | `{ lobbyId, packs: string[] }` (host, lobby phase, installed packs) | `{ ok, packs }` |
 | `player:ready` | `{ lobbyId, ready }` (lobby/starting only) | `{ ok }` |

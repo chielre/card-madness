@@ -118,6 +118,30 @@ type Game = {
 
 type Ack = { ok?: boolean; error?: string }
 
+export type LobbyInfo = {
+    ok?: boolean
+    error?: string
+    phase?: string
+    joinable?: boolean
+    playerCount?: number
+    maxPlayers?: number
+    passwordRequired?: boolean
+}
+
+export type LobbyListEntry = {
+    lobbyId: string
+    visibility: 'public' | 'password'
+    phase: string
+    started: boolean
+    joinable: boolean
+    playerCount: number
+    maxPlayers: number
+    packs: string[]
+    language: string
+}
+
+const joinPasswords = new Map<string, string>()
+
 const normalizePlayer = (player: PlayerInput): Player => ({
     ...player,
     white_cards: player.white_cards ?? [],
@@ -413,8 +437,16 @@ export const useLobbyStore = defineStore('lobby', {
             this.applyServerState(res)
             return res
         },
-        joinLobby(code: string, name: string, language?: string) {
-            return this.requestState('room:join', { lobbyId: code, name, language })
+        joinLobby(code: string, name: string, language?: string, password?: string) {
+            return this.requestState('room:join', { lobbyId: code, name, language, ...(password ? { password } : {}) })
+        },
+        rememberJoinPassword(lobbyId: string, password: string) {
+            joinPasswords.set(lobbyId, password)
+        },
+        takeJoinPassword(lobbyId: string) {
+            const password = joinPasswords.get(lobbyId) ?? ''
+            joinPasswords.delete(lobbyId)
+            return password
         },
         fetchState(lobbyId: string) {
             return this.requestState('room:state', { lobbyId })
@@ -443,30 +475,29 @@ export const useLobbyStore = defineStore('lobby', {
             return res
         },
 
-        async leaveLobby(lobbyId: string) {
-            const conn = useConnectionStore()
-            const res: Ack = conn.isConnected ? await conn.emitWithAck<Ack>('room:leave', { lobbyId }) : {}
-            if (!res.error) {
-                const ownId = this.currentPlayerId
-                this.players = this.players.filter((p) => p.id !== ownId)
-            }
-            return res
+        resetLobby() {
+            this.$reset()
+            lockBoostLastAt.clear()
         },
-        async confirmLeaveLobby() {
-            const ui = useUiStore()
+        leaveLobby(lobbyId: string) {
+            const conn = useConnectionStore()
+            this.resetLobby()
+            if (!conn.isConnected) return Promise.resolve<Ack>({})
+            return conn.emitWithAck<Ack>('room:leave', { lobbyId }).catch((): Ack => ({ error: 'timeout' }))
+        },
+        confirmLeave() {
             const t = i18n.global.t
-            const confirmed = await ui.confirmActionAsync({
+            return useUiStore().confirmActionAsync({
                 title: t('leave_lobby'),
                 message: t('leave_lobby_description'),
                 confirmText: t('leave'),
                 cancelText: t('stay'),
                 destructive: true,
             })
-
-            if (!confirmed) return false
-
-            router.replace({ name: 'main' })
-            return true
+        },
+        async confirmLeaveLobby() {
+            const failure = await router.replace({ name: 'main' })
+            return !failure
         },
 
         async kickPlayer(lobbyId: string, playerId: string) {
@@ -489,13 +520,13 @@ export const useLobbyStore = defineStore('lobby', {
             this.settings = normalizeLobbySettings({ ...this.settings, ...(settings ?? {}) })
         },
 
-        async updateLobbySettings(lobbyId: string, settings: LobbySettingsInput) {
+        async updateLobbySettings(lobbyId: string, settings: LobbySettingsInput, password?: string) {
             if (!lobbyId || !settings) return { error: 'invalid_payload' }
 
             const conn = useConnectionStore()
             const res = await conn.emitWithAck<{ ok?: boolean; settings?: LobbySettingsInput; error?: string }>(
                 'room:settings-update',
-                { lobbyId, settings }
+                { lobbyId, settings, ...(password ? { password } : {}) }
             )
 
             if (!res?.error && res?.settings) {
@@ -725,6 +756,20 @@ export const useLobbyStore = defineStore('lobby', {
                 const res = await conn.emitWithAck<Ack>('room:state', { lobbyId: code })
                 return !res?.error
             }
+        },
+
+        async fetchLobbyInfo(lobbyId: string): Promise<LobbyInfo | null> {
+            try {
+                const res = await useConnectionStore().emitWithAck<LobbyInfo>('room:exists', { lobbyId }, 2000)
+                return res?.error ? null : res
+            } catch {
+                return null
+            }
+        },
+
+        async fetchLobbyList(): Promise<LobbyListEntry[]> {
+            const res = await useConnectionStore().emitWithAck<{ lobbies?: LobbyListEntry[]; error?: string }>('room:list', {})
+            return res?.lobbies ?? []
         },
 
         goToGame(lobbyId: string) {

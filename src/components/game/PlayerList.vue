@@ -2,12 +2,14 @@
 import { cssAttr } from "@/utils/dom"
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import gsap from "gsap"
-import Close from "vue-material-design-icons/Close.vue"
 import Crown from "vue-material-design-icons/Crown.vue"
 
 import { useLobbyStore } from "@/store/LobbyStore"
 import { sortByPoints } from "@/utils/players"
 import { useSlideVisibility } from "@/composables/useSlideVisibility"
+import { killTweensWithin } from "@/utils/gsap"
+import Badge from "@/components/ui/Badge.vue"
+import IconButton from "@/components/ui/IconButton.vue"
 
 const lobby = useLobbyStore()
 
@@ -144,6 +146,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener("resize", handleResize)
+  killTweensWithin(listWrapRef.value)
 })
 </script>
 
@@ -173,12 +176,8 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="flex items-center gap-3">
-            <button v-if="lobby.canCurrentPlayerKickPlayer(player.id)" type="button" class="flex items-center justify-center w-7 h-7 hover:bg-gray-200 rounded-lg" @click.stop="kickPlayer(player.id)">
-              <Close />
-            </button>
-            <div class="text-xs font-black px-2 py-1 rounded-full bg-purple-200 text-purple-900 border-2 border-b-4 border-black">
-              {{ $t('points_short', { points: player.points ?? 0 }) }}
-            </div>
+            <IconButton v-if="lobby.canCurrentPlayerKickPlayer(player.id)" variant="ghost" size="sm" icon="Close" :label="$t('kick_player')" @click.stop="kickPlayer(player.id)" />
+            <Badge color="purple" size="md">{{ $t('points_short', { points: player.points ?? 0 }) }}</Badge>
           </div>
         </li>
       </ul>

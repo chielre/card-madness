@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import gsap from "gsap"
 import "@/utils/gsap"
-import PlayerChip from "@/components/game/PlayerChip.vue"
+import PlayerChip from "@/components/ui/PlayerChip.vue"
 import ThumbUp from "vue-material-design-icons/ThumbUp.vue"
 import ThumbDown from "vue-material-design-icons/ThumbDown.vue"
 
@@ -16,6 +16,7 @@ import { sortByPoints } from "@/utils/players"
 import { useBlackCardTypewriter } from "@/composables/useBlackCardTypewriter"
 import { useAudioStore } from "@/store/AudioStore"
 import BaseButton from "@/components/ui/BaseButton.vue"
+import Badge from "@/components/ui/Badge.vue"
 
 const lobby = useLobbyStore()
 const { t } = useI18n()
@@ -1048,12 +1049,8 @@ onBeforeUnmount(() => {
               :class="entry.isWinner ? 'bg-yellow-100 border-yellow-500' : 'bg-white'"
             >
               <div class="flex items-center gap-2">
-                <span v-if="entry.isCzar" class="px-2 py-0.5 text-xs font-black uppercase bg-yellow-300 border-2 border-b-4 border-black rounded-md">
-                  czar
-                </span>
-                <span v-if="entry.isWinner" class="px-2 py-0.5 text-xs font-black uppercase bg-green-300 border-2 border-b-4 border-black rounded-md">
-                  winner
-                </span>
+                <Badge v-if="entry.isCzar" color="yellow" shape="tag">czar</Badge>
+                <Badge v-if="entry.isWinner" color="green" shape="tag">winner</Badge>
                 <span class="text-lg font-black">{{ entry.name }}</span>
               </div>
               <div
