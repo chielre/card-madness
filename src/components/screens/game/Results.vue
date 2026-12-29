@@ -105,6 +105,13 @@ type ScoreboardEntry = {
 const scoreboardWrapRef = ref<HTMLElement | null>(null)
 const scoreboardVisible = ref(false)
 const scoreboardOffsetX = ref(240)
+const stackedScoreboard = ref<{ top: string; maxHeight: string } | null>(null)
+const SCOREBOARD_WIDTH = 360
+const SCOREBOARD_ROW_HEIGHT = 66
+const SCOREBOARD_HEADER_HEIGHT = 114
+const isCompactScoreboard = computed(() =>
+  !!stackedScoreboard.value || SCOREBOARD_HEADER_HEIGHT + scoreboardEntries.value.length * SCOREBOARD_ROW_HEIGHT > window.innerHeight
+)
 const scoreboardEntries = ref<ScoreboardEntry[]>([])
 
 const scoreRowRefs = new Map<string, HTMLElement>()
@@ -277,7 +284,10 @@ function startScoreboardAnimation() {
       scoreboardTl?.add(createPointsCountTimeline(entry), "+=0.12")
     })
     scoreboardTl?.call(() => {
-      animateScoreboardReorder(() => animateScoreAwards())
+      animateScoreboardReorder(() => {
+        animateScoreAwards()
+        if (isCompactScoreboard.value) scoreRowRefs.get(lobby.currentPlayerId ?? "")?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+      })
     })
   })
 }
@@ -286,6 +296,7 @@ function resetScoreboardAnimation() {
   scoreboardTl?.kill()
   scoreboardTl = null
   scoreboardVisible.value = false
+  stackedScoreboard.value = null
   scoreboardEntries.value = []
   scoreRowRefs.clear()
   scoreValueRefs.clear()
@@ -301,7 +312,7 @@ function positionCzarResultPlayer() {
   if (!target) return
 
   const rect = target.getBoundingClientRect()
-  const top = rect.bottom + 16
+  const top = rect.bottom + RESULT_GAP
   const left = rect.left + rect.width / 2
   gsap.set(el, { top, left, xPercent: -50 })
 }
@@ -436,6 +447,20 @@ function createWhiteCardBack() {
   }
   whiteCardBackEl = el
   return el
+}
+
+const RESULT_GAP = 16
+const RATING_HEIGHT = 150
+// Below this height the rating and the button stand next to the card (max-height variant in the template).
+const LOW_SCREEN = 500
+const VERDICT_HEIGHT = 64
+
+/** The part of the screen above the names and the rating, so they never cover the card. */
+function cardArea() {
+  const ratingBottom = Math.min(112, Math.max(24, window.innerHeight - 900))
+  const names = czarResultPlayerRef.value?.offsetHeight ?? 0
+  const bottom = window.innerHeight - ratingBottom - (window.innerHeight <= LOW_SCREEN ? 0 : RATING_HEIGHT) - names - 2 * RESULT_GAP
+  return { bottom, height: bottom - VERDICT_HEIGHT }
 }
 
 function layoutBlackCard(container: HTMLElement) {
@@ -583,14 +608,20 @@ async function startCzarResultAnimation() {
   const tl = gsap.timeline()
   czarResultTl = tl
   const scaleUp = Math.max(1.1, Math.min(1.45, Math.min(window.innerWidth / 950, window.innerHeight / 760)))
-  const settleScale = Math.max(1.05, scaleUp - 0.2)
+  const area = cardArea()
+  const settleScale = Math.min(Math.max(1.05, scaleUp - 0.2), area.height / rect.height)
+  const riseY = Math.min(0, area.bottom - (rect.height * settleScale) / 2 - window.innerHeight / 2)
   const sharedRotate = -4
   const introRotate = gsap.utils.random(-5, 5)
   const hasWhiteCardIntro = Boolean(whiteCard)
   const gap = Math.round(rect.width * 0.5)
   const offset = hasWhiteCardIntro ? Math.round(rect.width / 2 + gap / 2) : 0
   const scoreboardShiftX = Math.round(Math.min(Math.max(rect.width * 0.35, 120), 200))
-  const scoreboardOffset = Math.round(Math.min(Math.max(rect.width * 0.75, 200), window.innerWidth * 0.3))
+  const scoreboardOffset = Math.round(Math.min(
+    Math.max(rect.width * 0.75, 200),
+    window.innerWidth * 0.3,
+    window.innerWidth / 2 - SCOREBOARD_WIDTH - (window.innerHeight <= LOW_SCREEN ? 64 : 12)
+  ))
 
   mergedCardsForScore = mergedCards
   scoreboardShiftXVal = scoreboardShiftX
@@ -690,7 +721,7 @@ async function startCzarResultAnimation() {
   )
     .to(
       spinTargets,
-      { y: -60, duration: spinDuration, ease: "sine.out" },
+      { y: riseY - Math.min(60, area.height / 6), duration: spinDuration, ease: "sine.out" },
       spinStart
     )
     .call(() => {
@@ -705,7 +736,7 @@ async function startCzarResultAnimation() {
     }, [], spinEnd + 0.05)
     .to(
       mergedCards,
-      { y: 0, rotate: 1, duration: 0.35, ease: "power4.in" },
+      { y: riseY, rotate: 1, duration: 0.35, ease: "power4.in" },
       spinEnd + 0.15
     )
     .call(() => playCzarResultShine(card), [], spinEnd + 0.55)
@@ -735,17 +766,36 @@ function onRevealComplete() {
   playScoreboardSequence()
 }
 
+const STACKED_CARD_TOP = 140
+const STACKED_CARD_HEIGHT = 0.24
+const NEXT_BUTTON_SPACE = 124
+
+const needsStackedScoreboard = () => window.innerHeight >= window.innerWidth && window.innerWidth < 1120
+
+/** On an upright phone or tablet the card moves to the top and the scoreboard goes under it. */
+function stackScoreboard(tl: gsap.core.Timeline, card: HTMLElement) {
+  const height = window.innerHeight * STACKED_CARD_HEIGHT
+  const top = STACKED_CARD_TOP + height + RESULT_GAP
+  stackedScoreboard.value = { top: `${top}px`, maxHeight: `${window.innerHeight - top - NEXT_BUTTON_SPACE}px` }
+  const y = STACKED_CARD_TOP + height / 2 - card.offsetTop - card.offsetHeight / 2
+  tl.to(mergedCardsForScore, { x: 0, y, scale: height / card.offsetHeight, duration: 0.45, ease: "power2.out" }, 0)
+    .to(czarResultPlayerRef.value, { autoAlpha: 0, duration: 0.2, ease: "power2.in" }, 0)
+}
+
 /** Slides the cards aside and reveals the animated scoreboard + next button. */
 function playScoreboardSequence() {
   if (scoreboardSequenceStarted) return
   scoreboardSequenceStarted = true
   fadeOutRatingStickers()
   const tl = gsap.timeline()
-  if (mergedCardsForScore.length) {
+  const isStacked = !!blackCardContainerEl && needsStackedScoreboard()
+  if (isStacked && blackCardContainerEl) stackScoreboard(tl, blackCardContainerEl)
+  if (!isStacked && mergedCardsForScore.length) {
     tl.to(mergedCardsForScore, { x: -scoreboardShiftXVal, duration: 0.45, ease: "power2.out" }, 0)
   }
-  if (czarResultPlayerRef.value) {
-    tl.to(czarResultPlayerRef.value, { x: -scoreboardShiftXVal, duration: 0.45, ease: "power2.out" }, 0)
+  if (!isStacked && czarResultPlayerRef.value) {
+    const isLow = window.innerHeight <= LOW_SCREEN
+    tl.to(czarResultPlayerRef.value, { x: -scoreboardShiftXVal, autoAlpha: isLow ? 0 : 1, duration: 0.45, ease: "power2.out" }, 0)
   }
   tl.call(() => {
     scoreboardOffsetX.value = scoreboardOffsetVal
@@ -772,7 +822,7 @@ function positionRatingVerdict() {
     top: rect.top - 52,
     left: rect.left + rect.width / 2,
     xPercent: -50,
-    width: Math.round(rect.width),
+    width: Math.max(200, Math.round(rect.width)),
   })
 }
 
@@ -985,13 +1035,13 @@ onBeforeUnmount(() => {
 <template>
   <div class="fixed inset-0" v-if="resultsVisible">
     <section class="relative min-h-screen flex items-center justify-center px-8">
-      <div ref="transitionEl1" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-pink-300/70 z-10 w-screen rounded-full"></div>
-      <div ref="transitionEl2" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-green-300/70 z-10 w-screen rounded-full"></div>
-      <div ref="transitionEl3" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-blue-300/70 z-10 w-screen rounded-full"></div>
-      <div ref="transitionEl4" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-purple-800 z-10 w-screen rounded-full"></div>
+      <div ref="transitionEl1" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-pink-300/70 z-10 w-[max(100vw,100vh)] rounded-full"></div>
+      <div ref="transitionEl2" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-green-300/70 z-10 w-[max(100vw,100vh)] rounded-full"></div>
+      <div ref="transitionEl3" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-blue-300/70 z-10 w-[max(100vw,100vh)] rounded-full"></div>
+      <div ref="transitionEl4" class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-purple-800 z-10 w-[max(100vw,100vh)] rounded-full"></div>
 
       <div v-show="lobby.phase === 'czar-result'" ref="czarResultPlayerRef" class="fixed opacity-0 z-20 pointer-events-none">
-        <div class="text-2xl flex items-center gap-3 font-bold text-white">
+        <div class="text-2xl flex flex-wrap items-center justify-center gap-3 w-max max-w-[94vw] font-bold text-white">
           <template v-if="selectedCzarPlayer?.id === lobby.currentPlayer?.id">
             <span>czar</span>
             <PlayerChip :name="lobby.currentCzar?.name ?? $t('a_player')" />
@@ -1010,18 +1060,23 @@ onBeforeUnmount(() => {
       <div
         v-show="scoreboardVisible"
         ref="scoreboardWrapRef"
-        class="fixed left-1/2 top-1/2 z-30 w-[360px] max-w-[80vw] -translate-y-1/2 translate-x-[var(--scoreboard-offset)] opacity-0 pointer-events-none"
-        :style="{ '--scoreboard-offset': `${scoreboardOffsetX}px` }"
+        class="fixed z-30 opacity-0"
+        :class="stackedScoreboard ? 'inset-x-3 mx-auto max-w-[480px]' : 'left-1/2 top-1/2 w-[360px] max-w-[80vw] -translate-y-1/2 translate-x-[var(--scoreboard-offset)]'"
+        :style="stackedScoreboard ? { top: stackedScoreboard.top } : { '--scoreboard-offset': `${scoreboardOffsetX}px` }"
       >
-        <div class="bg-white/95 border-4 border-b-8 border-black rounded-2xl p-4 text-black shadow-[0_18px_30px_rgba(0,0,0,0.35)]">
+        <div
+          class="flex flex-col bg-white/95 border-4 border-b-8 border-black rounded-2xl text-black shadow-[0_18px_30px_rgba(0,0,0,0.35)]"
+          :class="isCompactScoreboard ? 'px-3 py-2' : 'p-4'"
+          :style="{ maxHeight: stackedScoreboard?.maxHeight ?? 'calc(100vh - 24px)' }"
+        >
           <div class="text-lg font-black uppercase tracking-wide">{{ $t('scoreboard') }}</div>
-          <ul class="mt-3 space-y-2">
+          <ul :class="isCompactScoreboard ? 'mt-1 -mx-3 px-3 pb-1 space-y-1 min-h-0 overflow-y-auto overflow-x-hidden' : 'mt-3 space-y-2'">
             <li
               v-for="entry in scoreboardEntries"
               :key="entry.id"
               :ref="(el) => setScoreRowRef(el, entry.id)"
-              class="relative flex items-center justify-between gap-4 rounded-xl border-2 border-b-4 border-black px-4 py-3"
-              :class="entry.isWinner ? 'bg-yellow-100 border-yellow-500' : 'bg-white'"
+              class="relative flex items-center justify-between gap-4 rounded-xl border-2 border-b-4 border-black"
+              :class="[entry.isWinner ? 'bg-yellow-100 border-yellow-500' : 'bg-white', isCompactScoreboard ? 'px-3 py-1' : 'px-4 py-3']"
             >
               <div class="flex items-center gap-2">
                 <Badge v-if="entry.isCzar" color="yellow" shape="tag">czar</Badge>
@@ -1060,7 +1115,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div v-show="ratingUiVisible" class="fixed left-1/2 bottom-28 -translate-x-1/2 z-[85] flex flex-col items-center gap-3">
+      <div v-show="ratingUiVisible" class="fixed left-1/2 [@media(max-height:500px)]:left-[82%] bottom-[clamp(24px,100vh-900px,112px)] -translate-x-1/2 z-[85] flex flex-col items-center gap-3">
         <template v-if="!isCzar">
           <div class="text-white font-black text-lg drop-shadow">{{ $t('was_czar_right') }}</div>
           <div class="flex items-center gap-6">
@@ -1099,7 +1154,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div v-show="canStartNextRound && showCzarResultButton" ref="czarNextRoundButton" class="fixed left-1/2 bottom-12 -translate-x-1/2 z-[80] pointer-events-auto">
+      <div v-show="canStartNextRound && showCzarResultButton" ref="czarNextRoundButton" class="fixed left-1/2 [@media(max-height:500px)]:left-[calc(50%-120px)] bottom-12 [@media(max-height:500px)]:bottom-4 w-max -translate-x-1/2 z-[80] pointer-events-auto">
         <BaseButton size="lg" @click="onNextRoundClick">{{ $t('next_round') }}</BaseButton>
       </div>
 

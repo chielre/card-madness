@@ -49,6 +49,8 @@
     "settings_blank_cards_description": "Players get blank white cards to write their own text on.",
     "settings_blank_cards_count": "Number of blank cards",
     "settings_blank_cards_count_description": "How many blank cards a player can get per game. The next one only comes after the previous one is filled in.",
+    "board_drop_card": "Put your card here",
+    "board_drop_card_n": "Put card {n} here",
     "blank_card_prompt": "Blank card",
     "blank_card_action": "Click to write",
     "blank_card_title": "Write your own card",

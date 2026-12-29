@@ -9,7 +9,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
           <div class="border-2 border-b-4 border-black bg-white text-black px-3 rounded-full font-bold"><span class="font-black">3</span> Spelers</div>
         </div>
       </div>
-      <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
     <div class="flex flex-col lg:flex-row gap-6 mt-4 lg:mt-8 px-4 lg:px-0 pb-8 lg:pb-0">
       <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-full lg:w-100 shrink-0 flex justify-between flex-col">
@@ -291,103 +291,118 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
   <transition-stub appear="false" persisted="false" css="false">
     <!--v-if-->
   </transition-stub>
-  <div class="flex justify-center items-center">
+  <div class="board">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
     </div>
-    <div>
-      <div class="absolute top-0 w-screen px-8 left-[50%] translate-x-[-50%] flex justify-between z-30">
-        <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt="" class=""></div>
-        <div class="relative">
-          <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
-            <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
-              <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
-              <div class="absolute inset-0 -m-6">
-                <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
-                <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
-                <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
-              </div>
-              <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="">0</span><span class="">4</span><span class="opacity-60">:</span><span class="">0</span><span class="">0</span></div>
+    <div class="board__header absolute top-0 inset-x-0 px-8 flex justify-between z-30">
+      <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt=""></div>
+      <div class="relative">
+        <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
+          <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
+            <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
+            <div class="absolute inset-0 -m-6">
+              <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
+              <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
+              <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
             </div>
-          </div>
-          <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
-            <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
-                <circle cx="50" cy="53" r="46" fill="#000"></circle>
-                <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
-                <g>
-                  <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
-                  <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
-                </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
-                <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
-              </svg></div>
+            <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="">0</span><span class="">4</span><span class="opacity-60">:</span><span class="">0</span><span class="">0</span></div>
           </div>
         </div>
-        <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
-      </div>
-      <div class="absolute left-0 top-[50%] translate-y-[-50%] flex gap-2">
-        <div class="czar-token"> CZAR </div>
-        <div class="relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
-          <ul class="space-y-2">
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p2"></div>
-                <div>Two</div>
-                <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span></div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-flex items-center justify-center w-4 h-4 text-yellow-500" data-player-dot="me"><span aria-hidden="true" class="material-design-icon crown-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="18" height="18" viewBox="0 0 24 24"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z"><!--v-if--></path></svg></span></div>
-                <div>Me</div>
-                <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3">
-                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
-              </div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p3"></div>
-                <div>Three</div>
-                <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span></div>
-            </li>
-          </ul>
+        <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
+          <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
+              <circle cx="50" cy="53" r="46" fill="#000"></circle>
+              <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
+              <g>
+                <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
+                <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
+              </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
+              <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
+            </svg></div>
         </div>
       </div>
-      <div class="relative flex items-center">
-        <div class="pr-10 bg-white border-2 border-b-5 rounded-xl border-black p-6 text-black">
-          <div class="relative">
-            <div class="madness-card card-black card-anim">Testvraag over <span class="card-answer">______</span>.</div>
-          </div>
-        </div>
-        <div class="-ml-6 bg-[#4a1a7a] grid grid-cols-5 gap-8 w-3xl border-4 backdrop-blur-sm rounded-xl border-black p-6 transition-all">
-          <div class="play-zone play-zone--count-1">
-            <div class="play-set play-set--count-1" tabindex="0">
-              <div class="play-slot" data-slot-index="0">
-                <div class="play-placeholder border-3 border-dashed border-white/60 rounded-xl text-white/70 px-4 py-8 text-center text-sm">Sleep hier je kaart</div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+    </div>
+    <div class="mill mill--flat"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
+          <div class="stone__seat stone__seat--own">
+            <div class="play-set" tabindex="0">
+              <div class="play-slot stone__recess" data-slot-index="0">
+                <div class="play-placeholder">Leg hier je kaart</div>
               </div>
             </div>
           </div>
-          <div class="contents"></div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Two</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Three</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">Testvraag over <span class="card-answer">______</span>.</div>
+            </div>
+          </div>
         </div>
-        <div class="trash-zone absolute left-full top-1/2 ml-8 trash-zone--disabled" title="Je hebt minimaal 1 punt nodig om te wisselen"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
       </div>
-      <div class="absolute bottom-0 left-0 right-0 flex justify-center">
-        <div class="hand-deck z-10 relative hand-deck--active hand-deck--czar" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
-            <div>Een "geciteerd" antwoord</div>
-          </div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
-            <div>De hoed van </div>
-          </div>
-          <div class="hand-czar-banner">Jij bent de Card Czar</div>
-          <!--v-if-->
+    </div>
+    <div class="player-list absolute left-0 translate-y-[-50%] flex gap-2">
+      <div class="czar-token"> CZAR </div>
+      <div class="player-list__panel relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
+        <ul class="player-list__rows space-y-2">
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p2"></div>
+              <div class="max-w-32 truncate" title="Two">Two</div>
+              <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span></div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-flex items-center justify-center w-4 h-4 text-yellow-500" data-player-dot="me"><span aria-hidden="true" class="material-design-icon crown-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="18" height="18" viewBox="0 0 24 24"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z"><!--v-if--></path></svg></span></div>
+              <div class="max-w-32 truncate" title="Me">Me</div>
+              <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
+            </div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p3"></div>
+              <div class="max-w-32 truncate" title="Three">Three</div>
+              <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="reveal">
+      <!--v-if-->
+    </div>
+    <div class="trash-zone trash-zone--disabled" title="Je hebt minimaal 1 punt nodig om te wisselen"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
+    <div class="hand-area absolute left-0 right-0 flex justify-center pointer-events-none">
+      <div class="hand-deck z-10 relative hand-deck--active hand-deck--czar" tabindex="0">
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+          <div>Een "geciteerd" antwoord</div>
         </div>
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+          <div>De hoed van </div>
+        </div>
+        <div class="hand-czar-banner">Jij bent de Card Czar</div>
+        <!--v-if-->
       </div>
     </div>
   </div>
@@ -462,7 +477,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
           <div class="border-2 border-b-4 border-black bg-white text-black px-3 rounded-full font-bold"><span class="font-black">3</span> Spelers</div>
         </div>
       </div>
-      <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
     <div class="flex flex-col lg:flex-row gap-6 mt-4 lg:mt-8 px-4 lg:px-0 pb-8 lg:pb-0">
       <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-full lg:w-100 shrink-0 flex justify-between flex-col">
@@ -744,112 +759,114 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
   <transition-stub appear="false" persisted="false" css="false">
     <!--v-if-->
   </transition-stub>
-  <div class="flex justify-center items-center">
+  <div class="board">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
     </div>
-    <div>
-      <div class="absolute top-0 w-screen px-8 left-[50%] translate-x-[-50%] flex justify-between z-30">
-        <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt="" class=""></div>
-        <div class="relative">
-          <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
-            <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
-              <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
-              <div class="absolute inset-0 -m-6">
-                <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
-                <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
-                <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
-              </div>
-              <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="">0</span><span class="">4</span><span class="opacity-60">:</span><span class="">0</span><span class="">0</span></div>
+    <div class="board__header absolute top-0 inset-x-0 px-8 flex justify-between z-30">
+      <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt=""></div>
+      <div class="relative">
+        <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
+          <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
+            <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
+            <div class="absolute inset-0 -m-6">
+              <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
+              <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
+              <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
             </div>
-          </div>
-          <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
-            <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
-                <circle cx="50" cy="53" r="46" fill="#000"></circle>
-                <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
-                <g>
-                  <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
-                  <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
-                </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
-                <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
-              </svg></div>
+            <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="">0</span><span class="">4</span><span class="opacity-60">:</span><span class="">0</span><span class="">0</span></div>
           </div>
         </div>
-        <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
-      </div>
-      <div class="absolute left-0 top-[50%] translate-y-[-50%] flex gap-2">
-        <div class="czar-token"> CZAR </div>
-        <div class="relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
-          <ul class="space-y-2">
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-flex items-center justify-center w-4 h-4 text-yellow-500" data-player-dot="p2"><span aria-hidden="true" class="material-design-icon crown-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="18" height="18" viewBox="0 0 24 24"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z"><!--v-if--></path></svg></span></div>
-                <div>Two</div>
-                <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span></div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="me"></div>
-                <div>Me</div>
-                <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3">
-                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
-              </div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-green-500" data-player-dot="p3"></div>
-                <div>Three</div>
-                <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span></div>
-            </li>
-          </ul>
+        <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
+          <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
+              <circle cx="50" cy="53" r="46" fill="#000"></circle>
+              <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
+              <g>
+                <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
+                <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
+              </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
+              <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
+            </svg></div>
         </div>
       </div>
-      <div class="relative flex items-center">
-        <div class="pr-10 bg-white border-2 border-b-5 rounded-xl border-black p-6 text-black">
-          <div class="relative">
-            <div class="madness-card card-black card-anim">Testvraag over <span class="card-answer">______</span>.</div>
-          </div>
-        </div>
-        <div class="-ml-6 bg-[#4a1a7a] grid grid-cols-5 gap-8 w-3xl border-4 backdrop-blur-sm rounded-xl border-black p-6 transition-all">
-          <div class="play-zone play-zone--count-1">
-            <div class="play-set play-set--count-1" tabindex="0">
-              <div class="play-slot" data-slot-index="0">
-                <div class="play-placeholder border-3 border-dashed border-white/60 rounded-xl text-white/70 px-4 py-8 text-center text-sm">Sleep hier je kaart</div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+    </div>
+    <div class="mill mill--flat"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
+          <div class="stone__seat stone__seat--own">
+            <div class="play-set" tabindex="0">
+              <div class="play-slot stone__recess" data-slot-index="0">
+                <div class="play-placeholder">Leg hier je kaart</div>
               </div>
             </div>
           </div>
-          <div class="contents">
-            <div class="card-set card-set--1 set-boxed" data-set-size="1" data-set-player-id="p3">
-              <div class="card-flip card-responsive" data-selected-player-id="p3">
-                <div class="card-flip-inner">
-                  <div class="madness-card card-white card-responsive card-back card-flip-back" aria-hidden="true"></div>
-                  <div class="madness-card card-white card-responsive card-flip-front"></div>
-                </div>
-              </div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Three</span></div>
+            </div>
+            <div class="card-set" data-set-player-id="p3">
+              <div class="stone__card" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">Testvraag over <span class="card-answer">______</span>.</div>
             </div>
           </div>
         </div>
-        <div class="trash-zone absolute left-full top-1/2 ml-8" title="Sleep een kaart hierheen om te wisselen (−1 punt)"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
       </div>
-      <div class="absolute bottom-0 left-0 right-0 flex justify-center">
-        <div class="hand-deck z-10 relative hand-deck--active" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
-            <div>Een "geciteerd" antwoord</div>
-          </div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
-            <div>De hoed van </div>
-          </div>
-          <!--v-if-->
-          <!--v-if-->
+    </div>
+    <div class="player-list absolute left-0 translate-y-[-50%] flex gap-2">
+      <div class="czar-token"> CZAR </div>
+      <div class="player-list__panel relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
+        <ul class="player-list__rows space-y-2">
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-flex items-center justify-center w-4 h-4 text-yellow-500" data-player-dot="p2"><span aria-hidden="true" class="material-design-icon crown-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="18" height="18" viewBox="0 0 24 24"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z"><!--v-if--></path></svg></span></div>
+              <div class="max-w-32 truncate" title="Two">Two</div>
+              <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span></div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="me"></div>
+              <div class="max-w-32 truncate" title="Me">Me</div>
+              <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
+            </div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-green-500" data-player-dot="p3"></div>
+              <div class="max-w-32 truncate" title="Three">Three</div>
+              <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="reveal">
+      <!--v-if-->
+    </div>
+    <div class="trash-zone" title="Sleep een kaart hierheen om te wisselen (−1 punt)"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
+    <div class="hand-area absolute left-0 right-0 flex justify-center pointer-events-none">
+      <div class="hand-deck z-10 relative hand-deck--active" tabindex="0">
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+          <div>Een "geciteerd" antwoord</div>
         </div>
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+          <div>De hoed van </div>
+        </div>
+        <!--v-if-->
+        <!--v-if-->
       </div>
     </div>
   </div>
@@ -924,7 +941,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
           <div class="border-2 border-b-4 border-black bg-white text-black px-3 rounded-full font-bold"><span class="font-black">3</span> Spelers</div>
         </div>
       </div>
-      <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
     <div class="flex flex-col lg:flex-row gap-6 mt-4 lg:mt-8 px-4 lg:px-0 pb-8 lg:pb-0">
       <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-full lg:w-100 shrink-0 flex justify-between flex-col">
@@ -1206,120 +1223,135 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
   <transition-stub appear="false" persisted="false" css="false">
     <!--v-if-->
   </transition-stub>
-  <div class="flex justify-center items-center">
+  <div class="board">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
     </div>
-    <div>
-      <div class="absolute top-0 w-screen px-8 left-[50%] translate-x-[-50%] flex justify-between z-30">
-        <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt="" class=""></div>
-        <div class="relative">
-          <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
-            <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
-              <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
-              <div class="absolute inset-0 -m-6">
-                <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
-                <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
-                <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
-              </div>
-              <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="">0</span><span class="">4</span><span class="opacity-60">:</span><span class="">0</span><span class="">0</span></div>
+    <div class="board__header absolute top-0 inset-x-0 px-8 flex justify-between z-30">
+      <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt=""></div>
+      <div class="relative">
+        <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
+          <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
+            <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
+            <div class="absolute inset-0 -m-6">
+              <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
+              <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
+              <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
             </div>
-          </div>
-          <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
-            <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
-                <circle cx="50" cy="53" r="46" fill="#000"></circle>
-                <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
-                <g>
-                  <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
-                  <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
-                </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
-                <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
-              </svg></div>
+            <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="">0</span><span class="">4</span><span class="opacity-60">:</span><span class="">0</span><span class="">0</span></div>
           </div>
         </div>
-        <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
-      </div>
-      <div class="absolute left-0 top-[50%] translate-y-[-50%] flex gap-2">
-        <div class="czar-token"> CZAR </div>
-        <div class="relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
-          <ul class="space-y-2">
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p2"></div>
-                <div>Two</div>
-                <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span></div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-flex items-center justify-center w-4 h-4 text-yellow-500" data-player-dot="me"><span aria-hidden="true" class="material-design-icon crown-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="18" height="18" viewBox="0 0 24 24"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z"><!--v-if--></path></svg></span></div>
-                <div>Me</div>
-                <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3">
-                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
-              </div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p3"></div>
-                <div>Three</div>
-                <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span></div>
-            </li>
-          </ul>
+        <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
+          <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
+              <circle cx="50" cy="53" r="46" fill="#000"></circle>
+              <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
+              <g>
+                <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
+                <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
+              </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
+              <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
+            </svg></div>
         </div>
       </div>
-      <div class="relative flex items-center">
-        <div class="pr-10 bg-white border-2 border-b-5 rounded-xl border-black p-6 text-black">
-          <div class="relative">
-            <div class="madness-card card-black card-anim">Testvraag over <span class="card-answer">______</span>.</div>
-          </div>
-        </div>
-        <div class="-ml-6 bg-[#4a1a7a] grid grid-cols-5 gap-8 w-3xl border-4 backdrop-blur-sm rounded-xl border-black p-6 transition-all">
-          <div class="play-zone play-zone--count-1">
-            <div class="play-set play-set--count-1" tabindex="0">
-              <div class="play-slot" data-slot-index="0">
-                <div class="play-placeholder border-3 border-dashed border-white/60 rounded-xl text-white/70 px-4 py-8 text-center text-sm">Sleep hier je kaart</div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+    </div>
+    <div class="mill mill--flat mill--dimmed"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
+          <div class="stone__seat stone__seat--own">
+            <div class="play-set" tabindex="0">
+              <div class="play-slot stone__recess" data-slot-index="0">
+                <div class="play-placeholder">Leg hier je kaart</div>
               </div>
             </div>
           </div>
-          <div class="contents">
-            <div class="card-set card-set--1" data-set-size="1" data-set-player-id="p2">
-              <div class="card-flip card-responsive card-selectable" data-selected-player-id="p2">
-                <div class="card-flip-inner">
-                  <div class="madness-card card-white card-responsive card-back card-flip-back" aria-hidden="true"></div>
-                  <div class="madness-card card-white card-responsive card-flip-front">Een vierde antwoord</div>
-                </div>
-              </div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Two</span></div>
             </div>
-            <div class="card-set card-set--1" data-set-size="1" data-set-player-id="p3">
-              <div class="card-flip card-responsive card-selectable" data-selected-player-id="p3">
-                <div class="card-flip-inner">
-                  <div class="madness-card card-white card-responsive card-back card-flip-back" aria-hidden="true"></div>
-                  <div class="madness-card card-white card-responsive card-flip-front">Een vijfde antwoord</div>
-                </div>
-              </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Three</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">Testvraag over <span class="card-answer">______</span>.</div>
             </div>
           </div>
         </div>
-        <div class="trash-zone absolute left-full top-1/2 ml-8 trash-zone--disabled" title="Je hebt minimaal 1 punt nodig om te wisselen"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
       </div>
-      <div class="absolute bottom-0 left-0 right-0 flex justify-center">
-        <div class="hand-deck z-10 relative hand-deck--czar" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
-            <div>Een "geciteerd" antwoord</div>
+    </div>
+    <div class="player-list absolute left-0 translate-y-[-50%] flex gap-2">
+      <div class="czar-token"> CZAR </div>
+      <div class="player-list__panel relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
+        <ul class="player-list__rows space-y-2">
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p2"></div>
+              <div class="max-w-32 truncate" title="Two">Two</div>
+              <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span></div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-flex items-center justify-center w-4 h-4 text-yellow-500" data-player-dot="me"><span aria-hidden="true" class="material-design-icon crown-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="18" height="18" viewBox="0 0 24 24"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z"><!--v-if--></path></svg></span></div>
+              <div class="max-w-32 truncate" title="Me">Me</div>
+              <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
+            </div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p3"></div>
+              <div class="max-w-32 truncate" title="Three">Three</div>
+              <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="reveal__sets">
+        <div data-reveal-set="" class="reveal__set">
+          <div class="card-flip card-selectable" data-selected-player-id="p2">
+            <div class="card-flip-inner">
+              <div class="madness-card card-white card-back card-flip-back" aria-hidden="true"></div>
+              <div class="madness-card card-white card-flip-front">Een vierde antwoord</div>
+            </div>
           </div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
-            <div>De hoed van </div>
-          </div>
-          <div class="hand-czar-banner">Jij bent de Card Czar</div>
-          <!--v-if-->
         </div>
+        <div data-reveal-set="" class="reveal__set">
+          <div class="card-flip card-selectable" data-selected-player-id="p3">
+            <div class="card-flip-inner">
+              <div class="madness-card card-white card-back card-flip-back" aria-hidden="true"></div>
+              <div class="madness-card card-white card-flip-front">Een vijfde antwoord</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="trash-zone trash-zone--disabled" title="Je hebt minimaal 1 punt nodig om te wisselen"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
+    <div class="hand-area absolute left-0 right-0 flex justify-center pointer-events-none">
+      <div class="hand-deck z-10 relative hand-deck--czar" tabindex="0">
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+          <div>Een "geciteerd" antwoord</div>
+        </div>
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+          <div>De hoed van </div>
+        </div>
+        <div class="hand-czar-banner">Jij bent de Card Czar</div>
+        <!--v-if-->
       </div>
     </div>
   </div>
@@ -1394,7 +1426,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
           <div class="border-2 border-b-4 border-black bg-white text-black px-3 rounded-full font-bold"><span class="font-black">3</span> Spelers</div>
         </div>
       </div>
-      <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
     <div class="flex flex-col lg:flex-row gap-6 mt-4 lg:mt-8 px-4 lg:px-0 pb-8 lg:pb-0">
       <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-full lg:w-100 shrink-0 flex justify-between flex-col">
@@ -1676,128 +1708,151 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
   <transition-stub appear="false" persisted="false" css="false">
     <!--v-if-->
   </transition-stub>
-  <div class="flex justify-center items-center">
+  <div class="board">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
     </div>
-    <div>
-      <div class="absolute top-0 w-screen px-8 left-[50%] translate-x-[-50%] flex justify-between z-30">
-        <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt="" class=""></div>
-        <div class="relative">
-          <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
-            <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
-              <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
-              <div class="absolute inset-0 -m-6">
-                <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
-                <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
-                <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
-              </div>
-              <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="absolute">0</span><span class="absolute">0</span><span class="opacity-60 absolute">:</span><span class="absolute">0</span><span class="absolute left-[46%]">0</span></div>
+    <div class="board__header absolute top-0 inset-x-0 px-8 flex justify-between z-30">
+      <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt=""></div>
+      <div class="relative">
+        <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
+          <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
+            <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
+            <div class="absolute inset-0 -m-6">
+              <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
+              <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
+              <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
             </div>
-          </div>
-          <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
-            <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
-                <circle cx="50" cy="53" r="46" fill="#000"></circle>
-                <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
-                <g>
-                  <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
-                  <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
-                </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
-                <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
-              </svg></div>
+            <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="absolute">0</span><span class="absolute">0</span><span class="opacity-60 absolute">:</span><span class="absolute">0</span><span class="absolute left-[46%]">0</span></div>
           </div>
         </div>
-        <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
-      </div>
-      <div class="absolute left-0 top-[50%] translate-y-[-50%] flex gap-2">
-        <div class="czar-token"> CZAR </div>
-        <div class="relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
-          <ul class="space-y-2">
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-flex items-center justify-center w-4 h-4 text-yellow-500" data-player-dot="p2"><span aria-hidden="true" class="material-design-icon crown-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="18" height="18" viewBox="0 0 24 24"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z"><!--v-if--></path></svg></span></div>
-                <div>Two</div>
-                <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span></div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="me"></div>
-                <div>Me</div>
-                <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3">
-                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
-              </div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p3"></div>
-                <div>Three</div>
-                <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span></div>
-            </li>
-          </ul>
+        <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
+          <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
+              <circle cx="50" cy="53" r="46" fill="#000"></circle>
+              <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
+              <g>
+                <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
+                <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
+              </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
+              <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
+            </svg></div>
         </div>
       </div>
-      <div class="relative flex items-center">
-        <div class="pr-10 bg-white border-2 border-b-5 rounded-xl border-black p-6 text-black">
-          <div class="relative">
-            <div class="madness-card card-black card-anim">Testvraag over <span class="card-answer">Een vierde antwoord</span>.</div>
-          </div>
-        </div>
-        <div class="-ml-6 bg-[#4a1a7a] grid grid-cols-5 gap-8 w-3xl border-4 backdrop-blur-sm rounded-xl border-black p-6 transition-all">
-          <div class="play-zone play-zone--count-1">
-            <div class="play-set play-set--count-1" tabindex="0">
-              <div class="play-slot" data-slot-index="0">
-                <div class="play-placeholder border-3 border-dashed border-white/60 rounded-xl text-white/70 px-4 py-8 text-center text-sm">Sleep hier je kaart</div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+    </div>
+    <div class="mill mill--flat"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
+          <div class="stone__seat stone__seat--own">
+            <div class="play-set" tabindex="0">
+              <div class="play-slot stone__recess" data-slot-index="0">
+                <div class="play-placeholder">Leg hier je kaart</div>
               </div>
             </div>
           </div>
-          <div class="contents">
-            <div class="card-set card-set--1" data-set-size="1" data-set-player-id="p3">
-              <div class="card-flip card-responsive" data-selected-player-id="p3">
-                <div class="card-flip-inner">
-                  <div class="madness-card card-white card-responsive card-back card-flip-back" aria-hidden="true"></div>
-                  <div class="madness-card card-white card-responsive card-flip-front"></div>
-                </div>
-              </div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Me</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Three</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">Testvraag over <span class="card-answer">Een vierde antwoord</span>.</div>
             </div>
           </div>
         </div>
-        <div class="trash-zone absolute left-full top-1/2 ml-8 trash-zone--disabled" title="Je hebt minimaal 1 punt nodig om te wisselen"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
       </div>
-      <div class="absolute bottom-0 left-0 right-0 flex justify-center">
-        <div class="hand-deck z-10 relative" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
-            <div>Een "geciteerd" antwoord</div>
+    </div>
+    <div class="player-list absolute left-0 translate-y-[-50%] flex gap-2">
+      <div class="czar-token"> CZAR </div>
+      <div class="player-list__panel relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
+        <ul class="player-list__rows space-y-2">
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-flex items-center justify-center w-4 h-4 text-yellow-500" data-player-dot="p2"><span aria-hidden="true" class="material-design-icon crown-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="18" height="18" viewBox="0 0 24 24"><path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5M19 19C19 19.6 18.6 20 18 20H6C5.4 20 5 19.6 5 19V18H19V19Z"><!--v-if--></path></svg></span></div>
+              <div class="max-w-32 truncate" title="Two">Two</div>
+              <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span></div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="me"></div>
+              <div class="max-w-32 truncate" title="Me">Me</div>
+              <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
+            </div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p3"></div>
+              <div class="max-w-32 truncate" title="Three">Three</div>
+              <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="reveal__sets">
+        <div data-reveal-set="" class="reveal__set">
+          <div class="card-flip card-selected" data-selected-player-id="me">
+            <div class="card-flip-inner">
+              <div class="madness-card card-white card-back card-flip-back" aria-hidden="true"></div>
+              <div class="madness-card card-white card-flip-front">Een vierde antwoord</div>
+            </div>
           </div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
-            <div>De hoed van </div>
-          </div>
-          <!--v-if-->
-          <!--v-if-->
         </div>
+        <div data-reveal-set="" class="reveal__set">
+          <div class="card-flip" data-selected-player-id="p3">
+            <div class="card-flip-inner">
+              <div class="madness-card card-white card-back card-flip-back" aria-hidden="true"></div>
+              <div class="madness-card card-white card-flip-front">Een vijfde antwoord</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="trash-zone trash-zone--disabled" title="Je hebt minimaal 1 punt nodig om te wisselen"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
+    <div class="hand-area absolute left-0 right-0 flex justify-center pointer-events-none">
+      <div class="hand-deck z-10 relative" tabindex="0">
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+          <div>Een "geciteerd" antwoord</div>
+        </div>
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+          <div>De hoed van </div>
+        </div>
+        <!--v-if-->
+        <!--v-if-->
       </div>
     </div>
   </div>
   <div class="fixed inset-0">
     <section class="relative min-h-screen flex items-center justify-center px-8">
-      <div class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-pink-300/70 z-10 w-screen rounded-full"></div>
-      <div class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-green-300/70 z-10 w-screen rounded-full"></div>
-      <div class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-blue-300/70 z-10 w-screen rounded-full"></div>
-      <div class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-purple-800 z-10 w-screen rounded-full"></div>
+      <div class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-pink-300/70 z-10 w-[max(100vw,100vh)] rounded-full"></div>
+      <div class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-green-300/70 z-10 w-[max(100vw,100vh)] rounded-full"></div>
+      <div class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-blue-300/70 z-10 w-[max(100vw,100vh)] rounded-full"></div>
+      <div class="fixed aspect-square scale-0 translate-[-50%,-50%] bg-purple-800 z-10 w-[max(100vw,100vh)] rounded-full"></div>
       <div class="fixed opacity-0 z-20 pointer-events-none">
-        <div class="text-2xl flex items-center gap-3 font-bold text-white"><span>czar</span>
+        <div class="text-2xl flex flex-wrap items-center justify-center gap-3 w-max max-w-[94vw] font-bold text-white"><span>czar</span>
           <div class="inline-flex items-center font-black select-none bg-white border-purple-950 text-purple-950 gap-2 text-lg border-3 border-b-6 px-3 py-2 rounded-xl"><span aria-hidden="true" class="material-design-icon account-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"><!--v-if--></path></svg></span> Two</div> koos jou kaart!
         </div>
       </div>
-      <div class="fixed left-1/2 top-1/2 z-30 w-[360px] max-w-[80vw] -translate-y-1/2 translate-x-[var(--scoreboard-offset)] opacity-0 pointer-events-none">
-        <div class="bg-white/95 border-4 border-b-8 border-black rounded-2xl p-4 text-black shadow-[0_18px_30px_rgba(0,0,0,0.35)]">
+      <div class="fixed z-30 opacity-0 left-1/2 top-1/2 w-[360px] max-w-[80vw] -translate-y-1/2 translate-x-[var(--scoreboard-offset)]">
+        <div class="flex flex-col bg-white/95 border-4 border-b-8 border-black rounded-2xl text-black shadow-[0_18px_30px_rgba(0,0,0,0.35)] p-4">
           <div class="text-lg font-black uppercase tracking-wide">Scoreboard</div>
           <ul class="mt-3 space-y-2"></ul>
         </div>
@@ -1808,14 +1863,14 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
           <div class="czar-rating-meter__fill"></div>
         </div>
       </div>
-      <div class="fixed left-1/2 bottom-28 -translate-x-1/2 z-[85] flex flex-col items-center gap-3">
+      <div class="fixed left-1/2 [@media(max-height:500px)]:left-[82%] bottom-[clamp(24px,100vh-900px,112px)] -translate-x-1/2 z-[85] flex flex-col items-center gap-3">
         <div class="text-white font-black text-lg drop-shadow">Was de CZAR juist?</div>
         <div class="flex items-center gap-6"><button type="button" class="czar-rating-btn czar-rating-btn--up"><span aria-hidden="true" class="material-design-icon thumb-up-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="42" height="42" viewBox="0 0 24 24"><path d="M23,10C23,8.89 22.1,8 21,8H14.68L15.64,3.43C15.66,3.33 15.67,3.22 15.67,3.11C15.67,2.7 15.5,2.32 15.23,2.05L14.17,1L7.59,7.58C7.22,7.95 7,8.45 7,9V19A2,2 0 0,0 9,21H18C18.83,21 19.54,20.5 19.84,19.78L22.86,12.73C22.95,12.5 23,12.26 23,12V10M1,21H5V9H1V21Z"><!--v-if--></path></svg></span></button><button type="button" class="czar-rating-btn czar-rating-btn--down"><span aria-hidden="true" class="material-design-icon thumb-down-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="42" height="42" viewBox="0 0 24 24"><path d="M19,15H23V3H19M15,3H6C5.17,3 4.46,3.5 4.16,4.22L1.14,11.27C1.05,11.5 1,11.74 1,12V14A2,2 0 0,0 3,16H9.31L8.36,20.57C8.34,20.67 8.33,20.77 8.33,20.88C8.33,21.3 8.5,21.67 8.77,21.94L9.83,23L16.41,16.41C16.78,16.05 17,15.55 17,15V5C17,3.89 16.1,3 15,3Z"><!--v-if--></path></svg></span></button></div>
         <div class="czar-rating-bar w-72 pointer-events-none">
           <div class="czar-rating-bar__fill"></div>
         </div>
       </div>
-      <div class="fixed left-1/2 bottom-12 -translate-x-1/2 z-[80] pointer-events-auto"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
+      <div class="fixed left-1/2 [@media(max-height:500px)]:left-[calc(50%-120px)] bottom-12 [@media(max-height:500px)]:bottom-4 w-max -translate-x-1/2 z-[80] pointer-events-auto"><button class="btn btn-animated btn-white btn-lg inline-flex items-center justify-center">
           <!--v-if-->Volgende ronde
           <!--v-if-->
           <transition-stub appear="false" persisted="false" css="false">
@@ -1894,7 +1949,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
           <div class="border-2 border-b-4 border-black bg-white text-black px-3 rounded-full font-bold"><span class="font-black">3</span> Spelers</div>
         </div>
       </div>
-      <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
     <div class="flex flex-col lg:flex-row gap-6 mt-4 lg:mt-8 px-4 lg:px-0 pb-8 lg:pb-0">
       <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-full lg:w-100 shrink-0 flex justify-between flex-col">
@@ -2176,103 +2231,124 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
   <transition-stub appear="false" persisted="false" css="false">
     <!--v-if-->
   </transition-stub>
-  <div class="flex justify-center items-center">
+  <div class="board">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
     </div>
-    <div>
-      <div class="absolute top-0 w-screen px-8 left-[50%] translate-x-[-50%] flex justify-between z-30">
-        <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt="" class=""></div>
-        <div class="relative">
-          <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
-            <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
-              <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
-              <div class="absolute inset-0 -m-6">
-                <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
-                <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
-                <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
-              </div>
-              <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="">0</span><span class="">4</span><span class="opacity-60">:</span><span class="">0</span><span class="">0</span></div>
+    <div class="board__header absolute top-0 inset-x-0 px-8 flex justify-between z-30">
+      <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt=""></div>
+      <div class="relative">
+        <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
+          <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
+            <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
+            <div class="absolute inset-0 -m-6">
+              <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
+              <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
+              <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
             </div>
-          </div>
-          <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
-            <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
-                <circle cx="50" cy="53" r="46" fill="#000"></circle>
-                <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
-                <g>
-                  <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
-                  <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
-                </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
-                <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
-              </svg></div>
+            <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="">0</span><span class="">4</span><span class="opacity-60">:</span><span class="">0</span><span class="">0</span></div>
           </div>
         </div>
-        <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
-      </div>
-      <div class="absolute left-0 top-[50%] translate-y-[-50%] flex gap-2">
-        <div class="czar-token"> CZAR </div>
-        <div class="relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
-          <ul class="space-y-2">
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p2"></div>
-                <div>Two</div>
-                <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span></div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="me"></div>
-                <div>Me</div>
-                <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3">
-                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
-              </div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p3"></div>
-                <div>Three</div>
-                <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span></div>
-            </li>
-          </ul>
+        <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
+          <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
+              <circle cx="50" cy="53" r="46" fill="#000"></circle>
+              <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
+              <g>
+                <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
+                <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
+              </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
+              <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
+            </svg></div>
         </div>
       </div>
-      <div class="relative flex items-center">
-        <div class="pr-10 bg-white border-2 border-b-5 rounded-xl border-black p-6 text-black">
-          <div class="relative">
-            <div class="madness-card card-black card-anim">...</div>
-          </div>
-        </div>
-        <div class="-ml-6 bg-[#4a1a7a] grid grid-cols-5 gap-8 w-3xl border-4 backdrop-blur-sm rounded-xl border-black p-6 transition-all">
-          <div class="play-zone play-zone--count-1">
-            <div class="play-set play-set--count-1" tabindex="0">
-              <div class="play-slot" data-slot-index="0">
-                <div class="play-placeholder border-3 border-dashed border-white/60 rounded-xl text-white/70 px-4 py-8 text-center text-sm">Sleep hier je kaart</div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+    </div>
+    <div class="mill mill--flat"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
+          <div class="stone__seat stone__seat--own">
+            <div class="play-set" tabindex="0">
+              <div class="play-slot stone__recess" data-slot-index="0">
+                <div class="play-placeholder">Leg hier je kaart</div>
               </div>
             </div>
           </div>
-          <div class="contents"></div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Me</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Two</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Three</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">...</div>
+            </div>
+          </div>
         </div>
-        <div class="trash-zone absolute left-full top-1/2 ml-8 trash-zone--disabled" title="Je hebt minimaal 1 punt nodig om te wisselen"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
       </div>
-      <div class="absolute bottom-0 left-0 right-0 flex justify-center">
-        <div class="hand-deck z-10 relative" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
-            <div>Een "geciteerd" antwoord</div>
-          </div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
-            <div>De hoed van </div>
-          </div>
-          <!--v-if-->
-          <!--v-if-->
+    </div>
+    <div class="player-list absolute left-0 translate-y-[-50%] flex gap-2">
+      <div class="czar-token"> CZAR </div>
+      <div class="player-list__panel relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
+        <ul class="player-list__rows space-y-2">
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p2"></div>
+              <div class="max-w-32 truncate" title="Two">Two</div>
+              <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span></div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="me"></div>
+              <div class="max-w-32 truncate" title="Me">Me</div>
+              <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
+            </div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p3"></div>
+              <div class="max-w-32 truncate" title="Three">Three</div>
+              <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="reveal">
+      <!--v-if-->
+    </div>
+    <div class="trash-zone trash-zone--disabled" title="Je hebt minimaal 1 punt nodig om te wisselen"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
+    <div class="hand-area absolute left-0 right-0 flex justify-center pointer-events-none">
+      <div class="hand-deck z-10 relative" tabindex="0">
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+          <div>Een "geciteerd" antwoord</div>
         </div>
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+          <div>De hoed van </div>
+        </div>
+        <!--v-if-->
+        <!--v-if-->
       </div>
     </div>
   </div>
@@ -2347,7 +2423,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
           <div class="border-2 border-b-4 border-black bg-white text-black px-3 rounded-full font-bold"><span class="font-black">3</span> Spelers</div>
         </div>
       </div>
-      <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
     <div class="flex flex-col lg:flex-row gap-6 mt-4 lg:mt-8 px-4 lg:px-0 pb-8 lg:pb-0">
       <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-full lg:w-100 shrink-0 flex justify-between flex-col">
@@ -2618,107 +2694,128 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
   <transition-stub appear="false" persisted="false" css="false">
     <!--v-if-->
   </transition-stub>
-  <div class="flex justify-center items-center">
+  <div class="board">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
     </div>
-    <div>
-      <div class="absolute top-0 w-screen px-8 left-[50%] translate-x-[-50%] flex justify-between z-30">
-        <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt="" class=""></div>
-        <div class="relative">
-          <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
-            <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
-              <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
-              <div class="absolute inset-0 -m-6">
-                <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
-                <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
-                <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
-              </div>
-              <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="">0</span><span class="">4</span><span class="opacity-60">:</span><span class="">0</span><span class="">0</span></div>
+    <div class="board__header absolute top-0 inset-x-0 px-8 flex justify-between z-30">
+      <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt=""></div>
+      <div class="relative">
+        <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
+          <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
+            <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
+            <div class="absolute inset-0 -m-6">
+              <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
+              <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
+              <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
             </div>
-          </div>
-          <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
-            <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
-                <circle cx="50" cy="53" r="46" fill="#000"></circle>
-                <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
-                <g>
-                  <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
-                  <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
-                </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
-                <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
-              </svg></div>
+            <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="">0</span><span class="">4</span><span class="opacity-60">:</span><span class="">0</span><span class="">0</span></div>
           </div>
         </div>
-        <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
-      </div>
-      <div class="absolute left-0 top-[50%] translate-y-[-50%] flex gap-2">
-        <div class="czar-token"> CZAR </div>
-        <div class="relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
-          <ul class="space-y-2">
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p2"></div>
-                <div>Two</div>
-                <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3">
-                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span>
-              </div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="me"></div>
-                <div>Me</div>
-                <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3">
-                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
-              </div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p3"></div>
-                <div>Three</div>
-                <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3">
-                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span>
-              </div>
-            </li>
-          </ul>
+        <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
+          <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
+              <circle cx="50" cy="53" r="46" fill="#000"></circle>
+              <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
+              <g>
+                <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
+                <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
+              </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
+              <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
+            </svg></div>
         </div>
       </div>
-      <div class="relative flex items-center">
-        <div class="pr-10 bg-white border-2 border-b-5 rounded-xl border-black p-6 text-black">
-          <div class="relative">
-            <div class="madness-card card-black card-anim">...</div>
-          </div>
-        </div>
-        <div class="-ml-6 bg-[#4a1a7a] grid grid-cols-5 gap-8 w-3xl border-4 backdrop-blur-sm rounded-xl border-black p-6 transition-all">
-          <div class="play-zone play-zone--count-1">
-            <div class="play-set play-set--count-1" tabindex="0">
-              <div class="play-slot" data-slot-index="0">
-                <div class="play-placeholder border-3 border-dashed border-white/60 rounded-xl text-white/70 px-4 py-8 text-center text-sm">Sleep hier je kaart</div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+    </div>
+    <div class="mill mill--flat"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
+          <div class="stone__seat stone__seat--own">
+            <div class="play-set" tabindex="0">
+              <div class="play-slot stone__recess" data-slot-index="0">
+                <div class="play-placeholder">Leg hier je kaart</div>
               </div>
             </div>
           </div>
-          <div class="contents"></div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Me</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Two</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Three</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">...</div>
+            </div>
+          </div>
         </div>
-        <div class="trash-zone absolute left-full top-1/2 ml-8 trash-zone--disabled" title="Je hebt minimaal 1 punt nodig om te wisselen"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
       </div>
-      <div class="absolute bottom-0 left-0 right-0 flex justify-center">
-        <div class="hand-deck z-10 relative" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
-            <div>Een "geciteerd" antwoord</div>
-          </div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
-            <div>De hoed van </div>
-          </div>
-          <!--v-if-->
-          <!--v-if-->
+    </div>
+    <div class="player-list absolute left-0 translate-y-[-50%] flex gap-2">
+      <div class="czar-token"> CZAR </div>
+      <div class="player-list__panel relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
+        <ul class="player-list__rows space-y-2">
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p2"></div>
+              <div class="max-w-32 truncate" title="Two">Two</div>
+              <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span>
+            </div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="me"></div>
+              <div class="max-w-32 truncate" title="Me">Me</div>
+              <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
+            </div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p3"></div>
+              <div class="max-w-32 truncate" title="Three">Three</div>
+              <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="reveal">
+      <!--v-if-->
+    </div>
+    <div class="trash-zone trash-zone--disabled" title="Je hebt minimaal 1 punt nodig om te wisselen"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
+    <div class="hand-area absolute left-0 right-0 flex justify-center pointer-events-none">
+      <div class="hand-deck z-10 relative" tabindex="0">
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+          <div>Een "geciteerd" antwoord</div>
         </div>
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+          <div>De hoed van </div>
+        </div>
+        <!--v-if-->
+        <!--v-if-->
       </div>
     </div>
   </div>
@@ -2793,7 +2890,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
           <div class="border-2 border-b-4 border-black bg-white text-black px-3 rounded-full font-bold"><span class="font-black">3</span> Spelers</div>
         </div>
       </div>
-      <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
     </div>
     <div class="flex flex-col lg:flex-row gap-6 mt-4 lg:mt-8 px-4 lg:px-0 pb-8 lg:pb-0">
       <div class="bg-white border-4 border-b-8 rounded-xl border-black text-black p-4 w-full lg:w-100 shrink-0 flex justify-between flex-col">
@@ -3075,103 +3172,124 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
   <transition-stub appear="false" persisted="false" css="false">
     <!--v-if-->
   </transition-stub>
-  <div class="flex justify-center items-center">
+  <div class="board">
     <!--v-if-->
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
       <div class="czar-cursor__tag">CZAR</div>
     </div>
-    <div>
-      <div class="absolute top-0 w-screen px-8 left-[50%] translate-x-[-50%] flex justify-between z-30">
-        <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt="" class=""></div>
-        <div class="relative">
-          <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
-            <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
-              <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
-              <div class="absolute inset-0 -m-6">
-                <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
-                <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
-                <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
-              </div>
-              <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="">0</span><span class="">4</span><span class="opacity-60">:</span><span class="">0</span><span class="">0</span></div>
+    <div class="board__header absolute top-0 inset-x-0 px-8 flex justify-between z-30">
+      <div class="p-4 flex-1 flex items-center"><img width="150" src="/src/assets/images/logo.png" alt=""></div>
+      <div class="relative">
+        <div class="bg-[#2b0246] px-16 py-4 rounded-b-4xl border-2 border-black border-t-0">
+          <div class="relative w-32 h-32 rounded-full border-4 border-b-8 border-black bg-white shadow-xl flex items-center justify-center">
+            <div class="absolute inset-2 rounded-full border-2 border-dashed border-black/40"></div>
+            <div class="absolute inset-0 -m-6">
+              <div class="absolute inset-0 rounded-full border-2 border-pink-300/70"></div>
+              <div class="absolute inset-3 rounded-full border-2 border-blue-300/70"></div>
+              <div class="absolute inset-6 rounded-full border-2 border-green-300/70"></div>
             </div>
-          </div>
-          <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
-            <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
-                <circle cx="50" cy="53" r="46" fill="#000"></circle>
-                <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
-                <g>
-                  <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
-                  <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
-                </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
-                <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
-              </svg></div>
+            <div class="relative flex items-center justify-center text-black text-2xl font-black w-full"><span class="">0</span><span class="">4</span><span class="opacity-60">:</span><span class="">0</span><span class="">0</span></div>
           </div>
         </div>
-        <div class="p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
-      </div>
-      <div class="absolute left-0 top-[50%] translate-y-[-50%] flex gap-2">
-        <div class="czar-token"> CZAR </div>
-        <div class="relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
-          <ul class="space-y-2">
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p2"></div>
-                <div>Two</div>
-                <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span></div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="me"></div>
-                <div>Me</div>
-                <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3">
-                <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
-              </div>
-            </li>
-            <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
-              <div class="relative flex items-center gap-4">
-                <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p3"></div>
-                <div>Three</div>
-                <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
-              </div>
-              <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span></div>
-            </li>
-          </ul>
+        <div class="absolute top-0 left-full bg-white rounded-b-2xl border-2 border-b-4 border-black border-t-0 px-4 pt-2 pb-3 flex flex-col items-center gap-1"><span class="font-black uppercase text-sm tracking-wide text-[#2b0246]">Ronde</span>
+          <div class="block w-20 h-20"><svg viewBox="0 0 100 100" class="block w-full h-full" role="img" aria-label="Ronde 1 van 2">
+              <circle cx="50" cy="53" r="46" fill="#000"></circle>
+              <circle cx="50" cy="50" r="46" fill="#fff" stroke="#000" stroke-width="3"></circle>
+              <g>
+                <line x1="50" y1="10" x2="50" y2="26" stroke-linecap="round" stroke="#ec4899" stroke-width="6"></line>
+                <line x1="50" y1="90" x2="50" y2="80" stroke-linecap="round" stroke="#cbcbd6" stroke-width="4"></line>
+              </g><text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#2b0246">1</text>
+              <polygon points="43,1 57,1 50,15" fill="#ec4899" stroke="#000" stroke-width="2" stroke-linejoin="round"></polygon>
+            </svg></div>
         </div>
       </div>
-      <div class="relative flex items-center">
-        <div class="pr-10 bg-white border-2 border-b-5 rounded-xl border-black p-6 text-black">
-          <div class="relative">
-            <div class="madness-card card-black card-anim">...</div>
-          </div>
-        </div>
-        <div class="-ml-6 bg-[#4a1a7a] grid grid-cols-5 gap-8 w-3xl border-4 backdrop-blur-sm rounded-xl border-black p-6 transition-all">
-          <div class="play-zone play-zone--count-1">
-            <div class="play-set play-set--count-1" tabindex="0">
-              <div class="play-slot" data-slot-index="0">
-                <div class="play-placeholder border-3 border-dashed border-white/60 rounded-xl text-white/70 px-4 py-8 text-center text-sm">Sleep hier je kaart</div>
+      <div class="board__actions p-4 flex-1 flex items-center justify-end gap-4"><button type="button" title="Instellingen" aria-label="Instellingen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon cog-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"><!--v-if--></path></svg></span></button><button type="button" title="Lobby verlaten" aria-label="Lobby verlaten" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-md btn-animated btn-shallow btn-pink"><span aria-hidden="true" class="material-design-icon logout-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z"><!--v-if--></path></svg></span></button></div>
+    </div>
+    <div class="mill mill--flat"><canvas class="mill__canvas" aria-hidden="true"></canvas>
+      <div class="mill__veil"></div>
+      <div class="stone">
+        <div class="stone__plane">
+          <div class="stone__seat stone__seat--own">
+            <div class="play-set" tabindex="0">
+              <div class="play-slot stone__recess" data-slot-index="0">
+                <div class="play-placeholder">Leg hier je kaart</div>
               </div>
             </div>
           </div>
-          <div class="contents"></div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Me</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Two</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__seat">
+            <div class="stone__recesses">
+              <div class="stone__recess"><span class="stone__name">Three</span></div>
+            </div>
+            <!--v-if-->
+          </div>
+          <div class="stone__stand">
+            <div>
+              <div class="madness-card card-black card-anim stone__black-card">...</div>
+            </div>
+          </div>
         </div>
-        <div class="trash-zone absolute left-full top-1/2 ml-8 trash-zone--disabled" title="Je hebt minimaal 1 punt nodig om te wisselen"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
       </div>
-      <div class="absolute bottom-0 left-0 right-0 flex justify-center">
-        <div class="hand-deck z-10 relative" tabindex="0">
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
-            <div>Een "geciteerd" antwoord</div>
-          </div>
-          <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
-            <div>De hoed van </div>
-          </div>
-          <!--v-if-->
-          <!--v-if-->
+    </div>
+    <div class="player-list absolute left-0 translate-y-[-50%] flex gap-2">
+      <div class="czar-token"> CZAR </div>
+      <div class="player-list__panel relative bg-white border-4 border-b-8 border-l-0 rounded-xl rounded-l-none border-black p-2 text-black z-10">
+        <ul class="player-list__rows space-y-2">
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p2"></div>
+              <div class="max-w-32 truncate" title="Two">Two</div>
+              <div data-swap-card="p2" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">6 pts</span></div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="me"></div>
+              <div class="max-w-32 truncate" title="Me">Me</div>
+              <div data-swap-card="me" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <!--v-if--><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">3 pts</span>
+            </div>
+          </li>
+          <li class="group flex justify-between items-center gap-4 text-black text-xl font-bold p-2 rounded-xl even:bg-gray-100">
+            <div class="relative flex items-center gap-4">
+              <div class="inline-block w-4 h-4 border-3 border-white outline-2 outline-black rounded-full bg-gray-400" data-player-dot="p3"></div>
+              <div class="max-w-32 truncate" title="Three">Three</div>
+              <div data-swap-card="p3" class="swap-flag absolute left-full top-1/2 -translate-y-1/2 ml-3 whitespace-nowrap text-xs font-black uppercase px-2 py-1 rounded-lg bg-red-500 text-white border-2 border-b-4 border-black pointer-events-none z-20"> Kaart gewisseld (−1) </div>
+            </div>
+            <div class="flex items-center gap-3"><button type="button" title="Speler verwijderen" aria-label="Speler verwijderen" class="icon-btn inline-flex shrink-0 items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed icon-btn-sm icon-btn-ghost"><span aria-hidden="true" class="material-design-icon close-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"><!--v-if--></path></svg></span></button><span class="bg-purple-200 text-purple-900 text-xs px-2 py-1 border-2 border-b-4 rounded-full font-black border-black select-none">0 pts</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="reveal">
+      <!--v-if-->
+    </div>
+    <div class="trash-zone trash-zone--disabled" title="Je hebt minimaal 1 punt nodig om te wisselen"><span aria-hidden="true" class="material-design-icon trash-can-icon" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="44" height="44" viewBox="0 0 24 24"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M9,8H11V17H9V8M13,8H15V17H13V8Z"><!--v-if--></path></svg></span><span class="trash-zone__label">Wissel<br>−1 punt</span></div>
+    <div class="hand-area absolute left-0 right-0 flex justify-center pointer-events-none">
+      <div class="hand-deck z-10 relative" tabindex="0">
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="1" tabindex="0">
+          <div>Een "geciteerd" antwoord</div>
         </div>
+        <div class="madness-card card-white card-sm draggable-card" data-pack="cm_base" data-card-id="2" tabindex="0">
+          <div>De hoed van </div>
+        </div>
+        <!--v-if-->
+        <!--v-if-->
       </div>
     </div>
   </div>

@@ -48,6 +48,7 @@ export type RoundState = {
     }
     blackCard: { pack: string; card_id: number; names?: string[] } | null
     playerSelectedCards: SelectedCardEntry[]
+    czarPickOpensAt?: number
     scores?: RoundScore[]
 }
 

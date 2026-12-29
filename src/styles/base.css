@@ -250,57 +250,222 @@ body {
     opacity: 0;
 }
 
-.play-zone {
-    width: 100%;
+.board {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.board__header,
+.trash-zone {
+    zoom: var(--ui, 1);
+}
+
+.player-list {
+    zoom: var(--list, 1);
+    top: calc(var(--list-y) / var(--list, 1));
+}
+
+.reveal .madness-card::before,
+.madness-card.stone__black-card::before,
+.madness-card.draggable-card::before {
+    left: 7%;
+    bottom: 4%;
+    width: 28%;
+    height: 11%;
+    background-position: 0 100%;
+}
+
+.mill {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% var(--stone-y);
+    pointer-events: none;
+}
+
+/* CANVAS_UNITS in stoneScene.ts */
+.mill__canvas {
+    position: absolute;
+    left: calc(50% - 560 * var(--u));
+    top: calc(var(--stone-y) - 560 * var(--u));
+    width: calc(1120 * var(--u));
+    height: calc(1120 * var(--u));
+}
+
+.mill__veil {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 2, 44, 0.55);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 500ms ease, visibility 0s linear 500ms;
+}
+
+.mill--loading {
+    visibility: hidden !important;
+}
+
+.mill--dimmed .mill__canvas {
+    filter: blur(6px);
+}
+
+.mill--dimmed .mill__veil {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 500ms ease, visibility 0s;
+}
+
+.stone {
+    position: absolute;
+    left: calc(50% - 390 * var(--u));
+    top: calc(var(--stone-y) - 390 * var(--u));
+    width: calc(780 * var(--u));
+    height: calc(780 * var(--u));
+    perspective: calc(var(--perspective) * var(--u));
+}
+
+.stone__plane {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--tilt));
+}
+
+.mill--flat .stone__plane {
+    border-radius: 50%;
+    border: calc(6 * var(--u)) solid #51456f;
+    background: radial-gradient(circle, #b9add8 32%, #40355c 33%, #9b90b8 35%);
+}
+
+.stone__stand {
+    position: absolute;
+    left: 50%;
+    bottom: calc(50% - var(--slot-y) * var(--u));
+    transform-origin: 50% 100%;
+    transform: translateX(-50%) translateZ(calc(var(--slot-height) * var(--u))) rotateX(calc(-1 * var(--tilt)));
+}
+
+.madness-card.stone__black-card {
+    width: calc(200px * var(--black-card));
+    height: calc(300px * var(--black-card));
+    margin: 0;
+    padding: calc(16px * var(--black-card));
+    font-size: calc(16.8px * var(--black-card));
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-width: 0;
+    pointer-events: auto;
+}
+
+.stone__seat {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform-style: preserve-3d;
+    transform: translate(-50%, -50%) rotate(var(--seat-angle)) translate3d(0, calc(var(--seat-distance) * var(--u)), var(--seat-z, calc((4 - var(--recess-depth)) * var(--u))));
+}
+
+.mill--flat .stone__seat {
+    --seat-z: 1px;
+}
+
+.stone__recesses,
+.stone__seat .card-set,
+.stone__seat .play-set {
     display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    min-width: 0;
-    grid-column: 1 / 2;
-    grid-row: 1 / 2;
-    justify-self: start;
-    align-self: start;
+    gap: calc(var(--slot-gap) * var(--u));
 }
 
-/* one drop slot per :answer of the black card -> span that many board columns */
-.play-zone--count-2 {
-    grid-column: 1 / span 2;
+.stone__seat .card-set {
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
 }
 
-.play-zone--count-3 {
-    grid-column: 1 / span 3;
-}
-
-/* the play set is a row of real, card-sized drop slots */
-.play-set {
+.stone__seat .play-set {
     position: relative;
-    width: 100%;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 2rem;
-    box-sizing: border-box;
+    transform-style: preserve-3d;
 }
 
-/* A multi-answer set needs to be a real positioned box so its lock timer is scoped to
-   that one set instead of spilling across the whole play box. A single-card set
-   normally uses display:contents (no box) — give it a real box while it is on the
-   board. No background/padding here: the cards must keep their natural size. */
-.card-set.set-boxed {
+.stone__recess {
     position: relative;
-    display: flex;
-    box-sizing: border-box;
+    flex: none;
+    width: calc(var(--seat-card) * var(--u));
+    aspect-ratio: var(--card-ratio);
+    border-radius: calc(9 * var(--u));
 }
 
-.play-slot {
+.mill--flat .stone__recess {
+    background: #574a78;
+}
+
+.stone__name {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: max(8px, calc(var(--seat-card) * 0.15 * var(--u)));
+    font-weight: 900;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.mill--flat .stone__name {
+    display: flex;
+}
+
+.stone__card {
     flex: 1 1 0;
-    min-width: 0;
-    aspect-ratio: 0.6 / 1;
+}
+
+.mill--flat .stone__card {
+    border: calc(3 * var(--u)) solid #141414;
+    border-radius: calc(9 * var(--u));
+    background: #fff url('../assets/images/logo.png') center / 80% no-repeat;
+}
+
+.hand-area {
+    bottom: calc(-1 * var(--hand-sink, 0px));
+}
+
+.reveal {
+    position: absolute;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
-    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.reveal__sets {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    pointer-events: auto;
+}
+
+.reveal__set {
+    display: flex;
+}
+
+.reveal .card-flip {
+    width: var(--reveal-card);
+    height: calc(var(--reveal-card) / 0.6);
+    perspective: 1200px;
+}
+
+.reveal .madness-card {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 8%;
+    border-width: min(4px, calc(var(--reveal-card) * 0.035));
+    font-size: clamp(7px, calc(var(--reveal-card) * 0.095), 17px);
+    hyphens: auto;
+}
+
+.play-slot {
+    pointer-events: auto;
 }
 
 .play-slot.play-slot--over {
@@ -314,11 +479,18 @@ body {
 
 .play-placeholder {
     position: absolute;
-    inset: 0;
+    inset: calc(5 * var(--u));
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1rem;
+    padding: 8%;
+    border: 3px dashed rgba(255, 255, 255, 0.55);
+    border-radius: calc(7 * var(--u));
+    color: rgba(255, 255, 255, 0.85);
+    text-align: center;
+    font-size: max(9px, calc(15 * var(--u)));
+    font-weight: 700;
+    line-height: 1.2;
     box-sizing: border-box;
     pointer-events: none;
 }
@@ -345,8 +517,8 @@ body {
     aspect-ratio: auto !important;
     transform: none !important;
     /* match the grid cards' responsive type so the look is identical */
-    font-size: clamp(8px, 2.6cqw, 12px) !important;
-    padding: 10% !important;
+    font-size: max(8px, calc(var(--seat-card) * 0.1 * var(--u))) !important;
+    padding: 9% !important;
     z-index: 1;
 }
 
@@ -438,6 +610,10 @@ body {
 }
 
 .trash-zone {
+    position: absolute;
+    z-index: 20;
+    top: calc(var(--stone-y) / var(--ui));
+    left: calc((50vw + 410 * var(--u)) / var(--ui));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -486,8 +662,8 @@ body {
     justify-content: center;
     align-items: flex-end;
     gap: 0;
-    min-height: 260px;
-    padding: 0 12px 14px;
+    height: calc(225px * var(--hand) + 14px);
+    padding: 0 0 14px;
     opacity: 0;
     transform: translateY(80px);
     visibility: hidden;
@@ -507,8 +683,29 @@ body {
     --hand-shift-y: 14px;
 }
 
-.hand-deck--active .draggable-card:hover {
-    --hover-y: -18px;
+.madness-card.card-sm.draggable-card {
+    flex: none;
+    width: calc(150px * var(--hand));
+    height: calc(225px * var(--hand));
+    padding: calc(16px * var(--hand)) calc(26px * var(--hand) - 10px);
+    font-size: max(9.5px, calc(16px * var(--hand)));
+    line-height: 1.4;
+    hyphens: auto;
+}
+
+.hand-deck > .draggable-card:not(:last-of-type) {
+    margin-right: calc(-14px * var(--hand) - var(--hand-overlap));
+}
+
+.hand-deck > .draggable-card {
+    --fan-rot: calc(var(--fan-step, 0) * 4deg);
+    --fan-y: calc(var(--fan-step, 0) * var(--fan-step, 0) * 5px * var(--hand));
+    --fan-z: var(--fan-order, 1);
+}
+
+.hand-deck--active > .draggable-card:hover {
+    --fan-rot: 0deg;
+    --hover-y: -26px;
     --hover-scale: 1.08;
     z-index: 30;
     filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35));
@@ -519,7 +716,7 @@ body {
     opacity: 0.85;
 }
 
-.hand-deck--czar .draggable-card:hover {
+.hand-deck--czar > .draggable-card:hover {
     --hover-y: 0px;
     --hover-scale: 1;
     z-index: var(--fan-z);
@@ -539,6 +736,7 @@ body {
     font-size: 1.5rem;
     color: #fff;
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    text-align: center;
     border-radius: 1rem;
     pointer-events: none;
 }
@@ -644,26 +842,6 @@ body {
 .card-flip-front {
     z-index: 1;
     transform: rotateY(180deg);
-}
-
-/* a player's set: its cards sit side by side so every card stays readable,
-   and they flip next to each other during the reveal */
-.card-set {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 2rem;
-    min-width: 0;
-}
-
-.card-set .card-flip {
-    flex: 1 1 0;
-    min-width: 0;
-}
-
-/* a single-card set behaves exactly like a lone card (the flip is the grid item) */
-.card-set--1 {
-    display: contents;
 }
 
 .madness-card.card-sm {
@@ -1301,5 +1479,62 @@ body {
 
     .select-content[data-state] {
         animation: none;
+    }
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+    .player-list {
+        zoom: 1;
+        top: calc(150px * var(--ui));
+        left: 0;
+        right: 0;
+        translate: none;
+    }
+
+    .player-list .czar-token,
+    .player-list .swap-flag {
+        display: none;
+    }
+
+    .player-list__panel {
+        z-index: auto;
+        width: 100%;
+        padding: 2px;
+        border-width: 2px 0 4px;
+        border-radius: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .player-list__rows {
+        display: flex;
+        gap: 4px;
+    }
+
+    .player-list__rows > li {
+        flex: none;
+        margin: 0;
+        padding: 4px 8px;
+        gap: 8px;
+        font-size: 13px;
+    }
+
+    .board__header {
+        padding-inline: 8px;
+    }
+
+    .board__actions {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        padding: 8px 0;
+    }
+
+    .trash-zone {
+        top: auto;
+        left: auto;
+        right: 8px;
+        bottom: calc((225px * var(--hand) + 30px) / var(--ui));
+        transform: none;
     }
 }

@@ -10,6 +10,8 @@ import { cssAttr } from "@/utils/dom"
 import { prefersReducedMotion } from "@/utils/gsap"
 import { getAnswerTextsFromHtml, useBlackCardTypewriter } from "@/composables/useBlackCardTypewriter"
 
+import { useBoardScale } from "@/composables/useBoardScale"
+import { LIST_WIDTH, isNarrow } from "@/utils/stoneLayout"
 import { useLobbyStore } from "@/store/LobbyStore"
 import { useAudioStore } from "@/store/AudioStore"
 
@@ -18,7 +20,8 @@ import { CZAR_HOVER_TYPE_MS } from "@/components/game/czarCursorConfig"
 
 import BoardTimer from "@/components/game/BoardTimer.vue"
 
-import SelectedCardsGrid from "@/components/game/SelectedCardsGrid.vue"
+import RevealCards from "@/components/game/RevealCards.vue"
+import StoneBoard from "@/components/game/StoneBoard.vue"
 import { usePendingSelections } from "@/components/game/usePendingSelections"
 import PlayerList from "@/components/game/PlayerList.vue"
 import BlankCardModal from "@/components/modals/game/BlankCardModal.vue"
@@ -35,8 +38,9 @@ const audioStore = useAudioStore()
 const handRef = ref<HTMLElement | null>(null)
 const playRef = ref<HTMLElement | null>(null)
 const trashRef = ref<HTMLElement | null>(null)
-const boardGridRef = ref<HTMLElement | null>(null)
-const boardAreaRef = ref<HTMLElement | null>(null)
+const stoneRef = ref<InstanceType<typeof StoneBoard> | null>(null)
+const revealRef = ref<InstanceType<typeof RevealCards> | null>(null)
+const stoneEl = computed<HTMLElement | null>(() => stoneRef.value?.rootEl ?? null)
 const handAreaRef = ref<HTMLElement | null>(null)
 const sortableRef = ref<Sortable | null>(null)
 const BlackCardRef = ref<HTMLElement | null>(null)
@@ -60,7 +64,8 @@ const blackCardTemplateHtml = computed(() => lobby.blackCardTemplateHtml)
 const hoveredCards = shallowRef<Partial<ResolvedCard>[]>([])
 const blackCardFont = computed(() => {
     const picked = lobby.currentRound?.cardSelector?.selectedCard?.cards
-    return blackCardFontSize(picked?.length ? tryResolveWhiteCards(picked) : hoveredCards.value, blackCardTemplateHtml.value)
+    const size = blackCardFontSize(picked?.length ? tryResolveWhiteCards(picked) : hoveredCards.value, blackCardTemplateHtml.value)
+    return size && `calc(${size} * var(--black-card))`
 })
 
 const blankCard = ref<ResolvedCard | null>(null)
@@ -76,6 +81,8 @@ const LOCK_BOOST_PULSE_MS = 220
 
 let czarHoverPlayerId: string | null = null
 const czarRevealReady = ref(false)
+const cardsAreOut = ref(false)
+const isChoosing = computed(() => isCzarPhase.value && cardsAreOut.value)
 
 
 const {
@@ -89,12 +96,24 @@ const {
 } = usePendingSelections({
     lobby,
     playRef,
-    boardGridRef,
+    boardGridRef: stoneEl,
     getCurrentPlayerId: () => currentPlayerId.value,
     lockBoostPulseMs: LOCK_BOOST_PULSE_MS,
 })
 
 const answerCount = computed(() => lobby.blackCardAnswerCount)
+
+const { scale, width: screenWidth, height: screenHeight } = useBoardScale(() => currentPlayerCards.value.length, () => lobby.players.length)
+const ROOMY_REVEAL_WIDTH = 640
+const revealArea = computed(() => {
+    const { u, ui, stoneY } = scale.value
+    const top = stoneY + 22 * u
+    const height = screenHeight.value - top - 14
+    const list = isNarrow(screenWidth.value, screenHeight.value) ? 8 : (LIST_WIDTH + 25) * ui
+    const centered = screenWidth.value - 2 * list
+    if (centered >= ROOMY_REVEAL_WIDTH) return { top, height, left: list, width: centered }
+    return { top, height, left: list, width: screenWidth.value - list - 8 }
+})
 
 function slotEls(): HTMLElement[] {
     if (!playRef.value) return []
@@ -233,17 +252,28 @@ function returnOwnSelection() {
     if (currentPlayerId.value) clearPendingSelection(currentPlayerId.value)
 }
 
-function onCzarRevealReady(ready: boolean) {
-    czarRevealReady.value = ready
-}
-
-function onCzarRevealStart() {
+async function showPlayedCards() {
     czarRevealReady.value = false
-    czarCursorComponentRef.value?.clearHover()
-    startCzarHoverTyping(null)
+    if (isSetComplete()) await stoneRef.value?.turnOver(slotEls(), clearPlaySlot)
+    else clearPlaySlot()
+    if (!isCzarPhase.value) return
+    await stoneRef.value?.grind()
+    if (!isCzarPhase.value) return
+    cardsAreOut.value = true
+    await revealRef.value?.reveal(stoneRef.value?.slotPosition() ?? null)
+    czarRevealReady.value = isCzarPhase.value
 }
 
-const DRAG_DISTANCE = 120
+function fanHand() {
+    const cards = Array.from(handRef.value?.querySelectorAll<HTMLElement>(".draggable-card") ?? []).filter((el) => el.style.display !== "none")
+    cards.forEach((el, i) => {
+        el.style.setProperty("--fan-step", String(i - (cards.length - 1) / 2))
+        el.style.setProperty("--fan-order", String(i + 1))
+    })
+}
+const fanObserver = new MutationObserver(fanHand)
+
+const DRAG_DISTANCE = Math.min(120, window.innerWidth / 10, window.innerHeight / 10)
 const MAX_TRANSLATE = 14
 const MAX_ROTATE = 12
 const LIFT_Y = -10
@@ -389,6 +419,7 @@ function animateCardToTrash(sourceEl: HTMLElement, x: number, y: number) {
 
     const clone = sourceEl.cloneNode(true) as HTMLElement
     clone.classList.remove("drag--source", "drag--mirror", "drag--priming")
+    clone.style.removeProperty("--fan-step")
     Object.assign(clone.style, {
         position: "fixed",
         left: `${startLeft}px`,
@@ -430,12 +461,8 @@ function isUnselectBlocked(playerId: string | null) {
     return isCardLocked(playerId)
 }
 
-let newBlackCardCloneEl: HTMLElement | null = null
 const blackCardTypewriter = useBlackCardTypewriter()
 
-function clearBlackCardTyping() {
-    blackCardTypewriter.cancel()
-}
 
 function typeBlackCardAnswerTexts(targetTexts: string[], durationMs: number) {
     if (!BlackCardRef.value) return
@@ -472,56 +499,6 @@ function startCzarHoverTyping(playerId: string | null) {
     typeBlackCardAnswerTexts(getHoverAnswerTexts(playerId), CZAR_HOVER_TYPE_MS)
 }
 
-function animateNextBlackCardIn() {
-    const card = BlackCardRef.value
-    if (!card) return
-
-    if (newBlackCardCloneEl) {
-        newBlackCardCloneEl.remove()
-        newBlackCardCloneEl = null
-    }
-
-    const rect = card.getBoundingClientRect()
-    newBlackCardCloneEl = card.cloneNode(true) as HTMLElement
-    Object.assign(newBlackCardCloneEl.style, {
-        position: "fixed",
-        left: `${Math.round(rect.left)}px`,
-        top: `${Math.round(rect.top)}px`,
-        width: `${rect.width}px`,
-        height: `${rect.height}px`,
-        margin: "0",
-        zIndex: "60",
-        transformOrigin: "center",
-    })
-    document.body.appendChild(newBlackCardCloneEl)
-    gsap.set(card, { autoAlpha: 0 })
-
-    gsap.timeline({
-        onComplete: () => {
-            if (newBlackCardCloneEl) {
-                newBlackCardCloneEl.remove()
-                newBlackCardCloneEl = null
-            }
-            gsap.set(card, { autoAlpha: 1 })
-        },
-    })
-        .set(newBlackCardCloneEl, {
-            y: window.innerHeight - rect.top + rect.height + 40,
-            rotate: gsap.utils.random(-8, 8),
-        })
-        .to(newBlackCardCloneEl, {
-            y: -10,
-            duration: 0.6,
-            ease: "power2.out",
-        })
-        .to(newBlackCardCloneEl, {
-            y: 0,
-            rotate: gsap.utils.random(-3, 3),
-            duration: 0.22,
-            ease: "power2.in",
-        })
-}
-
 function handleRoundStarted(tick: number) {
     if (!tick) return
     if (!playRef.value) return
@@ -532,29 +509,29 @@ function handleRoundStarted(tick: number) {
     resetPendingSelections()
     resetDragState()
     hoveredCards.value = []
-    if (lobby.phase === "board") nextTick(showNextBlackCard)
+    stoneRef.value?.unprint()
+    if (lobby.phase === "board") nextTick(printBlackCard)
 }
 
 let entranceTl: gsap.core.Timeline | null = null
 
-function showNextBlackCard() {
-    if (!entranceTl || entranceTl.progress() === 1) return animateNextBlackCardIn()
-    gsap.set(BlackCardRef.value, { autoAlpha: 0 })
-    entranceTl.eventCallback("onComplete", animateNextBlackCardIn)
+// The results still cover the board when a next round starts.
+const PRINT_DELAY = 0.7
+
+function printBlackCard() {
+    if (!entranceTl || entranceTl.progress() === 1) return stoneRef.value?.print(PRINT_DELAY)
+    entranceTl.eventCallback("onComplete", () => stoneRef.value?.print())
 }
 
 function playEntrance() {
-    if (prefersReducedMotion() || !boardAreaRef.value) return
+    if (!lobby.currentRound?.blackCard) stoneRef.value?.unprint()
+    if (prefersReducedMotion() || !stoneEl.value) return
     entranceTl?.kill()
-    setPageScroll(false)
-    entranceTl = gsap.timeline({ delay: 0.45 })
-        .from(boardAreaRef.value, { y: window.innerHeight * 0.6, rotate: 5, autoAlpha: 0, duration: 0.8, ease: "cardBounce", clearProps: "opacity,visibility,transform" }, 0)
-        .from(handAreaRef.value, { y: 260, autoAlpha: 0, duration: 0.6, ease: "cardBounce", clearProps: "opacity,visibility,transform" }, 0.25)
-        .call(() => setPageScroll(true))
-}
-
-function setPageScroll(enabled: boolean) {
-    document.documentElement.style.overflowY = enabled ? "" : "clip"
+    const tl = gsap.timeline({ paused: true })
+        .from(stoneEl.value, { y: window.innerHeight * 0.9, rotate: 7, autoAlpha: 0, duration: 1, ease: "cardBounce", clearProps: "opacity,visibility,transform" }, 0.45)
+        .from(handAreaRef.value, { y: 260, autoAlpha: 0, duration: 0.6, ease: "cardBounce", clearProps: "opacity,visibility,transform" }, 0.7)
+    entranceTl = tl
+    void stoneRef.value?.loaded.then(() => { tl.play() })
 }
 
 defineExpose({ playEntrance })
@@ -566,6 +543,7 @@ function handlePhaseChange(phase: string, prev: string) {
 
     if (phase === "czar") {
         czarRevealReady.value = false
+        cardsAreOut.value = false
     } else {
         czarCursorComponentRef.value?.clearHover()
         startCzarHoverTyping(null)
@@ -573,8 +551,9 @@ function handlePhaseChange(phase: string, prev: string) {
 
     if (phase === "czar" && lobby.roundStartedTick > 0) {
         audioStore.playWrapOnce()
-        clearPlaySlot()
+        void showPlayedCards()
     }
+    if (phase === "board") stoneRef.value?.reset()
 }
 
 function handleSelectedCardAnim(tick: number) {
@@ -631,6 +610,11 @@ watch(() => lobby.ownSelectionMissingTick, () => nextTick(returnOwnSelection))
 onMounted(() => {
     if (!handRef.value || !playRef.value) return
     if (lobby.ownSelection) nextTick(restoreOwnSelection)
+    if (isCzarPhase.value) {
+        stoneRef.value?.skipGrind()
+        cardsAreOut.value = true
+        void revealRef.value?.reveal(null).then(() => { czarRevealReady.value = isCzarPhase.value })
+    }
 
     handRef.value.addEventListener("pointerdown", onPointerDown, true)
     playRef.value.addEventListener("pointerdown", onPointerDown, true)
@@ -770,11 +754,14 @@ onMounted(() => {
 
     sortableRef.value = sortable
     syncPlaySlotState()
+
+    fanObserver.observe(handRef.value, { childList: true })
+    fanHand()
 })
 
 onBeforeUnmount(() => {
+    fanObserver.disconnect()
     entranceTl?.kill()
-    setPageScroll(true)
     sortableRef.value?.destroy()
 
     handRef.value?.removeEventListener("pointerdown", onPointerDown, true)
@@ -788,66 +775,54 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="flex justify-center items-center">
+    <div class="board">
         <BlankCardModal :card="blankCard" @close="blankCard = null" />
-        <CzarCursor ref="czarCursorComponentRef" :board-area-ref="boardAreaRef" :board-grid-ref="boardGridRef" :black-card-ref="BlackCardRef" :czar-reveal-ready="czarRevealReady" @hover-change="startCzarHoverTyping" />
+        <CzarCursor ref="czarCursorComponentRef" :reveal-ref="revealRef?.rootEl ?? null" :black-card-ref="BlackCardRef" :czar-reveal-ready="czarRevealReady" @hover-change="startCzarHoverTyping" />
 
-        <div>
-            <div class="absolute top-0 w-screen px-8 left-[50%] translate-x-[-50%] flex justify-between z-30">
-                <div class="p-4 flex-1 flex items-center">
-                    <AppLogo class="" :width="150" />
-                </div>
-
-                <BoardTimer :phase="lobby.phase" :round-started-tick="lobby.roundStartedTick" :round-timer-expires-at="lobby.roundTimerExpiresAt" :round-timer-duration-ms="lobby.roundTimerDurationMs" :phase-timer-phase="lobby.phaseTimerPhase" :phase-timer-expires-at="lobby.phaseTimerExpiresAt" :phase-timer-duration-ms="lobby.phaseTimerDurationMs" :round-count="lobby.settings.roundCount" :game-round="lobby.currentGameRound" />
-
-                <GameHeaderActions />
+        <div class="board__header absolute top-0 inset-x-0 px-8 flex justify-between z-30">
+            <div class="p-4 flex-1 flex items-center">
+                <AppLogo :width="150" />
             </div>
 
-            <PlayerList />
+            <BoardTimer :phase="lobby.phase" :round-started-tick="lobby.roundStartedTick" :round-timer-expires-at="lobby.roundTimerExpiresAt" :round-timer-duration-ms="lobby.roundTimerDurationMs" :phase-timer-phase="lobby.phaseTimerPhase" :phase-timer-expires-at="lobby.phaseTimerExpiresAt" :phase-timer-duration-ms="lobby.phaseTimerDurationMs" :round-count="lobby.settings.roundCount" :game-round="lobby.currentGameRound" />
 
-            <div ref="boardAreaRef" class="relative flex items-center">
-                <div class="pr-10 bg-white border-2 border-b-5 rounded-xl border-black p-6 text-black">
-                    <div class="relative">
-                        <div ref="BlackCardRef" class="madness-card card-black card-anim" :style="{ fontSize: blackCardFont }" v-html="blackCardHtml"></div>
+            <GameHeaderActions />
+        </div>
+
+        <StoneBoard ref="stoneRef" :is-card-locked="isCardLocked" :unit="scale.u" :black-card="scale.blackCard" :dimmed="isChoosing">
+            <div ref="BlackCardRef" class="madness-card card-black card-anim stone__black-card" :style="{ fontSize: blackCardFont }" v-html="blackCardHtml"></div>
+            <template #own>
+                <div ref="playRef" class="play-set">
+                    <div v-for="i in answerCount" :key="i" class="play-slot stone__recess" :data-slot-index="i - 1">
+                        <div class="play-placeholder">{{ answerCount > 1 ? $t('board_drop_card_n', { n: i }) : $t('board_drop_card') }}</div>
                     </div>
                 </div>
+            </template>
+        </StoneBoard>
 
-                <div ref="boardGridRef" class="-ml-6 bg-[#4a1a7a] grid grid-cols-5 gap-8 w-3xl border-4 backdrop-blur-sm rounded-xl border-black p-6 transition-all" style="position: relative; perspective: 1200px">
-                    <div v-show="isRoundActive && !isCurrentPlayerCzar && !isWaitingForRound" class="play-zone" :class="`play-zone--count-${answerCount}`">
-                        <div ref="playRef" class="play-set" :class="`play-set--count-${answerCount}`">
-                            <div v-for="i in answerCount" :key="i" class="play-slot" :data-slot-index="i - 1">
-                                <div class="play-placeholder border-3 border-dashed border-white/60 rounded-xl text-white/70 px-4 py-8 text-center text-sm">
-                                    {{ answerCount > 1 ? `Sleep kaart ${i}` : 'Sleep hier je kaart' }}
-                                </div>
-                            </div>
-                        </div>
+        <PlayerList />
+
+        <RevealCards ref="revealRef" :width="revealArea.width" :height="revealArea.height" :style="{ left: `${revealArea.left}px`, width: `${revealArea.width}px`, top: `${revealArea.top}px`, height: `${revealArea.height}px` }" />
+
+        <div v-show="showTrash" ref="trashRef" class="trash-zone" :class="{ 'trash-zone--disabled': !canSwapCard }" :title="canSwapCard ? $t('swap_hint', swapCost) : $t('swap_need_points', swapCost)">
+            <TrashCan :size="44" />
+            <span class="trash-zone__label">{{ $t('swap') }}<br />{{ $t('swap_cost', swapCost) }}</span>
+        </div>
+
+        <div ref="handAreaRef" class="hand-area absolute left-0 right-0 flex justify-center pointer-events-none">
+            <div v-show="isRoundActive" ref="handRef" class="hand-deck z-10 relative" :class="{ 'hand-deck--active': isRoundActive, 'hand-deck--czar': isCurrentPlayerCzar || isWaitingForRound }">
+                <div v-for="(white_card, index) in currentPlayerCards" :key="`${white_card.pack}-${white_card.card_id}-${index}`" class="madness-card card-white card-sm draggable-card" :data-pack="white_card.pack" :data-card-id="white_card.card_id" :class="{ 'card-unfilled': white_card.unfilled, 'card-written': isWrittenCard(white_card) }" @click="openBlankCard(white_card)">
+                    <div v-if="white_card.unfilled" class="card-unfilled__prompt">
+                        <Pencil :size="32" />
+                        <span>{{ $t('blank_card_prompt') }}</span>
+                        <span class="card-unfilled__action">{{ $t('blank_card_action') }}</span>
                     </div>
-
-                    <SelectedCardsGrid :is-card-locked="isCardLocked" :play-ref="playRef" :board-grid-ref="boardGridRef" @reveal-ready="onCzarRevealReady" @reveal-start="onCzarRevealStart" />
+                    <div v-else v-html="whiteCardFaceHtml(white_card)"></div>
                 </div>
 
-                <div v-show="showTrash" ref="trashRef" class="trash-zone absolute left-full top-1/2 ml-8" :class="{ 'trash-zone--disabled': !canSwapCard }" :title="canSwapCard ? $t('swap_hint', swapCost) : $t('swap_need_points', swapCost)">
-                    <TrashCan :size="44" />
-                    <span class="trash-zone__label">{{ $t('swap') }}<br />{{ $t('swap_cost', swapCost) }}</span>
-                </div>
+                <div v-if="isCurrentPlayerCzar" class="hand-czar-banner">{{ $t('you_are_czar') }}</div>
+                <div v-if="isWaitingForRound" class="hand-czar-banner">{{ $t('joining_next_round') }}</div>
             </div>
-
-            <div ref="handAreaRef" class="absolute bottom-0 left-0 right-0 flex justify-center">
-                <div v-show="isRoundActive" ref="handRef" class="hand-deck z-10 relative" :class="{ 'hand-deck--active': isRoundActive, 'hand-deck--czar': isCurrentPlayerCzar }">
-                    <div v-for="(white_card, index) in currentPlayerCards" :key="`${white_card.pack}-${white_card.card_id}-${index}`" class="madness-card card-white card-sm draggable-card" :data-pack="white_card.pack" :data-card-id="white_card.card_id" :class="{ 'card-unfilled': white_card.unfilled, 'card-written': isWrittenCard(white_card) }" @click="openBlankCard(white_card)">
-                        <div v-if="white_card.unfilled" class="card-unfilled__prompt">
-                            <Pencil :size="32" />
-                            <span>{{ $t('blank_card_prompt') }}</span>
-                            <span class="card-unfilled__action">{{ $t('blank_card_action') }}</span>
-                        </div>
-                        <div v-else v-html="whiteCardFaceHtml(white_card)"></div>
-                    </div>
-
-                    <div v-if="isCurrentPlayerCzar" class="hand-czar-banner">{{ $t('you_are_czar') }}</div>
-                    <div v-if="isWaitingForRound" class="hand-czar-banner">{{ $t('joining_next_round') }}</div>
-                </div>
-            </div>
-
         </div>
     </div>
 </template>

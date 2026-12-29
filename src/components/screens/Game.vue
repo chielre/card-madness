@@ -26,6 +26,9 @@ const BoardScreenRef = ref<InstanceType<typeof BoardScreen> | null>(null)
 const ResultsScreenRef = ref<InstanceType<typeof ResultsScreen> | null>(null)
 
 
+// The last pack of Intro.vue leaves the screen around this time.
+const INTRO_BOARD_AT = 19
+
 let introAnimationTl: gsap.core.Timeline | null = null
 
 
@@ -47,7 +50,8 @@ const introPhaseAnimation = async () => {
             BoardScreenRef.value?.$el,
             { autoAlpha: 0 },
             { autoAlpha: 1, duration: 0.8, ease: 'power2.out' },
-            18)
+            INTRO_BOARD_AT)
+        .call(() => { BoardScreenRef.value?.playEntrance() }, [], INTRO_BOARD_AT)
 
 
 
@@ -74,6 +78,10 @@ watch(
             introAnimationTl?.progress(1, true)
             BoardScreenRef.value?.playEntrance()
             return
+        }
+
+        if (prev === 'intro' && phase === 'board' && (introAnimationTl?.time() ?? INTRO_BOARD_AT) < INTRO_BOARD_AT) {
+            introAnimationTl?.progress(1)
         }
 
         if (phase === 'czar-result') {

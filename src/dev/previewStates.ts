@@ -242,6 +242,14 @@ export const previewStates: PreviewState[] = [
             useLobbyStore().markRoundStarted()
         },
     }),
+    game('board-start', 'Bord', 'Gemaal vliegt binnen en print', () => ({ phase: 'lobby' }), {
+        run: async ({ wait, skip }) => {
+            useLobbyStore().setPhase('intro')
+            await skip(18)
+            await wait(3)
+            startRound(1)
+        },
+    }),
     game('board-pending', 'Bord', 'Jouw kaart ligt, nog niet vast', board(() => ({ czar: 1, played: [ME] })), {
         run: async ({ wait }) => {
             await wait(0.2)
@@ -270,7 +278,7 @@ export const previewStates: PreviewState[] = [
     czar('czar', 'Jij kiest', ME),
     czar('czar-two-cards', 'Jij kiest uit sets van twee', ME, 2),
     czar('czar-watching', 'Je kijkt mee met de czar', 1, 1, async ({ wait }) => {
-        await wait(6)
+        await wait(9)
         for (let step = 0; ; step += 1) {
             useLobbyStore().recordCzarCursor({ playerId: playerId(1), x: 0.55 + 0.35 * Math.sin(step / 9), y: 0.45 + 0.25 * Math.cos(step / 13) })
             await wait(0.12)

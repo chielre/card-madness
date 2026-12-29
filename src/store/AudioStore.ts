@@ -82,15 +82,22 @@ function waitForLoad(howl: Howl) {
   return p
 }
 
+function setHowlVolume(howl: Howl, volume: number) {
+  const pending = fadeStopTimers.get(howl)
+  if (pending) pending.volume = volume
+  else howl.volume(volume)
+}
+
 function fadeOutHowl(howl: Howl, duration = FADE_OUT_MS) {
+  if (fadeStopTimers.has(howl) || !howl.playing()) return
   const currentVolume = howl.volume()
-  if (!howl.playing()) return
   howl.fade(currentVolume, 0, duration)
 
   const timer = window.setTimeout(() => {
+    const volume = fadeStopTimers.get(howl)?.volume ?? currentVolume
     fadeStopTimers.delete(howl)
     howl.stop()
-    howl.volume(currentVolume)
+    howl.volume(volume)
   }, duration + 20)
   fadeStopTimers.set(howl, { timer, volume: currentVolume })
 }
@@ -117,20 +124,20 @@ function stopSfxHowls() {
 }
 
 function applyMusicVolumes(enabled: boolean, master: number) {
-  musicHowls.forEach((h) => h.volume(volumeFor(enabled, master, MUSIC_BASE_VOLUME)))
-  musicEffectHowls.forEach(({ howl, base }) => howl.volume(volumeFor(enabled, master, base)))
-  musicOneShot?.howl.volume(volumeFor(enabled, master, ONE_SHOT_BASE_VOLUME))
+  musicHowls.forEach((h) => setHowlVolume(h, volumeFor(enabled, master, MUSIC_BASE_VOLUME)))
+  musicEffectHowls.forEach(({ howl, base }) => setHowlVolume(howl, volumeFor(enabled, master, base)))
+  if (musicOneShot) setHowlVolume(musicOneShot.howl, volumeFor(enabled, master, ONE_SHOT_BASE_VOLUME))
 }
 
 function applySfxVolumes(enabled: boolean, master: number) {
-  effectHowls.forEach(({ howl, base }) => howl.volume(volumeFor(enabled, master, base)))
+  effectHowls.forEach(({ howl, base }) => setHowlVolume(howl, volumeFor(enabled, master, base)))
 }
 
 function ensureKeyed(map: Map<string, KeyedHowl>, key: string, src: string, base: number, volume: number) {
   const existing = map.get(key)
   if (existing) {
     existing.base = base
-    existing.howl.volume(volume)
+    setHowlVolume(existing.howl, volume)
     return existing.howl
   }
   const howl = new Howl({ src: [src], loop: false, volume })

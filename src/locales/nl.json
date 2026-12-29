@@ -49,6 +49,8 @@
     "settings_blank_cards_description": "Spelers krijgen lege witte kaarten waar ze zelf een tekst op schrijven.",
     "settings_blank_cards_count": "Aantal lege kaarten",
     "settings_blank_cards_count_description": "Hoeveel lege kaarten een speler per spel kan krijgen. De volgende komt pas als de vorige is ingevuld.",
+    "board_drop_card": "Leg hier je kaart",
+    "board_drop_card_n": "Leg hier kaart {n}",
     "blank_card_prompt": "Lege kaart",
     "blank_card_action": "Klik om te schrijven",
     "blank_card_title": "Schrijf je eigen kaart",
