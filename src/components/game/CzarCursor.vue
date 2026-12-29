@@ -4,6 +4,7 @@ import type { PropType } from "vue"
 import gsap from "gsap"
 
 import { useLobbyStore } from "@/store/LobbyStore"
+import { clamp01 } from "@/utils/math"
 
 const props = defineProps({
   boardAreaRef: { type: Object as PropType<HTMLElement | null>, default: null },
@@ -22,7 +23,7 @@ const cursorRef = ref<HTMLElement | null>(null)
 const cursorVisible = ref(false)
 const lastCzarCursor = ref<{ x: number; y: number } | null>(null)
 const isCzarPhase = computed(() => lobby.phase === "czar")
-const isCurrentPlayerCardSelector = computed(() => lobby.getCurrentPlayerIsCzar())
+const isCurrentPlayerCardSelector = computed(() => lobby.isCurrentPlayerCzar)
 let czarCursorRaf = 0
 let czarCursorPending: { x: number; y: number } | null = null
 let czarHoverCard: HTMLElement | null = null
@@ -38,10 +39,6 @@ const CZAR_CURSOR_HIDE_DELAY_MS = 140
 const CZAR_HOVER_PAD_PX = 60
 
 type CursorRect = { left: number; top: number; width: number; height: number }
-
-function clamp01(value: number) {
-  return Math.min(1, Math.max(0, value))
-}
 
 function getAreaRect(el: HTMLElement | null): CursorRect | null {
   if (!el) return null

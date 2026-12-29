@@ -3,15 +3,20 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import gsap from "gsap"
 import { useLobbyStore } from "@/store/LobbyStore"
 import { useAudioStore } from "@/store/AudioStore"
+import { sortByPoints } from "@/utils/players"
 import BaseButton from "@/components/ui/BaseButton.vue"
+import PodiumCard from "@/components/game/PodiumCard.vue"
 
 const lobby = useLobbyStore()
 const audioStore = useAudioStore()
 
 const resultsWrapRef = ref<HTMLElement | null>(null)
-const throneFirstRef = ref<HTMLElement | null>(null)
-const throneSecondRef = ref<HTMLElement | null>(null)
-const throneThirdRef = ref<HTMLElement | null>(null)
+const throneFirstCmp = ref<InstanceType<typeof PodiumCard> | null>(null)
+const throneSecondCmp = ref<InstanceType<typeof PodiumCard> | null>(null)
+const throneThirdCmp = ref<InstanceType<typeof PodiumCard> | null>(null)
+const throneFirstRef = computed<HTMLElement | null>(() => throneFirstCmp.value?.$el ?? null)
+const throneSecondRef = computed<HTMLElement | null>(() => throneSecondCmp.value?.$el ?? null)
+const throneThirdRef = computed<HTMLElement | null>(() => throneThirdCmp.value?.$el ?? null)
 const listRef = ref<HTMLElement | null>(null)
 const backButtonRef = ref<HTMLElement | null>(null)
 const showBackButton = ref(false)
@@ -19,19 +24,13 @@ const showBackButton = ref(false)
 let resultsTl: gsap.core.Timeline | null = null
 let backButtonTimer: number | null = null
 
-const sortedPlayers = computed(() => {
-  return [...lobby.players].sort((a, b) => {
-    const diff = (b.points ?? 0) - (a.points ?? 0)
-    if (diff !== 0) return diff
-    return a.name.localeCompare(b.name)
-  })
-})
+const sortedPlayers = computed(() => sortByPoints(lobby.players))
 const showSecondaryThrones = computed(() => sortedPlayers.value.length >= 3)
 const firstPlayer = computed(() => sortedPlayers.value[0] ?? null)
 const secondPlayer = computed(() => (showSecondaryThrones.value ? sortedPlayers.value[1] : null))
 const thirdPlayer = computed(() => (showSecondaryThrones.value ? sortedPlayers.value[2] : null))
 const remainingPlayers = computed(() => sortedPlayers.value.slice(showSecondaryThrones.value ? 3 : 1))
-const canReturnToLobby = computed(() => lobby.getCurrentPlayerIsHost())
+const canReturnToLobby = computed(() => lobby.isHost)
 
 function clearBackButtonTimer() {
   if (backButtonTimer !== null) {
@@ -133,47 +132,20 @@ onBeforeUnmount(() => {
 <template>
   <section class="relative min-h-screen flex items-center justify-center px-8">
     <div ref="resultsWrapRef" class="w-full max-w-6xl mx-auto bg-white border-4 border-b-8 rounded-2xl border-black p-8 text-black">
-      <h2 class="text-3xl font-black">Results</h2>
-      <p class="mt-2 text-lg">Eindstand van deze game.</p>
+      <h2 class="text-3xl font-black">{{ $t('results') }}</h2>
+      <p class="mt-2 text-lg">{{ $t('final_standings') }}</p>
 
       <div
         class="mt-8 grid gap-6 items-end"
         :class="showSecondaryThrones ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1'"
       >
-        <div
-          v-if="firstPlayer"
-          ref="throneFirstRef"
-          class="relative bg-yellow-200 border-4 border-b-8 border-black rounded-2xl px-6 py-6 shadow-[0_14px_24px_rgba(0,0,0,0.18)] md:order-2"
-        >
-          <div class="absolute -top-4 left-4 w-9 h-9 rounded-full bg-black text-white flex items-center justify-center text-lg font-black">1</div>
-          <div class="text-sm font-black uppercase text-yellow-900">Winner</div>
-          <div class="mt-2 text-2xl font-black">{{ firstPlayer.name }}</div>
-          <div class="mt-1 text-lg font-bold">{{ firstPlayer.points ?? 0 }} pts</div>
-        </div>
-
-        <div
-          v-if="secondPlayer"
-          ref="throneSecondRef"
-          class="relative bg-slate-200 border-4 border-b-8 border-black rounded-2xl px-6 py-6 shadow-[0_10px_20px_rgba(0,0,0,0.15)] md:order-1"
-        >
-          <div class="absolute -top-4 left-4 w-9 h-9 rounded-full bg-black text-white flex items-center justify-center text-lg font-black">2</div>
-          <div class="mt-2 text-xl font-black">{{ secondPlayer.name }}</div>
-          <div class="mt-1 text-lg font-bold">{{ secondPlayer.points ?? 0 }} pts</div>
-        </div>
-
-        <div
-          v-if="thirdPlayer"
-          ref="throneThirdRef"
-          class="relative bg-orange-200 border-4 border-b-8 border-black rounded-2xl px-6 py-6 shadow-[0_10px_20px_rgba(0,0,0,0.15)] md:order-3"
-        >
-          <div class="absolute -top-4 left-4 w-9 h-9 rounded-full bg-black text-white flex items-center justify-center text-lg font-black">3</div>
-          <div class="mt-2 text-xl font-black">{{ thirdPlayer.name }}</div>
-          <div class="mt-1 text-lg font-bold">{{ thirdPlayer.points ?? 0 }} pts</div>
-        </div>
+        <PodiumCard v-if="firstPlayer" ref="throneFirstCmp" :rank="1" :name="firstPlayer.name" :points="firstPlayer.points ?? 0" />
+        <PodiumCard v-if="secondPlayer" ref="throneSecondCmp" :rank="2" :name="secondPlayer.name" :points="secondPlayer.points ?? 0" />
+        <PodiumCard v-if="thirdPlayer" ref="throneThirdCmp" :rank="3" :name="thirdPlayer.name" :points="thirdPlayer.points ?? 0" />
       </div>
 
       <div class="mt-8">
-        <h3 class="text-xl font-black">Overige spelers</h3>
+        <h3 class="text-xl font-black">{{ $t('other_players') }}</h3>
         <ul ref="listRef" class="mt-4 space-y-2">
           <li
             v-for="player in remainingPlayers"
@@ -181,17 +153,17 @@ onBeforeUnmount(() => {
             class="flex items-center justify-between gap-4 rounded-xl border-2 border-b-4 border-black px-4 py-3"
           >
             <div class="text-xl font-black">{{ player.name }}</div>
-            <div class="text-lg font-bold">{{ player.points ?? 0 }} pts</div>
+            <div class="text-lg font-bold">{{ $t('points_short', { points: player.points ?? 0 }) }}</div>
           </li>
           <li v-if="!remainingPlayers.length" class="text-sm font-bold text-gray-600">
-            Geen extra spelers in de lijst.
+            {{ $t('no_other_players') }}
           </li>
         </ul>
       </div>
 
       <div v-show="showBackButton" ref="backButtonRef" class="mt-8 flex justify-center">
         <BaseButton size="lg" :disabled="!canReturnToLobby" @click="onReturnToLobby">
-          Terug naar lobby
+          {{ $t('back_to_lobby') }}
         </BaseButton>
       </div>
     </div>

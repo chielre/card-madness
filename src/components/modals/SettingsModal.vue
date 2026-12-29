@@ -9,6 +9,7 @@ import { useAudioStore } from '@/store/AudioStore'
 import { useLobbyStore } from '@/store/LobbyStore'
 import { useUiStore } from '@/store/UiStore'
 import { setLocaleCookie } from '@/utils/locale'
+import { clamp01 } from '@/utils/math'
 
 const modalRef = ref<InstanceType<typeof BaseModal> | null>(null)
 
@@ -16,8 +17,6 @@ const audio = useAudioStore()
 const lobby = useLobbyStore()
 const ui = useUiStore()
 const { locale, availableLocales } = useI18n()
-
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
 
 const localeLabels: Record<string, string> = {
   en: 'English',

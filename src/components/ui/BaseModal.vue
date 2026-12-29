@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import { ref, nextTick, onBeforeUnmount } from 'vue'
 import gsap from 'gsap'
-import { CustomEase } from 'gsap/CustomEase'
-
-gsap.registerPlugin(CustomEase)
-CustomEase.create('readyBounce', '0.16,1.45,0.34,1')
+import '@/utils/gsap'
 
 const props = withDefaults(defineProps<{
   closeOnOverlay?: boolean

@@ -1,11 +1,5 @@
 import type { WhiteCard } from './Cards.js'
 
-export interface PlayerProfile {
-    id: string
-    name: string
-    language: string
-}
-
 export interface RoomPlayer {
     id: string
     name: string
@@ -14,4 +8,8 @@ export interface RoomPlayer {
     white_cards: WhiteCard[]
     eligibleFromRound: number
     points: number
+    pointsLost: number
+    pointsLostThisRound: number
+    isBot?: boolean
+    deviceId?: string
 }

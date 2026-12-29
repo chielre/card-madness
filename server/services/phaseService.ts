@@ -1,48 +1,36 @@
 import { resetGameForLobby, setPhase } from './gameService.js'
-import { roundTimer } from '../utils/timers.js'
-import { emitPlayersUpdated } from '../io/emitters.js'
-import { clearSelectionLockTimers } from '../utils/selectionLockTimers.js'
+import { clearLobbyTimers, roundTimer } from '../utils/timers.js'
+import { emitHands, emitPlayersUpdated } from '../io/emitters.js'
+import { resetBotState } from './botService.js'
+import type { Games, Phase } from '../types/Room.js'
 
-const roundTimerService = roundTimer()
+type Ctx = { games: Games, io: any, lobbyId: string }
 
-export const transitionPhase = ({ games, io, lobbyId, to }) => {
+export const transitionPhase = ({ games, io, lobbyId, to }: Ctx & { to: Phase }) => {
     const res = setPhase({ games, lobbyId, to })
-    if (res.error) return res
+    if ('error' in res) return res
 
     io.to(lobbyId).emit('room:phase-changed', { phase: res.game.phase })
-
-    if (res.game.phase === 'board') {
-        const round = Number(res.game.currentRound) || 1
-
-        const roundTimerState = roundTimerService.schedule({
-            io,
-            lobbyId,
-            round,
-        })
-
-        if (roundTimerState) {
-            io.to(lobbyId).emit('board:round-timer', { round, ...roundTimerState })
-        }
-    } else {
-        roundTimerService.clear(lobbyId)
-    }
-
-    if (res.game.phase === 'lobby') {
-        clearSelectionLockTimers(lobbyId)
-        const resetRes = resetGameForLobby({ games, lobbyId })
-        if (resetRes && !('error' in resetRes) && resetRes.game) {
-            emitPlayersUpdated({ io, lobbyId, game: resetRes.game })
-            io.to(lobbyId).emit('packs:updated', { packs: resetRes.game.selectedPacks })
-            io.to(lobbyId).emit('board:round-updated', {
-                currentRound: null,
-                roundNumber: null,
-                gameRound: null,
-            })
-            resetRes.game.players?.forEach((player) => {
-                io.to(player.id).emit('room:player-cards-updated', { cards: player.white_cards ?? [] })
-            })
-        }
-    }
-
+    if (res.game.phase !== 'board') roundTimer.clear(lobbyId)
+    if (res.game.phase === 'lobby') enterLobby({ games, io, lobbyId })
     return res
+}
+
+export const abortGameToLobby = ({ games, io, lobbyId }: Ctx) => {
+    const game = games.get(lobbyId)
+    if (!game || game.phase === 'lobby') return
+    game.phase = 'lobby'
+    io.to(lobbyId).emit('room:phase-changed', { phase: 'lobby' })
+    enterLobby({ games, io, lobbyId })
+}
+
+const enterLobby = ({ games, io, lobbyId }: Ctx) => {
+    clearLobbyTimers(lobbyId)
+    resetBotState(lobbyId)
+    const res = resetGameForLobby({ games, lobbyId })
+    if ('error' in res) return
+    emitPlayersUpdated(io, res.game)
+    io.to(lobbyId).emit('packs:updated', { packs: res.game.selectedPacks })
+    io.to(lobbyId).emit('board:round-updated', { currentRound: null, roundNumber: null, gameRound: null })
+    emitHands(io, res.game)
 }

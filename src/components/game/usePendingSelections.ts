@@ -1,3 +1,4 @@
+import { cssAttr } from '@/utils/dom'
 import { nextTick, ref } from "vue"
 import type { Ref } from "vue"
 import gsap from "gsap"
@@ -6,7 +7,6 @@ type PendingConfig = {
   lobby: {
     currentRound?: { playerSelectedCards?: { playerId: string; locked?: boolean }[] } | null
   }
-  handRef: Ref<HTMLElement | null>
   playRef: Ref<HTMLElement | null>
   boardGridRef: Ref<HTMLElement | null>
   getCurrentPlayerId: () => string | null
@@ -23,22 +23,18 @@ export function usePendingSelections({
   lockBoostPulseMs,
 }: PendingConfig) {
   const pendingCardState = ref(new Map<string, { status: "pending" | "locked" }>())
-  const pendingCardTimers = new Map<string, ReturnType<typeof setTimeout>>()
+  const pendingCardTimers = new Map<string, number>()
   const pendingCardTotals = new Map<string, number>()
-  const pendingCountdownTimers = new Map<string, ReturnType<typeof setInterval>>()
+  const pendingCountdownTimers = new Map<string, number>()
   const pendingCountdownExpiresAt = new Map<string, number>()
   const pendingProgressTweens = new WeakMap<HTMLElement, gsap.core.Tween>()
+  const pulseTimers = new Map<number, HTMLElement>()
 
   function setPendingState(playerId: string, status: "pending" | "locked" | null) {
     const next = new Map(pendingCardState.value)
     if (!status) next.delete(playerId)
     else next.set(playerId, { status })
     pendingCardState.value = next
-  }
-
-  function isCardPending(playerId: string) {
-    const state = pendingCardState.value.get(playerId)
-    return state?.status === "pending"
   }
 
   function isCardLocked(playerId: string) {
@@ -55,7 +51,7 @@ export function usePendingSelections({
       return playRef.value ? [playRef.value] : []
     }
     const remote = boardGridRef.value?.querySelector(
-      `.card-set[data-set-player-id="${playerId}"]`
+      `.card-set[data-set-player-id="${cssAttr(playerId)}"]`
     ) as HTMLElement | null
     return remote ? [remote] : []
   }
@@ -111,14 +107,14 @@ export function usePendingSelections({
     pendingCountdownExpiresAt.set(playerId, expiresAt)
     updatePendingCountdown(playerId)
     const existing = pendingCountdownTimers.get(playerId)
-    if (existing) clearInterval(existing)
+    if (existing) window.clearInterval(existing)
     const timer = window.setInterval(() => updatePendingCountdown(playerId), 250)
     pendingCountdownTimers.set(playerId, timer)
   }
 
   function stopPendingCountdown(playerId: string) {
     const timer = pendingCountdownTimers.get(playerId)
-    if (timer) clearInterval(timer)
+    if (timer) window.clearInterval(timer)
     pendingCountdownTimers.delete(playerId)
     pendingCountdownExpiresAt.delete(playerId)
     getPendingSetEls(playerId).forEach((el) => removePendingTimerBadge(el))
@@ -165,9 +161,11 @@ export function usePendingSelections({
       el.classList.remove("card-lock-boost")
       void el.offsetWidth
       el.classList.add("card-lock-boost")
-      window.setTimeout(() => {
+      const timer = window.setTimeout(() => {
+        pulseTimers.delete(timer)
         el.classList.remove("card-lock-boost")
       }, lockBoostPulseMs)
+      pulseTimers.set(timer, el)
     })
   }
 
@@ -218,13 +216,13 @@ export function usePendingSelections({
     if (!playerId) return
     if (isCardLocked(playerId)) return
     const existing = pendingCardTimers.get(playerId)
-    if (existing) clearTimeout(existing)
+    if (existing) window.clearTimeout(existing)
 
     setPendingState(playerId, "pending")
     startPendingCountdown(playerId, durationMs)
     nextTick(() => applyPendingVisuals(playerId, durationMs))
 
-    const timeout = setTimeout(() => {
+    const timeout = window.setTimeout(() => {
       pendingCardTimers.delete(playerId)
       stopPendingCountdown(playerId)
       setPendingState(playerId, "locked")
@@ -237,7 +235,7 @@ export function usePendingSelections({
 
   function clearPendingSelection(playerId: string) {
     const timeout = pendingCardTimers.get(playerId)
-    if (timeout) clearTimeout(timeout)
+    if (timeout) window.clearTimeout(timeout)
     pendingCardTimers.delete(playerId)
     pendingCardTotals.delete(playerId)
     stopPendingCountdown(playerId)
@@ -246,18 +244,22 @@ export function usePendingSelections({
   }
 
   function resetPendingSelections() {
-    Array.from(pendingCardTimers.values()).forEach((timer) => clearTimeout(timer))
+    Array.from(pendingCardTimers.values()).forEach((timer) => window.clearTimeout(timer))
     pendingCardTimers.clear()
     pendingCardTotals.clear()
-    pendingCountdownTimers.forEach((timer) => clearInterval(timer))
+    pendingCountdownTimers.forEach((timer) => window.clearInterval(timer))
     pendingCountdownTimers.clear()
     pendingCountdownExpiresAt.clear()
+    pulseTimers.forEach((el, timer) => {
+      window.clearTimeout(timer)
+      el.classList.remove("card-lock-boost")
+    })
+    pulseTimers.clear()
     pendingCardState.value.forEach((_value, key) => clearPendingVisuals(key))
     pendingCardState.value = new Map()
   }
 
   return {
-    isCardPending,
     isCardLocked,
     startPendingSelection,
     refreshPendingSelection,

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, watch, nextTick } from 'vue'
+import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'
 import gsap from 'gsap'
 import { useLobbyStore } from '@/store/LobbyStore'
+import { devFlag } from '@/utils/env'
 
 import LobbyScreen from '@/components/screens/game/Lobby.vue'
 import IntroScreen from '@/components/screens/game/Intro.vue'
@@ -26,20 +27,16 @@ const ResultsScreenRef = ref<InstanceType<typeof ResultsScreen> | null>(null)
 
 let introAnimationTl: gsap.core.Timeline | null = null
 
-const shouldSkipIntro = computed(() => {
-    const stage = (import.meta as any).env?.STAGE
-    const skipIntro = (import.meta as any).env?.DEV_SKIP_INTRO
-    return stage === 'development' && String(skipIntro) === '1'
-})
+const shouldSkipIntro = computed(() => devFlag('DEV_SKIP_INTRO'))
 
 
 
 
 const introPhaseAnimation = async () => {
     await nextTick()
-    resetIntroPhaseAnimation()
 
 
+    introAnimationTl?.kill()
     introAnimationTl = gsap.timeline()
         .call(() => {
             LobbyScreenRef.value?.closeReadyModal()
@@ -53,10 +50,6 @@ const introPhaseAnimation = async () => {
             18)
 
 
-
-}
-
-const resetIntroPhaseAnimation = () => {
 
 }
 
@@ -99,6 +92,10 @@ watch(
     { flush: 'post' }
 )
 
+onBeforeUnmount(() => {
+    introAnimationTl?.kill()
+    introAnimationTl = null
+})
 </script>
 
 <template>

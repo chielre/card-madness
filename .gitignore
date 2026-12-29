@@ -27,3 +27,11 @@ packs/**
 *.njsproj
 *.sln
 *.sw?
+
+CLAUDE.md
+
+# local docs
+docs/
+
+# saved lobbies
+server/data/

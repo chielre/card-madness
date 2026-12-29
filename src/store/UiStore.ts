@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { watch } from 'vue'
 
+let settlePendingConfirm: ((result: boolean) => void) | null = null
+
 export const useUiStore = defineStore('ui', {
   state: () => ({
     isSettingsOpen: false,
@@ -45,16 +47,22 @@ export const useUiStore = defineStore('ui', {
       cancelText?: string
       destructive?: boolean
     }) {
+      settlePendingConfirm?.(false)
       const confirmId = this.confirmAction(payload)
       return new Promise<boolean>((resolve) => {
+        const settle = (result: boolean) => {
+          stop()
+          if (settlePendingConfirm === settle) settlePendingConfirm = null
+          resolve(result)
+        }
         const stop = watch(
           () => this.confirmResultId,
           (resultId) => {
             if (resultId !== confirmId) return
-            stop()
-            resolve(!!this.confirmResult)
+            settle(!!this.confirmResult)
           }
         )
+        settlePendingConfirm = settle
       })
     },
     resolveConfirm(result: boolean) {

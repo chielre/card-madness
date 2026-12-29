@@ -1,20 +1,14 @@
 import path from "node:path"
 import { spawn } from "node:child_process"
+import { envFlag } from "../utils/env.js"
+import { PROJECT_ROOT } from "../utils/paths.js"
 
 export async function updatePacksOnStart() {
-    const TRUTHY = new Set(["1", "true", "yes", "on"])
+    if (!envFlag("COMMUNITY_PACKS_UPDATE_ON_SERVER_START")) return
 
-    const enabled = TRUTHY.has(String(process.env.COMMUNITY_PACKS_UPDATE_ON_SERVER_START ?? "").toLowerCase())
-    if (!enabled) return
-
-    const projectRoot = path.resolve(process.cwd(), "..")
-    const scriptPath = path.join(projectRoot, "scripts", "install-packs.mjs")
-
+    const scriptPath = path.join(PROJECT_ROOT, "scripts", "install-packs.mjs")
     await new Promise<void>((resolve, reject) => {
-        const child = spawn(process.execPath, [scriptPath], {
-            stdio: "inherit",
-            cwd: projectRoot,
-        })
+        const child = spawn(process.execPath, [scriptPath], { stdio: "inherit", cwd: PROJECT_ROOT })
         child.on("error", reject)
         child.on("close", (code) => {
             if (code === 0) resolve()

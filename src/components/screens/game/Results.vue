@@ -1,19 +1,24 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import gsap from "gsap"
-import { CustomEase } from "gsap/CustomEase"
-import PersonIcon from "vue-material-design-icons/Account.vue"
+import "@/utils/gsap"
+import PlayerChip from "@/components/game/PlayerChip.vue"
 import ThumbUp from "vue-material-design-icons/ThumbUp.vue"
 import ThumbDown from "vue-material-design-icons/ThumbDown.vue"
 
-import { resolveBlackCard, resolveWhiteCards } from "@/utils/cards"
+import { resolveWhiteCards } from "@/utils/cards"
+import { useI18n } from "vue-i18n"
+import { serverNow } from "@/utils/serverClock"
 import { useLobbyStore } from "@/store/LobbyStore"
+import { getRoundPointDelta as getRoundPointDeltaFor } from "@/utils/scoring"
+import { makeRefSetter } from "@/utils/dom"
+import { sortByPoints } from "@/utils/players"
+import { useBlackCardTypewriter } from "@/composables/useBlackCardTypewriter"
 import { useAudioStore } from "@/store/AudioStore"
 import BaseButton from "@/components/ui/BaseButton.vue"
 
-gsap.registerPlugin(CustomEase)
-
 const lobby = useLobbyStore()
+const { t } = useI18n()
 const audioStore = useAudioStore()
 
 const czarResultPlayerRef = ref<HTMLElement | null>(null)
@@ -26,16 +31,8 @@ const transitionEl3 = ref<HTMLElement | null>(null)
 const transitionEl4 = ref<HTMLElement | null>(null)
 
 const transitionEls = computed(() => [transitionEl1.value, transitionEl2.value, transitionEl3.value, transitionEl4.value].filter(Boolean) as HTMLElement[])
-const blackCardHtml = computed(() => lobby.getCurrentBlackCardHtml() || "...")
-const blackCardEmptyHtml = computed(() => {
-  const blackCard = lobby.currentRound?.blackCard
-  if (!blackCard) return blackCardHtml.value || "..."
-  try {
-    return resolveBlackCard(blackCard).text
-  } catch {
-    return blackCardHtml.value || "..."
-  }
-})
+const blackCardHtml = computed(() => lobby.blackCardHtml || "...")
+const blackCardEmptyHtml = computed(() => lobby.blackCardTemplateHtml)
 const selectedEntry = computed(() => lobby.currentRound?.cardSelector?.selectedCard ?? null)
 const selectedCzarPlayerId = computed(() => selectedEntry.value?.playerId ?? null)
 const selectedCzarPlayer = computed(() => lobby.players.find((p) => p.id === selectedCzarPlayerId.value) ?? null)
@@ -51,7 +48,7 @@ const selectedCardsResolved = computed<string[]>(() => {
 const hasSelectedCards = computed(() => selectedCardsResolved.value.length > 0)
 
 const canStartNextRound = computed(() =>
-  lobby.phase === "czar-result" && lobby.getCurrentPlayerIsCzar()
+  lobby.phase === "czar-result" && lobby.isCurrentPlayerCzar
 )
 
 let blackCardContainerEl: HTMLElement | null = null
@@ -59,8 +56,9 @@ let blackCardFrontEl: HTMLElement | null = null
 let whiteCardEl: HTMLElement | null = null
 let whiteCardSetSize = 1
 let whiteCardBackEl: HTMLElement | null = null
+let czarResultTl: gsap.core.Timeline | null = null
 let czarResultOutroTl: gsap.core.Timeline | null = null
-let blackCardTypingFrame: number | null = null
+const blackCardTypewriter = useBlackCardTypewriter()
 let czarResultStarting = false
 
 const showCzarResultButton = ref(false)
@@ -72,15 +70,15 @@ const ratingVerdictRef = ref<HTMLElement | null>(null)
 const ratingVerdictFillRef = ref<HTMLElement | null>(null)
 const ratingVerdictVisible = ref(false)
 
-const isCzar = computed(() => lobby.getCurrentPlayerIsCzar())
+const isCzar = computed(() => lobby.isCurrentPlayerCzar)
 const ratingUp = computed(() => lobby.czarRating.up)
 const ratingDown = computed(() => lobby.czarRating.down)
-const hasRated = computed(() => lobby.hasCurrentPlayerRated())
+const hasRated = computed(() => lobby.hasRated)
 const ratingVerdictLabel = computed(() => {
   switch (lobby.czarRating.result) {
-    case "win": return "Grappig!"
-    case "lose": return "Niet grappig"
-    case "tie": return "Gelijkspel"
+    case "win": return t("rating_funny")
+    case "lose": return t("rating_not_funny")
+    case "tie": return t("rating_tie")
     default: return ""
   }
 })
@@ -115,9 +113,6 @@ const scoreAwardRefs = new Map<string, HTMLElement>()
 
 const roundPointsSnapshot = ref(new Map<string, number>())
 
-const POINTS_CZAR_PICKED = 5
-const POINTS_CZAR_SELECT = 1
-
 let scoreboardTl: gsap.core.Timeline | null = null
 let scoreboardReorderRunning = false
 
@@ -137,39 +132,12 @@ function cleanupCzarResultElements() {
   }
 }
 
-function setScoreRowRef(el: Element | null, id: string) {
-  if (!id) return
-  if (el) {
-    scoreRowRefs.set(id, el as HTMLElement)
-  } else {
-    scoreRowRefs.delete(id)
-  }
-}
-
-function setScoreValueRef(el: Element | null, id: string) {
-  if (!id) return
-  if (el) {
-    scoreValueRefs.set(id, el as HTMLElement)
-  } else {
-    scoreValueRefs.delete(id)
-  }
-}
-
-function setScoreAwardRef(el: Element | null, id: string) {
-  if (!id) return
-  if (el) {
-    scoreAwardRefs.set(id, el as HTMLElement)
-  } else {
-    scoreAwardRefs.delete(id)
-  }
-}
+const setScoreRowRef = makeRefSetter(scoreRowRefs)
+const setScoreValueRef = makeRefSetter(scoreValueRefs)
+const setScoreAwardRef = makeRefSetter(scoreAwardRefs)
 
 function sortEntriesByPoints(entries: ScoreboardEntry[], key: "oldPoints" | "newPoints") {
-  return [...entries].sort((a, b) => {
-    const diff = b[key] - a[key]
-    if (diff !== 0) return diff
-    return a.name.localeCompare(b.name)
-  })
+  return sortByPoints(entries, (entry) => entry[key])
 }
 
 function formatDelta(delta: number) {
@@ -177,19 +145,18 @@ function formatDelta(delta: number) {
 }
 
 function getRoundPointDelta(playerId: string) {
-  const winnerId = selectedEntry.value?.playerId ?? null
-  const czarId = lobby.getCurrentCzar()?.id ?? null
-  let delta = 0
-  if (winnerId && playerId === winnerId) delta += POINTS_CZAR_PICKED
-  if (czarId && playerId === czarId) {
-    delta += POINTS_CZAR_SELECT
-    if (lobby.czarRating.resolved) delta += lobby.czarRating.bonus
-  }
-  return delta
+  return getRoundPointDeltaFor(playerId, {
+    winnerId: selectedEntry.value?.playerId ?? null,
+    czarId: lobby.currentCzar?.id ?? null,
+    autoPicked: !!lobby.currentRound?.cardSelector?.autoPicked,
+    ratingResolved: !!lobby.czarRating.resolved,
+    ratingBonus: Number(lobby.czarRating.bonus) || 0,
+    points: lobby.points,
+  })
 }
 
 function buildScoreboardEntries() {
-  const czarId = lobby.getCurrentCzar()?.id ?? ""
+  const czarId = lobby.currentCzar?.id ?? ""
   const winnerId = selectedEntry.value?.playerId ?? null
   const fallbackSnapshot = new Map(lobby.players.map((player) => [player.id, Number(player.points) || 0]))
   const snapshot = roundPointsSnapshot.value.size ? roundPointsSnapshot.value : fallbackSnapshot
@@ -320,7 +287,7 @@ function startScoreboardAnimation() {
     scoreboardTl = gsap.timeline()
       .to(wrap, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power2.out" })
 
-    const czarId = lobby.getCurrentCzar()?.id ?? ""
+    const czarId = lobby.currentCzar?.id ?? ""
     const czarEntry = scoreboardEntries.value.find((entry) => entry.id === czarId)
     const otherEntries = scoreboardEntries.value.filter((entry) => entry.id !== czarId)
     const countOrder = czarEntry ? [czarEntry, ...otherEntries] : otherEntries
@@ -511,50 +478,15 @@ function setCardRect(el: HTMLElement | null, rect: DOMRect) {
   el.style.height = `${rect.height}px`
 }
 
-function getAnswerTextsFromHtml(html: string): string[] {
-  const tmp = document.createElement("div")
-  tmp.innerHTML = html
-  return Array.from(tmp.querySelectorAll(".card-answer")).map(
-    (el) => ((el as HTMLElement).innerText || el.textContent || "").trim()
-  )
-}
-
 function clearBlackCardTyping() {
-  if (blackCardTypingFrame !== null) {
-    cancelAnimationFrame(blackCardTypingFrame)
-    blackCardTypingFrame = null
-  }
+  blackCardTypewriter.cancel()
 }
 
 function typeBlackCardAnswer(answerHtml: string, durationMs: number) {
   clearBlackCardTyping()
   const wrap = setBlackCardHtml(blackCardEmptyHtml.value)
   if (!wrap) return
-  const placeholders = getAnswerTextsFromHtml(blackCardEmptyHtml.value)
-  const answerEls = Array.from(wrap.querySelectorAll<HTMLElement>(".card-answer"))
-  const texts = getAnswerTextsFromHtml(answerHtml)
-  if (!answerEls.length) return
-
-  const slots = answerEls.map((el, i) => {
-    const text = texts[i] || ""
-    el.textContent = placeholders[i] ?? ""
-    return { el, text }
-  })
-
-  const start = performance.now()
-  const step = (now: number) => {
-    const t = Math.min(1, (now - start) / durationMs)
-    slots.forEach(({ el, text }) => {
-      el.textContent = text.slice(0, Math.floor(text.length * t))
-    })
-    if (t < 1) {
-      blackCardTypingFrame = requestAnimationFrame(step)
-    } else {
-      blackCardTypingFrame = null
-    }
-  }
-
-  blackCardTypingFrame = requestAnimationFrame(step)
+  blackCardTypewriter.typeIn(wrap, blackCardEmptyHtml.value, answerHtml, durationMs)
 }
 
 function playCzarResultShine(target: HTMLElement | null) {
@@ -595,7 +527,14 @@ function playCzarResultShine(target: HTMLElement | null) {
   )
 }
 
+function killCzarResultTl() {
+  czarResultTl?.kill()
+  czarResultTl = null
+}
+
 function resetCzarResultAnimation() {
+  killCzarResultTl()
+  czarResultStarting = false
   czarResultOutroTl?.kill()
   czarResultOutroTl = null
   clearBlackCardTyping()
@@ -626,6 +565,7 @@ async function startCzarResultAnimation() {
 
   czarResultOutroTl?.kill()
   czarResultOutroTl = null
+  killCzarResultTl()
 
   cleanupCzarResultElements()
   const card = createBlackCard()
@@ -661,10 +601,10 @@ async function startCzarResultAnimation() {
     gsap.set(whiteCard, { transformPerspective: 1200, transformStyle: "preserve-3d" })
   }
 
-  CustomEase.create("readyBounce", "0.18,1.4,0.35,1")
   audioStore.playWrapCzarOnce()
 
   const tl = gsap.timeline()
+  czarResultTl = tl
   const scaleUp = Math.max(1.1, Math.min(1.45, Math.min(window.innerWidth / 950, window.innerHeight / 760)))
   const settleScale = Math.max(1.05, scaleUp - 0.2)
   const sharedRotate = -4
@@ -683,7 +623,7 @@ async function startCzarResultAnimation() {
     tl.fromTo(
       el,
       { scale: 0 },
-      { scale: 1.3, duration: 3, ease: "readyBounce" },
+      { scale: 1.3, duration: 3, ease: "cardBounce" },
       0 + [0, 0.3, 0.4, 0.5][idx]
     )
   })
@@ -722,13 +662,13 @@ async function startCzarResultAnimation() {
 
   tl.to(
     mergedCards,
-    { scale: settleScale, duration: 0.6, ease: "readyBounce" },
+    { scale: settleScale, duration: 0.6, ease: "cardBounce" },
     2
   )
   if (whiteCard) {
     tl.to(
       whiteCard,
-      { scale: settleScale, duration: 0.6, ease: "readyBounce" },
+      { scale: settleScale, duration: 0.6, ease: "cardBounce" },
       2
     )
   }
@@ -887,10 +827,10 @@ function startRatingCountdown() {
   const fill = ratingBarFillRef.value
   if (!fill) return
   const durationMs = lobby.czarRating.durationMs || 30000
-  const expiresAt = lobby.czarRating.expiresAt || (Date.now() + durationMs)
+  const expiresAt = lobby.czarRating.expiresAt || (serverNow() + durationMs)
 
   const step = () => {
-    const remaining = Math.max(0, expiresAt - Date.now())
+    const remaining = Math.max(0, expiresAt - serverNow())
     const pct = Math.max(0, Math.min(1, remaining / durationMs))
     fill.style.width = `${pct * 100}%`
     if (remaining > 0 && ratingUiVisible.value && !lobby.czarRating.resolved) {
@@ -961,12 +901,13 @@ function spawnRatingSticker(vote: "up" | "down") {
 }
 
 function castRatingVote(vote: "up" | "down") {
-  if (!lobby.canCurrentPlayerRate() || hasRated.value) return
+  if (!lobby.canRate || hasRated.value) return
   void lobby.submitCzarRatingVote(vote)
 }
 
 function startCzarResultOutroAnimation() {
   ratingVerdictVisible.value = false
+  killCzarResultTl()
   const original = blackCardContainerEl
   const outroTargets = original ? (whiteCardBackEl ? [original, whiteCardBackEl] : [original]) : null
 
@@ -1024,20 +965,6 @@ defineExpose({
 })
 
 watch(
-  () => lobby.phase,
-  (phase, prev) => {
-    if (phase === "czar-result") {
-      if (czarResultStarting || blackCardContainerEl) return
-      nextTick(() => startCzarResultAnimation())
-      return
-    }
-    if (prev === "czar-result") {
-      czarResultStarting = false
-    }
-  }
-)
-
-watch(
   () => lobby.czarRatingVotedTick,
   (tick) => {
     if (!tick) return
@@ -1058,6 +985,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  killCzarResultTl()
   czarResultOutroTl?.kill()
   czarResultOutroTl = null
   scoreboardTl?.kill()
@@ -1088,26 +1016,17 @@ onBeforeUnmount(() => {
 
       <div v-show="lobby.phase === 'czar-result'" ref="czarResultPlayerRef" class="fixed opacity-0 z-20 pointer-events-none">
         <div class="text-2xl flex items-center gap-3 font-bold text-white">
-          <template v-if="selectedCzarPlayer?.id === lobby.getCurrentPlayer()?.id">
+          <template v-if="selectedCzarPlayer?.id === lobby.currentPlayer?.id">
             <span>czar</span>
-            <div class="flex gap-2 bg-white border-3 text-lg border-purple-950 border-b-6 px-3 py-2 rounded-xl text-purple-950 font-black">
-              <PersonIcon />
-              {{ lobby.getCurrentCzar()?.name ?? "A player" }}
-            </div>
-            koos jou kaart!
+            <PlayerChip :name="lobby.currentCzar?.name ?? $t('a_player')" />
+            {{ $t('czar_picked_your_card') }}
           </template>
 
           <template v-else>
             <span>czar</span>
-            <div class="flex gap-2 bg-white border-3 text-lg border-purple-950 border-b-6 px-3 py-2 rounded-xl text-purple-950 font-black">
-              <PersonIcon />
-              {{ lobby.getCurrentCzar()?.name ?? "A player" }}
-            </div>
-            koos de kaart van
-            <div class="flex gap-2 bg-white border-3 text-lg border-purple-950 border-b-6 px-3 py-2 rounded-xl text-purple-950 font-black">
-              <PersonIcon />
-              {{ selectedCzarPlayer?.name ?? "A player" }}
-            </div>
+            <PlayerChip :name="lobby.currentCzar?.name ?? $t('a_player')" />
+            {{ $t('czar_picked_card_of') }}
+            <PlayerChip :name="selectedCzarPlayer?.name ?? $t('a_player')" />
           </template>
         </div>
       </div>
@@ -1119,7 +1038,7 @@ onBeforeUnmount(() => {
         :style="{ '--scoreboard-offset': `${scoreboardOffsetX}px` }"
       >
         <div class="bg-white/95 border-4 border-b-8 border-black rounded-2xl p-4 text-black shadow-[0_18px_30px_rgba(0,0,0,0.35)]">
-          <div class="text-lg font-black uppercase tracking-wide">Scoreboard</div>
+          <div class="text-lg font-black uppercase tracking-wide">{{ $t('scoreboard') }}</div>
           <ul class="mt-3 space-y-2">
             <li
               v-for="entry in scoreboardEntries"
@@ -1140,16 +1059,16 @@ onBeforeUnmount(() => {
               <div
                 :ref="(el) => setScoreValueRef(el, entry.id)"
                 class="text-xl font-black tabular-nums"
-                :title="entry.isCzar ? 'De czar krijgt altijd 1 punt voor het kiezen van een kaart.' : undefined"
+                :title="entry.isCzar ? $t('czar_point_hint') : undefined"
               >
-                {{ entry.displayPoints }} pts
+                {{ $t('points_short', { points: entry.displayPoints }) }}
               </div>
               <div
                 v-if="entry.pointsDelta !== 0"
                 :ref="(el) => setScoreAwardRef(el, entry.id)"
                 class="absolute -right-3 top-1/2 -translate-y-1/2 px-2 py-0.5 text-xs font-black uppercase border-2 border-b-4 border-black rounded-md opacity-0"
                 :class="entry.pointsDelta > 0 ? 'bg-black text-white' : 'bg-red-500 text-white'"
-                :title="entry.pointsLostThisRound > 0 ? 'Er is deze ronde een kaart gewisseld (−1 punt verrekend).' : undefined"
+                :title="entry.pointsLostThisRound > 0 ? $t('swapped_hint') : undefined"
               >
                 {{ formatDelta(entry.pointsDelta) }}
               </div>
@@ -1171,7 +1090,7 @@ onBeforeUnmount(() => {
 
       <div v-show="ratingUiVisible" class="fixed left-1/2 bottom-28 -translate-x-1/2 z-[85] flex flex-col items-center gap-3">
         <template v-if="!isCzar">
-          <div class="text-white font-black text-lg drop-shadow">Was de CZAR juist?</div>
+          <div class="text-white font-black text-lg drop-shadow">{{ $t('was_czar_right') }}</div>
           <div class="flex items-center gap-6">
             <button
               v-show="!hasRated || lobby.czarRating.myVote === 'up'"
@@ -1195,7 +1114,7 @@ onBeforeUnmount(() => {
         </template>
         <template v-else>
           <div class="flex items-center gap-4 bg-black/50 px-5 py-3 rounded-xl text-white font-black text-lg">
-            <span>Het publiek beoordeelt je keuze…</span>
+            <span>{{ $t('audience_rating') }}</span>
             <span class="flex items-center gap-2">
               <ThumbUp :size="20" /> {{ ratingUp }}
               <ThumbDown :size="20" /> {{ ratingDown }}
@@ -1209,7 +1128,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div v-show="canStartNextRound && showCzarResultButton" ref="czarNextRoundButton" class="fixed left-1/2 bottom-12 -translate-x-1/2 z-[80] pointer-events-auto">
-        <BaseButton size="lg" @click="onNextRoundClick">Volgende ronde</BaseButton>
+        <BaseButton size="lg" @click="onNextRoundClick">{{ $t('next_round') }}</BaseButton>
       </div>
 
     </section>

@@ -13,6 +13,7 @@ type PackMeta = {
     description?: string
     translations?: Record<string, PackTranslation>
     nsfw?: boolean
+    extension?: { base_pack?: string }
     language?: {
         fallback?: string
         supported_languages?: string[]
@@ -32,6 +33,7 @@ export type Pack = {
     description?: string
     translations?: Record<string, PackTranslation>
     nsfw?: boolean
+    extension?: { base_pack?: string }
     language?: {
         fallback?: string
         supported_languages?: string[]
@@ -149,18 +151,8 @@ function localizePack(pack: ResolvedPack): ResolvedPack {
     }
 }
 
-export function getPackById(id: string): ResolvedPack | null {
-    const pack = getResolvedBase().find(p => p.id === id)
-    return pack ? localizePack(pack) : null
-}
-
-export function getPackByName(name: string): ResolvedPack | null {
-    const needle = name.trim().toLowerCase()
-
-    const pack = getResolvedBase().find(p =>
-        p.name.trim().toLowerCase() === needle
-    )
-    return pack ? localizePack(pack) : null
+export function getBasePackById(id: string): ResolvedPack | null {
+    return getResolvedBase().find(p => p.id === id) ?? null
 }
 
 function buildBasePacks(): ResolvedPack[] {
@@ -184,6 +176,7 @@ function buildBasePacks(): ResolvedPack[] {
             description: meta.description ?? "",
             translations: meta.translations,
             nsfw: meta.nsfw ?? false,
+            extension: meta.extension,
             language: meta.language,
             gradient_from: meta.gradient_from ?? DEFAULT_GRADIENT_FROM,
             gradient_to: meta.gradient_to ?? DEFAULT_GRADIENT_TO,
@@ -203,5 +196,3 @@ function buildBasePacks(): ResolvedPack[] {
 export function resolvePacks(): ResolvedPack[] {
     return getResolvedBase().map(localizePack)
 }
-
-export default resolvePacks

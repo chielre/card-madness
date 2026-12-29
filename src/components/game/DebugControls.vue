@@ -2,15 +2,12 @@
 import { computed } from "vue"
 import { useLobbyStore } from "@/store/LobbyStore"
 import BaseButton from "@/components/ui/BaseButton.vue"
+import { devFlag, isDev } from "@/utils/env"
 
 const lobby = useLobbyStore()
 
-const stage = computed(() => (import.meta as any).env?.STAGE)
-const showDebugPhaseButtons = computed(() => {
-  const devButtons = (import.meta as any).env?.DEV_PHASE_BUTTONS
-  return stage.value === "development" && String(devButtons) === "1"
-})
-const showDevTools = computed(() => stage.value === "development")
+const showDebugPhaseButtons = computed(() => devFlag("DEV_PHASE_BUTTONS"))
+const showDevTools = computed(() => isDev)
 
 async function onDebugNextPhase() {
   if (!showDebugPhaseButtons.value) return

@@ -1,4 +1,5 @@
 import { selectionLockTimers } from '../state/store.js'
+import { safe } from './safe.js'
 
 const getLobbyTimers = (lobbyId) => {
     const existing = selectionLockTimers.get(lobbyId)
@@ -63,12 +64,10 @@ export const scheduleSelectionLockTimer = ({ lobbyId, playerId, delayMs = 10000,
 
     const lobbyTimers = getLobbyTimers(lobbyId)
     const expiresAt = Date.now() + ms
-    const timer = setTimeout(() => {
+    const timer = setTimeout(safe('selection-lock', () => {
         clearSelectionLockTimer({ lobbyId, playerId })
-        if (typeof onTimeout === 'function') {
-            onTimeout()
-        }
-    }, ms)
+        return onTimeout?.()
+    }), ms)
 
     lobbyTimers.set(playerId, { timer, durationMs: ms, expiresAt })
     return { durationMs: ms, expiresAt }

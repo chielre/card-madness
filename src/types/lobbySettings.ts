@@ -1,3 +1,5 @@
+import { clamp } from "@/utils/math"
+
 export const LOBBY_SETTINGS_LIMITS = {
   roundTimeMinMs: 40_000,
   roundTimeMaxMs: 120_000,
@@ -34,9 +36,6 @@ export const DEFAULT_LOBBY_SETTINGS: LobbySettings = {
   czarRatingTimeMs: 30_000,
   selectionLockTimeMs: 10_000,
 }
-
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value))
 
 const toNumber = (value: unknown, fallback: number) => {
   const n = Number(value)

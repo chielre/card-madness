@@ -1,318 +1,200 @@
-import {
-    createGame,
-    joinGame,
-    leaveGame,
-    givePlayerHand,
-    ensureLobbySettings,
-    updateLobbySettings,
-    cancelStartingPhase,
-} from '../services/gameService.js'
+import { banPlayer, createGame, isBanned, findPlayer, givePlayerHand, joinGame, updateLobbySettings } from '../services/gameService.js'
 import { transitionPhase } from '../services/phaseService.js'
-import { startCzarPhase, startRoundFlow, startNextTurn } from '../services/phaseFlowService.js'
-import { trackJoin, trackLeave } from '../services/socketRoomService.js'
+import {
+    returnToLobbyFromStarting,
+    schedulePhaseTimer,
+    startCzarPhase,
+    startNextTurn,
+    startRoundFlow,
+} from '../services/phaseFlowService.js'
+import { leaveOtherLobbies, removePlayerFromLobby } from '../services/lobbyService.js'
+import { trackJoin } from '../services/socketRoomService.js'
+import { isDevStage } from '../utils/env.js'
+import { selectionLockTimers } from '../state/store.js'
+import { buildLobbySnapshot, publicPlayer } from './emitters.js'
+import { INVALID, isId, isLobbyId, isOptionalDuration, isPhase, isPlainObject, parseName } from './validate.js'
+import { RATE_LIMITS } from '../config/limits.js'
+import { createKeyedBuckets } from '../utils/tokenBucket.js'
+import type { Room } from '../types/Room.js'
+import type { HandlerCtx } from './registerHandlers.js'
 
-import { phaseTimer, roundTimer } from '../utils/timers.js'
+const guesses = createKeyedBuckets(RATE_LIMITS.guess)
 
-import { PHASE_DEFAULT_DURATIONS } from '../config/phaseDurations.js'
-import { LOCK_BOOST_COOLDOWN_MS } from '../config/player.js'
-import { phaseTimers, roundTimers, selectionLockTimers } from '../state/store.js'
-import { emitPlayersUpdated } from './emitters.js'
+export const registerRoomHandlers = ({ io, socket, playerId, on, games, socketRooms }: HandlerCtx) => {
+    const memberLobby = (lobbyId: unknown) => {
+        if (!isLobbyId(lobbyId)) return null
+        const game = games.get(lobbyId)
+        return game && findPlayer(game, playerId) ? game : null
+    }
 
-const phaseTimerService = phaseTimer()
-const roundTimerService = roundTimer()
+    const lookupLobby = (lobbyId: string): Room | { error: string } => {
+        if (!guesses.take(socket.data.ip)) return { error: 'rate_limited' }
+        const game = games.get(lobbyId)
+        if (!game) return { error: 'not_found' }
+        guesses.refund(socket.data.ip)
+        return game
+    }
 
-export const registerRoomHandlers = ({ io, socket, games, socketRooms }) => {
-    socket.on('room:create', ({ hostName, language, settings }, cb) => {
-        const trimmedName = (hostName ?? '').toString().trim()
-        if (trimmedName.length > 25) return cb?.({ error: 'name_too_long' })
+    const enterRoom = (lobbyId: string) => {
+        socket.join(lobbyId)
+        trackJoin(socketRooms, playerId, lobbyId)
+    }
 
-        const game = createGame({
-            games,
-            hostId: socket.id,
-            hostName: hostName,
-            language: language,
-            settings,
-        })
-        const normalizedSettings = ensureLobbySettings(game)
+    on('room:create', ({ hostName, language, settings }, reply) => {
+        const parsed = parseName(hostName)
+        if ('error' in parsed) return reply(parsed)
 
-        socket.join(game.lobbyId)
-        trackJoin(socketRooms, socket.id, game.lobbyId)
+        leaveOtherLobbies({ io, games, socketRooms, playerId })
+        const res = createGame({ games, hostId: playerId, hostName: parsed.name, language, settings, deviceId: socket.data.deviceId })
+        if ('error' in res) return reply(res)
+        const { game } = res
 
-        cb?.({
+        enterRoom(game.lobbyId)
+        reply({
             lobbyId: game.lobbyId,
             phase: game.phase,
             host: game.host,
             selectedPacks: game.selectedPacks,
-            settings: normalizedSettings,
+            settings: game.settings,
         })
     })
 
-    socket.on('room:join', async ({ lobbyId, name, language }, cb) => {
-        const trimmedName = (name ?? '').toString().trim()
-        if (trimmedName.length > 25) return cb?.({ error: 'name_too_long' })
+    on('room:join', ({ lobbyId, name, language }, reply) => {
+        if (!isLobbyId(lobbyId)) return reply(INVALID)
+        const parsed = parseName(name)
+        if ('error' in parsed) return reply(parsed)
 
-        const existing = games.get(lobbyId)
-        if (!existing) return cb?.({ error: 'not_found' })
+        const existing = lookupLobby(lobbyId)
+        if ('error' in existing) return reply(existing)
+        if (findPlayer(existing, playerId)) return reply(buildLobbySnapshot(existing, playerId))
+        if (isBanned(existing, { id: playerId, deviceId: socket.data.deviceId })) return reply({ error: 'kicked' })
+        if (!existing.settings.keepLobbyOpen && existing.phase !== 'lobby') return reply({ error: 'lobby_closed' })
 
-        const lobbySettings = ensureLobbySettings(existing)
-        if (!lobbySettings.keepLobbyOpen && existing.phase !== 'lobby') {
-            return cb?.({ error: 'lobby_closed' })
-        }
-
-        const game = joinGame({
-            games,
-            lobbyId,
-            player: { id: socket.id, name, ready: false, language },
-        })
-        if (!game) return cb?.({ error: 'not_found' })
-        const normalizedSettings = ensureLobbySettings(game)
+        leaveOtherLobbies({ io, games, socketRooms, playerId, keepLobbyId: lobbyId })
+        const res = joinGame({ games, lobbyId, player: { id: playerId, name: parsed.name, language, deviceId: socket.data.deviceId } })
+        if ('error' in res) return reply(res)
+        const { game, player } = res
 
         if (!['lobby', 'starting'].includes(game.phase)) {
-            const dealRes = await givePlayerHand({ games, lobbyId, playerId: socket.id })
-            if (dealRes && 'player' in dealRes && dealRes.player) {
-                socket.emit("room:player-cards-updated", { cards: dealRes.player.white_cards ?? [] })
-            }
+            givePlayerHand({ games, lobbyId, playerId })
+            socket.emit('room:player-cards-updated', { cards: player.white_cards })
         }
 
-        socket.join(lobbyId)
-        trackJoin(socketRooms, socket.id, lobbyId)
+        enterRoom(lobbyId)
+        socket.to(lobbyId).emit('room:player-joined', publicPlayer(player))
+        reply(buildLobbySnapshot(game, playerId))
 
-        socket.to(lobbyId).emit('room:player-joined', { id: socket.id, name, ready: false, language, points: 0 })
-
-        const currentRoundNumber = Number(game.currentRound) || 0
-        const currentRound = currentRoundNumber ? game.rounds?.[currentRoundNumber] ?? null : null
-
-        const phaseTimerState = phaseTimers.get(lobbyId)
-        const roundTimerState = roundTimers.get(lobbyId)
-
-        cb?.({
-            lobbyId: lobbyId,
-            phase: game.phase,
-            host: game.host,
-            players: game.players,
-            selectedPacks: game.selectedPacks ?? [],
-            settings: normalizedSettings,
-            config: {
-                lockBoostCooldownMs: LOCK_BOOST_COOLDOWN_MS,
-            },
-            currentRound,
-            currentRoundNumber,
-            gameRound: Number(game.gameRound) || 0,
-            phaseTimerPhase: phaseTimerState?.phase ?? '',
-            phaseTimerDurationMs: phaseTimerState?.durationMs ?? 0,
-            phaseTimerExpiresAt: phaseTimerState?.expiresAt ?? 0,
-            roundTimerDurationMs: roundTimerState?.durationMs ?? 0,
-            roundTimerExpiresAt: roundTimerState?.expiresAt ?? 0,
-        })
-
-        const lockMap = selectionLockTimers.get(lobbyId)
-        if (lockMap && currentRound?.playerSelectedCards?.length) {
-            lockMap.forEach((info, playerId) => {
-                const hasEntry = currentRound.playerSelectedCards?.some((entry) => entry.playerId === playerId)
-                if (!hasEntry) return
-                socket.emit('board:player-card-selected', {
-                    playerId,
-                    selectionLockDurationMs: info?.durationMs ?? normalizedSettings.selectionLockTimeMs,
-                    selectionLockExpiresAt: info?.expiresAt ?? (Date.now() + normalizedSettings.selectionLockTimeMs),
-                    sync: true,
-                })
+        const round = game.rounds?.[game.currentRound]
+        selectionLockTimers.get(lobbyId)?.forEach((info, selectorId) => {
+            if (!round?.playerSelectedCards?.some((entry) => entry.playerId === selectorId)) return
+            socket.emit('board:player-card-selected', {
+                playerId: selectorId,
+                selectionLockDurationMs: info.durationMs,
+                selectionLockExpiresAt: info.expiresAt,
+                sync: true,
             })
-        }
-    })
-
-    socket.on('room:leave', ({ lobbyId }, cb) => {
-        const res = leaveGame({ games, lobbyId, socketId: socket.id })
-        if (!res) return cb?.({ error: 'not_found' })
-
-        socket.leave(lobbyId)
-        trackLeave(socketRooms, socket.id, lobbyId)
-
-        socket.to(lobbyId).emit('room:player-left', { id: socket.id, players: res.game?.players ?? [] })
-        if (res.hostChangedTo) io.to(lobbyId).emit('room:host-changed', { hostId: res.hostChangedTo })
-
-        if (res.deleted) {
-            phaseTimerService.clear(lobbyId)
-            roundTimerService.clear(lobbyId)
-        }
-
-        cb?.({ ok: true })
-    })
-
-    socket.on('room:kick', ({ lobbyId, playerId }, cb) => {
-        const game = games.get(lobbyId)
-        if (!game) return cb?.({ error: 'not_found' })
-        if (game.host !== socket.id) return cb?.({ error: 'not_host' })
-        if (!playerId || playerId === game.host) return cb?.({ error: 'invalid_player' })
-
-        const res = leaveGame({ games, lobbyId, socketId: playerId })
-        if (!res) return cb?.({ error: 'not_found' })
-
-        const playerSocket = io.sockets.sockets.get(playerId)
-        if (playerSocket) {
-            playerSocket.leave(lobbyId)
-            trackLeave(socketRooms, playerId, lobbyId)
-            playerSocket.emit('room:kicked', { lobbyId })
-        }
-
-        socket.to(lobbyId).emit('room:player-left', { id: playerId, players: res.game?.players ?? [] })
-        emitPlayersUpdated({ io, lobbyId, game: res.game })
-
-        if (res.hostChangedTo) io.to(lobbyId).emit('room:host-changed', { hostId: res.hostChangedTo })
-
-        if (res.deleted) {
-            phaseTimerService.clear(lobbyId)
-            roundTimerService.clear(lobbyId)
-        }
-
-        cb?.({ ok: true })
-    })
-
-    socket.on('room:state', ({ lobbyId }, cb) => {
-        const game = games.get(lobbyId)
-        if (!game) return cb?.({ error: 'not_found' })
-        const normalizedSettings = ensureLobbySettings(game)
-
-        const currentRoundNumber = Number(game.currentRound) || 0
-        const currentRound = currentRoundNumber ? game.rounds?.[currentRoundNumber] ?? null : null
-
-        const phaseTimerState = phaseTimers.get(lobbyId)
-        const roundTimerState = roundTimers.get(lobbyId)
-
-        cb?.({
-            lobbyId: lobbyId,
-            phase: game.phase,
-            host: game.host,
-            players: game.players,
-            selectedPacks: game.selectedPacks ?? [],
-            settings: normalizedSettings,
-            config: {
-                lockBoostCooldownMs: LOCK_BOOST_COOLDOWN_MS,
-            },
-            currentRound,
-            currentRoundNumber,
-            gameRound: Number(game.gameRound) || 0,
-            phaseTimerPhase: phaseTimerState?.phase ?? '',
-            phaseTimerDurationMs: phaseTimerState?.durationMs ?? 0,
-            phaseTimerExpiresAt: phaseTimerState?.expiresAt ?? 0,
-            roundTimerDurationMs: roundTimerState?.durationMs ?? 0,
-            roundTimerExpiresAt: roundTimerState?.expiresAt ?? 0,
         })
     })
 
-    socket.on('room:settings-update', ({ lobbyId, settings }, cb) => {
-        if (!lobbyId || !settings || typeof settings !== 'object') {
-            return cb?.({ error: 'invalid_payload' })
-        }
+    on('room:exists', ({ lobbyId }, reply) => {
+        if (!isLobbyId(lobbyId)) return reply(INVALID)
+        const game = lookupLobby(lobbyId)
+        if ('error' in game) return reply(game)
+        reply({
+            ok: true,
+            phase: game.phase,
+            keepLobbyOpen: game.settings.keepLobbyOpen,
+            joinable: game.settings.keepLobbyOpen || game.phase === 'lobby',
+            playerCount: game.players.length,
+        })
+    })
 
+    on('room:state', ({ lobbyId }, reply) => {
+        if (!isLobbyId(lobbyId)) return reply(INVALID)
+        const game = memberLobby(lobbyId)
+        if (!game) return reply({ error: 'not_found' })
+        reply(buildLobbySnapshot(game, playerId))
+    })
+
+    on('room:leave', ({ lobbyId }, reply) => {
+        if (!isLobbyId(lobbyId)) return reply(INVALID)
+        if (!memberLobby(lobbyId)) return reply({ error: 'not_found' })
+        removePlayerFromLobby({ io, games, socketRooms, lobbyId, playerId })
+        reply({ ok: true })
+    })
+
+    on('room:kick', ({ lobbyId, playerId: targetId }, reply) => {
+        if (!isLobbyId(lobbyId) || !isId(targetId)) return reply(INVALID)
         const game = games.get(lobbyId)
-        if (!game) return cb?.({ error: 'not_found' })
-        if (game.host !== socket.id) return cb?.({ error: 'not_host' })
-        if (game.phase !== 'lobby') return cb?.({ error: 'invalid_phase' })
+        if (!game) return reply({ error: 'not_found' })
+        if (game.host !== playerId) return reply({ error: 'not_host' })
+        if (targetId === game.host || !findPlayer(game, targetId)) return reply({ error: 'invalid_player' })
+
+        banPlayer(game, targetId)
+        removePlayerFromLobby({ io, games, socketRooms, lobbyId, playerId: targetId })
+        io.to(targetId).emit('room:kicked', { lobbyId })
+        reply({ ok: true })
+    })
+
+    on('room:settings-update', ({ lobbyId, settings }, reply) => {
+        if (!isLobbyId(lobbyId) || !isPlainObject(settings)) return reply(INVALID)
+        const game = games.get(lobbyId)
+        if (!game) return reply({ error: 'not_found' })
+        if (game.host !== playerId) return reply({ error: 'not_host' })
+        if (game.phase !== 'lobby') return reply({ error: 'invalid_phase' })
 
         const res = updateLobbySettings({ games, lobbyId, settings })
-        if (res?.error) return cb?.(res)
-
-        io.to(lobbyId).emit('room:settings-updated', {
-            settings: res.settings,
-        })
-
-        cb?.({
-            ok: true,
-            settings: res.settings,
-        })
+        if ('error' in res) return reply(res)
+        io.to(lobbyId).emit('room:settings-updated', { settings: res.settings })
+        reply({ ok: true, settings: res.settings })
     })
 
-    socket.on('room:phase-set', ({ lobbyId, phase, durationMs, nextPhase }, cb) => {
+    on('room:phase-set', ({ lobbyId, phase, durationMs, nextPhase }, reply) => {
+        if (!isLobbyId(lobbyId) || !isPhase(phase) || !isOptionalDuration(durationMs)) return reply(INVALID)
+        if (nextPhase !== undefined && nextPhase !== null && !isPhase(nextPhase)) return reply(INVALID)
         const game = games.get(lobbyId)
-        if (!game) return cb?.({ error: 'not_found' })
-        if (game.host !== socket.id) return cb?.({ error: 'not_host' })
-        const normalizedSettings = ensureLobbySettings(game)
+        if (!game) return reply({ error: 'not_found' })
+        if (game.host !== playerId) return reply({ error: 'not_host' })
 
-        phaseTimerService.clear(lobbyId)
-        roundTimerService.clear(lobbyId)
+        const ctx = { io, games, lobbyId, durationMs: durationMs ?? undefined }
+        const res = phase === 'board' || phase === 'czar'
+            ? (phase === 'board' ? devJumpToBoard(ctx) : devJumpToCzar(ctx))
+            : setPhaseWithTimer({ ...ctx, phase, nextPhase })
+        if (res && 'error' in res) return reply(res)
+        reply(buildLobbySnapshot(game, playerId))
+    })
 
-        if (phase === 'starting' && (game.players?.length ?? 0) < 2) {
-            return cb?.({ error: 'not_enough_players' })
-        }
+    const devJumpToBoard = ({ io, games, lobbyId, durationMs }) => {
+        if (!isDevStage()) return { error: 'not_allowed' }
+        const game = games.get(lobbyId)
+        if (game.phase === 'czar-result' || game.phase === 'intro') return startNextTurn({ io, games, lobbyId, durationMs })
+        if (game.phase !== 'board') return { error: 'invalid_transition', from: game.phase, to: 'board' }
+        const czarId = game.rounds?.[game.currentRound]?.cardSelector?.player ?? null
+        return startRoundFlow({ io, games, lobbyId, round: game.currentRound, czarId, durationMs })
+    }
 
-        if (phase === 'board') {
-            const currentRound = Number(game.currentRound) || 0
-            // From czar-result (or a not-yet-started game) advance to the next turn;
-            // otherwise re-run the current turn (resync) keeping the same czar.
-            let res
-            if (game.phase === 'czar-result' || currentRound === 0) {
-                res = startNextTurn({ io, games, lobbyId, durationMs })
-            } else {
-                const czarId = game.rounds?.[currentRound]?.cardSelector?.player ?? null
-                res = startRoundFlow({ io, games, lobbyId, round: currentRound, czarId, durationMs })
-            }
-            if (res && 'error' in res) return cb?.(res)
-            const updated = games.get(lobbyId)
-            return cb?.({
-                lobbyId: lobbyId,
-                phase: updated?.phase ?? game.phase,
-                host: updated?.host ?? game.host,
-                players: updated?.players ?? game.players,
-                selectedPacks: updated?.selectedPacks ?? game.selectedPacks ?? [],
-                settings: ensureLobbySettings(updated ?? game),
-                config: { lockBoostCooldownMs: LOCK_BOOST_COOLDOWN_MS },
-            })
-        }
+    const devJumpToCzar = ({ io, games, lobbyId, durationMs }) => {
+        if (!isDevStage()) return { error: 'not_allowed' }
+        const game = games.get(lobbyId)
+        if (game.phase !== 'board' && game.phase !== 'czar') return { error: 'invalid_transition', from: game.phase, to: 'czar' }
+        startCzarPhase({ io, games, lobbyId, durationMs })
+        return null
+    }
 
-        if (phase === 'czar') {
-            startCzarPhase({ io, games, lobbyId, round: game.currentRound, durationMs })
-            const updated = games.get(lobbyId)
-            return cb?.({
-                lobbyId: lobbyId,
-                phase: updated?.phase ?? game.phase,
-                host: updated?.host ?? game.host,
-                players: updated?.players ?? game.players,
-                selectedPacks: updated?.selectedPacks ?? game.selectedPacks ?? [],
-                settings: ensureLobbySettings(updated ?? game),
-                config: { lockBoostCooldownMs: LOCK_BOOST_COOLDOWN_MS },
-            })
-        }
-
+    const setPhaseWithTimer = ({ io, games, lobbyId, phase, durationMs, nextPhase }) => {
         const res = transitionPhase({ games, io, lobbyId, to: phase })
-        if (res.error) return cb?.(res)
+        if ('error' in res) return res
 
-        const isStartingPhase = res.game.phase === 'starting'
-        const timer = phaseTimerService.schedule({
+        schedulePhaseTimer({
             io,
             lobbyId,
-            phase: res.game.phase,
+            phase,
             durationMs,
-            defaultDurations: PHASE_DEFAULT_DURATIONS,
             onTimeout: () => {
-                // Ready countdown elapsed without everyone readying up. (When all
-                // players ready, handleStartIntroFlow clears this timer first, so
-                // reaching here means we still have stragglers.) Reset back to the
-                // lobby and clear ready flags so the round can be re-attempted.
-                if (isStartingPhase) {
-                    const cancelRes = cancelStartingPhase({ games, lobbyId })
-                    if (cancelRes && !('error' in cancelRes) && cancelRes.game) {
-                        io.to(lobbyId).emit('room:phase-changed', { phase: cancelRes.game.phase })
-                        emitPlayersUpdated({ io, lobbyId, game: cancelRes.game })
-                    }
-                    return
-                }
-                if (!nextPhase) return
-                transitionPhase({ games, io, lobbyId, to: nextPhase })
+                if (phase === 'starting') return returnToLobbyFromStarting({ io, games, lobbyId })
+                if (nextPhase) transitionPhase({ games, io, lobbyId, to: nextPhase })
             },
         })
-
-        if (timer) {
-            io.to(lobbyId).emit('room:phase-timer', { phase: res.game.phase, ...timer })
-        }
-
-        cb?.({
-            lobbyId: lobbyId,
-            phase: game.phase,
-            host: game.host,
-            players: game.players,
-            selectedPacks: game.selectedPacks ?? [],
-            settings: normalizedSettings,
-            config: { lockBoostCooldownMs: LOCK_BOOST_COOLDOWN_MS },
-        })
-    })
+        return res
+    }
 }

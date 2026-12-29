@@ -1,8 +1,12 @@
+<script setup lang="ts">
+import AppLogo from "@/components/layout/AppLogo.vue"
+</script>
+
 <template>
     <div class="flex-1 min-h-screen overflow-hidden">
         <div class="page-main min-h-screen flex justify-center items-center">
             <div>
-                <img class="logo m-auto" width="300" src="../../../assets/images/logo.png" alt="">
+                <AppLogo class="logo m-auto" />
             </div>
         </div>
     </div>

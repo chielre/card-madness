@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import { inject, onMounted, computed } from "vue";
+import { TABS_KEY } from "./tabs";
 
 const props = defineProps<{
     name: string;
     label: string;
 }>();
 
-const tabs = inject<any>("tabs");
+const tabs = inject(TABS_KEY);
 
 onMounted(() => {
-    tabs.registerTab({ name: props.name, label: props.label });
+    tabs?.registerTab({ name: props.name, label: props.label });
 });
 
-const isActive = computed(() => tabs.active.value === props.name);
+const isActive = computed(() => tabs?.active.value === props.name);
 </script>
 
 <template>

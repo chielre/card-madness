@@ -1,276 +1,311 @@
 import { transitionPhase } from './phaseService.js'
 import {
-  autoSelectCzarCard,
-  autoSelectMissingPlayerCards,
-  ensureLobbySettings,
-  finalizeRound,
-  planNextTurn,
-  prepareGame,
-  setRound,
+    areAllNonSelectorPlayersSelected,
+    autoPickCzarCard,
+    autoSelectMissingPlayerCards,
+    cancelStartingPhase,
+    finalizeRound,
+    findPlayer,
+    getCurrentRound,
+    getCzarId,
+    isEveryoneReady,
+    lockPlayerSelection,
+    pickCzarCard,
+    planNextTurn,
+    prepareGame,
+    selectPlayerCard,
+    setRound,
 } from './gameService.js'
-
+import { resolveCzarRatingAndBroadcast, startCzarRatingFlow } from './czarRatingService.js'
 import { phaseTimer, roundTimer } from '../utils/timers.js'
 import {
-  clearSelectionLockTimers,
-  getSelectionLockDelayMs,
-  hasActiveSelectionLocks,
+    clearSelectionLockTimer,
+    clearSelectionLockTimers,
+    getSelectionLockDelayMs,
+    getSelectionLockInfo,
+    hasActiveSelectionLocks,
+    scheduleSelectionLockTimer,
 } from '../utils/selectionLockTimers.js'
-
+import { shuffle } from '../utils/random.js'
+import { safe } from '../utils/safe.js'
+import { isDevStage, envFlag } from '../utils/env.js'
 import { PHASE_DEFAULT_DURATIONS } from '../config/phaseDurations.js'
-import { emitPlayersUpdated } from '../io/emitters.js'
+import { OTHER_LOCK_BOOST_MS, SELF_LOCK_BOOST_MS } from '../config/player.js'
+import { emitHands, emitPlayersUpdated, emitRoundUpdated, publicRound } from '../io/emitters.js'
+import type { Games, Phase } from '../types/Room.js'
+import type { BaseCard } from '../types/Cards.js'
 
-const phaseTimerService = phaseTimer()
-const roundTimerService = roundTimer()
+type Ctx = { io: any, games: Games, lobbyId: string }
 
-const shouldSkipIntro = () =>
-  process.env.STAGE === 'development' && String(process.env.DEV_SKIP_INTRO) === '1'
+const shouldSkipIntro = () => isDevStage() && envFlag('DEV_SKIP_INTRO')
 
-/**
- * Handles the "Start of the game".
- */
-export const handleStartIntroFlow = async ({ io, socket, games, lobbyId, game }) => {
-  const everyoneReady = game.players.length > 0 && game.players.every((p) => p.ready)
-  const hasMinimumPlayers = (game.players?.length ?? 0) >= 2
-  if (!hasMinimumPlayers) return
-  if (!everyoneReady) return
-
-  phaseTimerService.clear(lobbyId)
-
-  if (game.phase === 'starting') {
-    const prepRes = await prepareGame({ games, lobbyId })
-    if (prepRes && 'error' in prepRes) return
-
-    const preparedGame = games.get(lobbyId)
-    emitPlayerCardsUpdated(io, preparedGame)
-
-    const phaseRes = transitionPhase({ games, io, lobbyId, to: 'intro' })
-    if (phaseRes.error) return
-
-    // Debug: jump straight into the first turn
-    if (shouldSkipIntro()) {
-      startNextTurn({ io, games, lobbyId })
-      return
-    }
-
-    const phaseTimerState = phaseTimerService.schedule({
-      io,
-      lobbyId,
-      phase: phaseRes.game.phase,
-      defaultDurations: PHASE_DEFAULT_DURATIONS,
-      onTimeout: () => handleGameFlow({ io, socket, games, lobbyId, game: games.get(lobbyId) }),
-    })
-
-    if (phaseTimerState) {
-      io.to(lobbyId).emit('room:phase-timer', { phase: phaseRes.game.phase, ...phaseTimerState })
-    }
-
-    return
-  }
-
-  const phaseTimerState = phaseTimerService.schedule({
-    io,
-    lobbyId,
-    phase: game.phase,
-    defaultDurations: PHASE_DEFAULT_DURATIONS,
-  })
-
-  if (phaseTimerState) {
-    io.to(lobbyId).emit('room:phase-timer', { phase: game.phase, ...phaseTimerState })
-  }
-}
-
-export const handleGameFlow = ({ io, socket, games, lobbyId, game }) => {
-  if (!game) return
-  if (game.phase !== 'intro') return
-
-  startNextTurn({ io, games, lobbyId })
-}
-
-/**
- * Advances the game engine to the next turn: picks the next czar from the
- * current game round's queue, or ends the game when all game rounds are done.
- */
-export const startNextTurn = ({ io, games, lobbyId, durationMs = 0 }) => {
-  const plan = planNextTurn({ games, lobbyId })
-  if (plan?.error) return plan
-
-  if (plan.done) {
-    phaseTimerService.clear(lobbyId)
-    return startResultsPhase({ io, games, lobbyId })
-  }
-
-  const game = games.get(lobbyId)
-  if (game && game.phase !== 'board') {
-    transitionPhase({ games, io, lobbyId, to: 'board' })
-  }
-
-  const res = startRoundFlow({ io, games, lobbyId, round: plan.turn, czarId: plan.czarId, durationMs })
-  // If a turn cannot be started (e.g. no unique black cards left), end gracefully.
-  if (res && 'error' in res) {
-    phaseTimerService.clear(lobbyId)
-    return startResultsPhase({ io, games, lobbyId })
-  }
-  return res
-}
-
-export const startResultsPhase = ({ io, games, lobbyId }) => {
-  const res = transitionPhase({ games, io, lobbyId, to: 'results' })
-  const updatedGame = games.get(lobbyId)
-  if (updatedGame) {
-    emitPlayersUpdated({ io, lobbyId, game: updatedGame })
-  }
-  return res
-}
-
-export const startRoundFlow = ({ io, games, lobbyId, round, czarId = null, durationMs = 0 }) => {
-  clearSelectionLockTimers(lobbyId)
-
-  const game = games.get(lobbyId)
-  if (!game) return { error: 'not_found' }
-  const settings = ensureLobbySettings(game)
-  const resolvedRoundDurationMs = Number(durationMs) > 0
-    ? Number(durationMs)
-    : settings.roundTimeMs
-
-  const setRoundRes = setRound({ games, lobbyId, to: round, czarId })
-  if (setRoundRes?.error) return setRoundRes
-
-  const updatedGame = games.get(lobbyId)
-  const updatedRound = updatedGame?.rounds?.[updatedGame?.currentRound]
-  io.to(lobbyId).emit('board:round-updated', {
-    currentRound: updatedRound,
-    roundNumber: updatedGame?.currentRound ?? null,
-    gameRound: updatedGame?.gameRound ?? null,
-  })
-
-  const freshGame = games.get(lobbyId)
-  const startedRound = freshGame?.rounds?.[freshGame?.currentRound]
-
-  // ✅ client update: round timer state sync (return + emit)
-  const roundTimerState = roundTimerService.schedule({
-    io,
-    lobbyId,
-    round: freshGame.currentRound,
-    durationMs: resolvedRoundDurationMs,
-    onTimeout: () => {
-      const waitForSelectionLocks = () => {
-        const gameNow = games.get(lobbyId)
-        if (!gameNow) return
-        if (gameNow.phase !== 'board') return
-
-        if (hasActiveSelectionLocks(lobbyId)) {
-          const delayMs = Math.max(50, getSelectionLockDelayMs(lobbyId))
-          setTimeout(waitForSelectionLocks, delayMs)
-          return
-        }
-
-        startCzarPhase({ io, games, lobbyId, round })
-      }
-
-      waitForSelectionLocks()
-    },
-  })
-
-  if (roundTimerState) {
-    io.to(lobbyId).emit('board:round-timer', {
-      round: freshGame.currentRound,
-      ...roundTimerState,
-    })
-  }
-
-  io.to(lobbyId).emit('board:round-started', {
-    currentRound: startedRound,
-    roundNumber: freshGame.currentRound,
-    gameRound: freshGame.gameRound ?? null,
-    durationMs: roundTimerState?.durationMs ?? resolvedRoundDurationMs,
-    expiresAt: roundTimerState?.expiresAt ?? (Date.now() + resolvedRoundDurationMs),
-  })
-
-  emitPlayersUpdated({ io, lobbyId, game: freshGame })
-  return { game: freshGame, round: startedRound }
-}
-
-export const startCzarPhase = ({
-  io,
-  games,
-  lobbyId,
-  round,
-  durationMs,
-}: {
-  io: any
-  games: any
-  lobbyId: any
-  round: any
-  durationMs?: number
+export const schedulePhaseTimer = ({ io, lobbyId, phase, durationMs, onTimeout }: {
+    io: any, lobbyId: string, phase: string, durationMs?: number, onTimeout?: () => unknown
 }) => {
-  const game = games.get(lobbyId)
-  if (!game) return
-  const settings = ensureLobbySettings(game)
-  const resolvedCzarDurationMs = Number(durationMs) > 0
-    ? Number(durationMs)
-    : settings.czarPickTimeMs
-
-  clearSelectionLockTimers(lobbyId)
-
-  if (game.phase !== 'czar') {
-    transitionPhase({ games, io, lobbyId, to: 'czar' })
-  }
-
-  autoSelectMissingPlayerCards({ games, lobbyId })
-
-  const afterAutoGame = games.get(lobbyId)
-  if (!afterAutoGame) return
-
-  const roundState = afterAutoGame.rounds?.[afterAutoGame.currentRound]
-  if (!roundState) return
-
-  // shuffle selected cards
-  const cards = [...(roundState.playerSelectedCards ?? [])]
-  for (let i = cards.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1))
-    const tmp = cards[i]
-    cards[i] = cards[j]
-    cards[j] = tmp
-  }
-  roundState.playerSelectedCards = cards
-  afterAutoGame.rounds[afterAutoGame.currentRound] = roundState
-  games.set(lobbyId, afterAutoGame)
-
-  io.to(lobbyId).emit('board:round-updated', {
-    currentRound: roundState,
-    roundNumber: afterAutoGame.currentRound,
-    gameRound: afterAutoGame.gameRound ?? null,
-  })
-
-  const phaseTimerState = phaseTimerService.schedule({
-    io,
-    lobbyId,
-    phase: 'czar',
-    durationMs: resolvedCzarDurationMs,
-    defaultDurations: PHASE_DEFAULT_DURATIONS,
-    onTimeout: async () => {
-      const autoPick = autoSelectCzarCard({ games, lobbyId })
-      if (!autoPick?.error && autoPick?.round) {
-        io.to(lobbyId).emit('board:round-updated', { currentRound: autoPick.round })
-      }
-
-      const finalizeRes = await finalizeRound({ games, lobbyId })
-      if (!finalizeRes?.error && finalizeRes?.game) {
-        emitPlayerCardsUpdated(io, finalizeRes.game)
-      }
-
-      transitionPhase({ games, io, lobbyId, to: 'czar-result' })
-    },
-  })
-
-  if (phaseTimerState) {
-    io.to(lobbyId).emit('room:phase-timer', { phase: 'czar', ...phaseTimerState })
-  }
+    const timer = phaseTimer.schedule({
+        io,
+        lobbyId,
+        label: phase,
+        durationMs: durationMs ?? PHASE_DEFAULT_DURATIONS[phase],
+        onTimeout,
+    })
+    if (timer) io.to(lobbyId).emit('room:phase-timer', { phase, ...timer })
+    else phaseTimer.clear(lobbyId)
+    return timer
 }
 
-const emitPlayerCardsUpdated = (io, game) => {
-  if (!game?.players?.length) return
-  game.players.forEach((player) => {
-    io.to(player.id).emit('room:player-cards-updated', { cards: player.white_cards ?? [] })
-  })
+export const returnToLobbyFromStarting = ({ io, games, lobbyId, error }: Ctx & { error?: string }) => {
+    phaseTimer.clear(lobbyId)
+    const res = cancelStartingPhase({ games, lobbyId })
+    if ('error' in res) return
+    io.to(lobbyId).emit('room:phase-changed', { phase: res.game.phase })
+    emitPlayersUpdated(io, res.game)
+    if (error) io.to(lobbyId).emit('room:start-failed', { error })
+}
+
+export const handleStartIntroFlow = ({ io, games, lobbyId }: Ctx) => {
+    const game = games.get(lobbyId)
+    if (game?.phase !== 'starting' || !isEveryoneReady(game)) return
+
+    const prepRes = prepareGame({ games, lobbyId })
+    if ('error' in prepRes) return returnToLobbyFromStarting({ io, games, lobbyId, error: prepRes.error })
+
+    phaseTimer.clear(lobbyId)
+    emitHands(io, game)
+    if ('error' in transitionPhase({ games, io, lobbyId, to: 'intro' })) return
+
+    if (shouldSkipIntro()) {
+        startNextTurn({ io, games, lobbyId })
+        return
+    }
+    schedulePhaseTimer({
+        io,
+        lobbyId,
+        phase: 'intro',
+        onTimeout: () => {
+            if (games.get(lobbyId)?.phase === 'intro') startNextTurn({ io, games, lobbyId })
+        },
+    })
+}
+
+export const startNextTurn = ({ io, games, lobbyId, durationMs = 0 }: Ctx & { durationMs?: number }) => {
+    phaseTimer.clear(lobbyId)
+    const plan = planNextTurn({ games, lobbyId })
+    if ('error' in plan) return plan
+    if (plan.done) return startResultsPhase({ io, games, lobbyId })
+
+    if (games.get(lobbyId)?.phase !== 'board') {
+        transitionPhase({ games, io, lobbyId, to: 'board' })
+    }
+
+    const res = startRoundFlow({ io, games, lobbyId, round: plan.turn, czarId: plan.czarId, durationMs })
+    if ('error' in res) return startResultsPhase({ io, games, lobbyId })
+    return res
+}
+
+const startResultsPhase = ({ io, games, lobbyId }: Ctx) => {
+    const res = transitionPhase({ games, io, lobbyId, to: 'results' })
+    const game = games.get(lobbyId)
+    if (game) emitPlayersUpdated(io, game)
+    return res
+}
+
+export const startRoundFlow = ({ io, games, lobbyId, round, czarId = null, durationMs = 0 }: Ctx & {
+    round: number, czarId?: string | null, durationMs?: number
+}) => {
+    clearSelectionLockTimers(lobbyId)
+
+    const setRes = setRound({ games, lobbyId, to: round, czarId })
+    if ('error' in setRes) return setRes
+    const { game } = setRes
+    emitRoundUpdated(io, game)
+
+    const roundDurationMs = Number(durationMs) > 0 ? Number(durationMs) : game.settings.roundTimeMs
+    const timer = roundTimer.schedule({
+        io,
+        lobbyId,
+        label: game.currentRound,
+        durationMs: roundDurationMs,
+        onTimeout: () => startCzarWhenLocksSettled({ io, games, lobbyId }),
+    })
+
+    io.to(lobbyId).emit('board:round-started', {
+        currentRound: publicRound(setRes.round, game.phase),
+        roundNumber: game.currentRound,
+        gameRound: game.gameRound,
+        durationMs: timer.durationMs,
+        expiresAt: timer.expiresAt,
+    })
+    emitPlayersUpdated(io, game)
+    return { game, round: setRes.round }
+}
+
+const startCzarWhenLocksSettled = ({ io, games, lobbyId }: Ctx) => {
+    if (games.get(lobbyId)?.phase !== 'board') return
+    if (hasActiveSelectionLocks(lobbyId)) {
+        setTimeout(safe('lock-wait', () => startCzarWhenLocksSettled({ io, games, lobbyId })), Math.max(50, getSelectionLockDelayMs(lobbyId)))
+        return
+    }
+    startCzarPhase({ io, games, lobbyId })
+}
+
+export const tryStartCzarIfReady = ({ io, games, lobbyId }: Ctx) => {
+    const game = games.get(lobbyId)
+    if (!game || !areAllNonSelectorPlayersSelected(game) || hasActiveSelectionLocks(lobbyId)) return
+    startCzarPhase({ io, games, lobbyId })
+}
+
+export const submitSelection = ({ io, games, lobbyId, playerId, cards, lockMs }: Ctx & {
+    playerId: string, cards: BaseCard[], lockMs: number
+}) => {
+    const res = selectPlayerCard({ games, lobbyId, playerId, cards })
+    if ('error' in res) return res
+
+    const lockInfo = scheduleSelectionLockTimer({
+        lobbyId,
+        playerId,
+        delayMs: lockMs,
+        onTimeout: () => lockSelection({ io, games, lobbyId, playerId }),
+    })
+    io.to(lobbyId).emit('board:player-card-selected', {
+        playerId,
+        selectionLockDurationMs: lockInfo.durationMs,
+        selectionLockExpiresAt: lockInfo.expiresAt,
+    })
+    tryStartCzarIfReady({ io, games, lobbyId })
+    return res
+}
+
+export const lockSelection = ({ io, games, lobbyId, playerId }: Ctx & { playerId: string }) => {
+    const res = lockPlayerSelection({ games, lobbyId, playerId })
+    if (!('error' in res)) io.to(lobbyId).emit('board:player-card-locked', { playerId })
+    tryStartCzarIfReady({ io, games, lobbyId })
+}
+
+export const boostSelectionLock = ({ io, games, lobbyId, boosterId, playerId }: Ctx & { boosterId: string, playerId: string }) => {
+    const game = games.get(lobbyId)
+    if (game?.phase !== 'board') return { error: 'invalid_phase' }
+    const round = getCurrentRound(game)
+    if (!round) return { error: 'round_not_found' }
+    if (boosterId === round.cardSelector?.player) return { error: 'czar_blocked' }
+
+    const entry = round.playerSelectedCards?.find((e) => e.playerId === playerId)
+    if (!entry || entry.locked) return { error: 'not_pending' }
+    const lockInfo = getSelectionLockInfo({ lobbyId, playerId })
+    if (!lockInfo?.expiresAt) return { error: 'no_lock' }
+
+    const boostMs = boosterId === playerId ? SELF_LOCK_BOOST_MS : OTHER_LOCK_BOOST_MS
+    const remainingMs = Math.max(0, lockInfo.expiresAt - Date.now() - boostMs)
+    if (remainingMs <= 0) {
+        clearSelectionLockTimer({ lobbyId, playerId })
+        lockSelection({ io, games, lobbyId, playerId })
+        return { ok: true, locked: true }
+    }
+
+    const next = scheduleSelectionLockTimer({
+        lobbyId,
+        playerId,
+        delayMs: remainingMs,
+        onTimeout: () => lockSelection({ io, games, lobbyId, playerId }),
+    })
+    io.to(lobbyId).emit('board:player-card-lock-boost', {
+        playerId,
+        selectionLockDurationMs: next.durationMs,
+        selectionLockExpiresAt: next.expiresAt,
+    })
+    return { ok: true }
+}
+
+export const startCzarPhase = ({ io, games, lobbyId, durationMs }: Ctx & { durationMs?: number }) => {
+    const game = games.get(lobbyId)
+    if (!game) return
+    clearSelectionLockTimers(lobbyId)
+    if (game.phase !== 'czar' && 'error' in transitionPhase({ games, io, lobbyId, to: 'czar' })) return
+
+    autoSelectMissingPlayerCards({ games, lobbyId })
+    const round = getCurrentRound(game)
+    if (!round) return
+    round.playerSelectedCards = shuffle(round.playerSelectedCards ?? [])
+    emitRoundUpdated(io, game)
+
+    if (!findPlayer(game, getCzarId(game))) {
+        completeCzarPick({ io, games, lobbyId, auto: true })
+        return
+    }
+
+    schedulePhaseTimer({
+        io,
+        lobbyId,
+        phase: 'czar',
+        durationMs: Number(durationMs) > 0 ? Number(durationMs) : game.settings.czarPickTimeMs,
+        onTimeout: () => completeCzarPick({ io, games, lobbyId, auto: true }),
+    })
+}
+
+export const completeCzarPick = ({ io, games, lobbyId, playerId, entry, auto = false }: Ctx & {
+    playerId?: string, entry?: { playerId: string }, auto?: boolean
+}) => {
+    const res = auto
+        ? autoPickCzarCard({ games, lobbyId })
+        : pickCzarCard({ games, lobbyId, playerId, entry })
+    if ('error' in res) return res
+
+    emitRoundUpdated(io, res.game)
+    const finalized = finalizeRound({ games, lobbyId })
+    if (!('error' in finalized)) emitHands(io, finalized.game, finalized.updatedPlayerIds)
+
+    phaseTimer.clear(lobbyId)
+    transitionPhase({ games, io, lobbyId, to: 'czar-result' })
+    if (!auto) startCzarRatingFlow({ io, games, lobbyId })
+    return { ok: true }
+}
+
+export const resumeLobbyTimers = ({ io, games, lobbyId, phaseMs, roundMs, locks }: Ctx & {
+    phaseMs: number | null, roundMs: number | null, locks: { playerId: string, delayMs: number }[]
+}) => {
+    const game = games.get(lobbyId)
+    const ctx = { io, games, lobbyId }
+    const resumePhase = (phase: Phase, onTimeout: () => unknown) =>
+        schedulePhaseTimer({ io, lobbyId, phase, durationMs: phaseMs ?? undefined, onTimeout })
+
+    if (game.phase === 'starting') resumePhase('starting', () => returnToLobbyFromStarting(ctx))
+    if (game.phase === 'intro') resumePhase('intro', () => startNextTurn(ctx))
+    if (game.phase === 'czar') resumePhase('czar', () => completeCzarPick({ ...ctx, auto: true }))
+    if (game.phase === 'board') {
+        for (const { playerId, delayMs } of locks) {
+            scheduleSelectionLockTimer({ lobbyId, playerId, delayMs, onTimeout: () => lockSelection({ ...ctx, playerId }) })
+        }
+        roundTimer.schedule({
+            io,
+            lobbyId,
+            label: game.currentRound,
+            durationMs: roundMs ?? 1000,
+            onTimeout: () => startCzarWhenLocksSettled(ctx),
+        })
+    }
+
+    const rating = getCurrentRound(game)?.czarRating
+    if (game.phase === 'czar-result' && rating?.active) {
+        const timer = phaseTimer.schedule({
+            io,
+            lobbyId,
+            label: 'czar-rating',
+            durationMs: phaseMs ?? 1000,
+            onTimeout: () => resolveCzarRatingAndBroadcast(ctx),
+        })
+        rating.expiresAt = timer.expiresAt
+    }
+}
+
+export const advanceTurn = ({ io, games, lobbyId, playerId }: Ctx & { playerId: string }) => {
+    const game = games.get(lobbyId)
+    if (!game) return { error: 'not_found' }
+    if (game.phase !== 'czar-result') return { error: 'invalid_phase' }
+    if (!getCurrentRound(game)) return { error: 'round_not_found' }
+    if (getCzarId(game) !== playerId) return { error: 'not_card_selector' }
+
+    const res = startNextTurn({ io, games, lobbyId })
+    if ('error' in res) return res
+    const phase = games.get(lobbyId)?.phase as Phase
+    return phase === 'results' ? { ok: true, phase } : { ok: true, round: game.currentRound }
 }

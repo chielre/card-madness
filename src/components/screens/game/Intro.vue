@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch, nextTick, onBeforeUnmount } from 'vue'
+import { computed, ref, nextTick, onBeforeUnmount } from 'vue'
 import gsap from 'gsap'
 
 import { useLobbyStore } from '@/store/LobbyStore'
@@ -22,6 +22,7 @@ const introFallRef = ref<HTMLElement | null>(null)
 
 let introTl: gsap.core.Timeline | null = null
 let fallTl: gsap.core.Timeline | null = null
+let fallEndCall: gsap.core.Tween | null = null
 
 const resolvedPacks = computed(() => resolvePacks())
 const introPacks = computed(() => {
@@ -57,6 +58,8 @@ const resetIntroAnimation = () => {
         introTl.kill()
         introTl = null
     }
+    fallEndCall?.kill()
+    fallEndCall = null
 
     const introPacks = getIntroPackElements()
     if (introPacks.length) {
@@ -142,10 +145,6 @@ const spawnBurstCards = (packEls: HTMLElement[]) => {
     return packEls.length * burstDuration
 }
 
-const spawnBurstForPack = (packEl: HTMLElement) => {
-    return spawnBurstCards([packEl])
-}
-
 const startFallingCards = (duration: number, delay = 0) => {
     if (!introFallRef.value) return
     clearIntroFalls()
@@ -206,7 +205,9 @@ const startFallingCards = (duration: number, delay = 0) => {
     })
     fallTl.to({}, { duration: spawnEvery })
 
-    gsap.delayedCall(duration + delay, () => {
+    fallEndCall?.kill()
+    fallEndCall = gsap.delayedCall(duration + delay, () => {
+        fallEndCall = null
         if (introFallRef.value) {
             gsap.to(introFallRef.value, { autoAlpha: 0, duration: 0.6, ease: 'power1.out' })
         }
@@ -323,7 +324,7 @@ const runIntroAnimation = async () => {
         )
         .call(() => {
             const middlePack = packEls[Math.floor(packEls.length / 2)]
-            const total = middlePack ? spawnBurstForPack(middlePack) : 0
+            const total = middlePack ? spawnBurstCards([middlePack]) : 0
             if (total) startFallingCards(3.5, 0.5)
         }, [], 14.5)
         .to(
@@ -383,6 +384,7 @@ const runIntroAnimation = async () => {
         )
 }
 
+onBeforeUnmount(resetIntroAnimation)
 
 defineExpose({ runIntroAnimation })
 

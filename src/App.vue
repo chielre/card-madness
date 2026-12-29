@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { watch, onMounted, computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { useConnectionStore } from '@/store/ConnectionStore'
 import { useAudioStore } from '@/store/AudioStore'
 import { useLobbyStore } from '@/store/LobbyStore'
+import { useUiStore } from '@/store/UiStore'
+import { devFlag, flag } from '@/utils/env'
 
 import SettingsModal from '@/components/modals/SettingsModal.vue'
 import ConfirmModal from '@/components/modals/ConfirmModal.vue'
@@ -14,29 +18,26 @@ import ConnectionError from '@/pages/ConnectionError.vue'
 const connection = useConnectionStore()
 const audio = useAudioStore()
 const lobby = useLobbyStore()
+const ui = useUiStore()
+const router = useRouter()
+const { t } = useI18n()
 
 const isConnecting = computed(() => connection.isConnecting)
 const isConnected = computed(() => connection.isConnected)
 
 const hasJoined = computed(() =>
-    lobby.players.some((p) => p.id === connection.socketId)
+    lobby.players.some((p) => p.id === connection.playerId)
 )
 
 
-let firstInteracted = ref(false)
+const firstInteracted = ref(false)
 const introCompleted = ref(false)
 const isPreloadingAudio = ref(false)
 const preloadProgress = ref(0)
 const preloadTotal = ref(1)
 
-const shouldSkipMusicPreload = computed(() => {
-    const stage = (import.meta as any).env?.STAGE
-    const skipPreload = (import.meta as any).env?.DEV_SKIP_MUSIC_PRELOAD
-    return stage === 'development' && String(skipPreload) === '1'
-})
-const shouldSkipMakerIntro = computed(() =>
-    String((import.meta as any).env?.SKIP_MAKER_INTRO) === '1'
-)
+const shouldSkipMusicPreload = computed(() => devFlag('DEV_SKIP_MUSIC_PRELOAD'))
+const shouldSkipMakerIntro = computed(() => flag('SKIP_MAKER_INTRO'))
 const showIntro = computed(() =>
     !shouldSkipMusicPreload.value &&
     !firstInteracted.value &&
@@ -75,6 +76,27 @@ const onFirstInteraction = async () => {
 
 }
 
+const leaveAbandonedLobby = async () => {
+    await router.isReady()
+    const lobbyId = connection.sessionLobbyId
+    if (lobbyId && router.currentRoute.value.params.id !== lobbyId) void lobby.leaveLobby(lobbyId)
+}
+
+watch(isConnected, (connected) => { if (connected) void leaveAbandonedLobby() })
+
+let packsNoticeShown = false
+watch(() => isConnected.value && !showIntro.value && connection.outdatedPacks.length > 0, async (outdated) => {
+    if (!outdated || packsNoticeShown) return
+    packsNoticeShown = true
+    const reload = await ui.confirmActionAsync({
+        title: t('packs_outdated_title'),
+        message: t('packs_outdated_message'),
+        confirmText: t('refresh'),
+        cancelText: t('close'),
+    })
+    if (reload) window.location.reload()
+})
+
 onMounted(() => {
     if (shouldSkipMusicPreload.value) {
         watch(() => isConnected.value, (connected) => {
@@ -100,12 +122,15 @@ onMounted(() => {
         @play="onFirstInteraction"
     />
     <LoadingPage v-else-if="isConnecting" />
-    <ConnectionError v-else-if="!isConnecting && !isConnected" />
+    <ConnectionError v-else-if="!isConnected && !connection.isReconnecting" />
 
     <main v-else class="flex-1 min-h-screen overflow-hidden">
         <RouterView />
         <SettingsModal />
         <ConfirmModal />
+        <div v-if="connection.isReconnecting" role="status" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] bg-white text-black font-bold border-4 border-black rounded-xl px-5 py-2">
+            {{ $t('reconnecting') }}
+        </div>
 
     </main>
 

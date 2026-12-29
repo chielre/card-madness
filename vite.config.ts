@@ -22,7 +22,6 @@ export default defineConfig(({ mode }) => {
             alias: {
                 "@": path.resolve(__dirname, "./src"),
                 "@components": path.resolve(__dirname, "./src/components"),
-                "@game": path.resolve(__dirname, "./src/game"),
                 "@store": path.resolve(__dirname, "./src/store"),
                 "@ws": path.resolve(__dirname, "./src/ws"),
                 "@assets": path.resolve(__dirname, "./src/assets"),
@@ -47,8 +46,7 @@ export default defineConfig(({ mode }) => {
 
                         if (
                             id.includes("node_modules/gsap") ||
-                            id.includes("node_modules/howler") ||
-                            id.includes("node_modules/interactjs")
+                            id.includes("node_modules/howler")
                         ) {
                             return "vendor"
                         }

@@ -3,8 +3,6 @@ import { computed, useSlots } from 'vue'
 
 import Plus from 'vue-material-design-icons/Plus.vue'
 import Close from 'vue-material-design-icons/Close.vue'
-import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
-import Music from 'vue-material-design-icons/Music.vue'
 import Github from 'vue-material-design-icons/Github.vue'
 import Cog from 'vue-material-design-icons/Cog.vue'
 import ScaleBalance from 'vue-material-design-icons/ScaleBalance.vue'
@@ -22,7 +20,7 @@ const props = withDefaults(defineProps<{
   color?: ButtonColor
   size?: ButtonSize
   disabled?: boolean
-  icon?: 'Plus' | 'ChevronRight' | 'Music' | 'Github' | 'Cog' | 'Logout' | 'ContentCopy'
+  icon?: 'Plus' | 'Close' | 'Minus' | 'ScaleBalance' | 'Github' | 'Cog' | 'Logout' | 'ContentCopy'
   iconPosition?: 'left' | 'right'
   iconClass?: string
 }>(), {
@@ -40,8 +38,6 @@ const emit = defineEmits<{ click: [] }>()
 
 const icons = {
   Plus,
-  ChevronRight,
-  Music,
   Github,
   Cog,
   ScaleBalance,
@@ -92,8 +88,6 @@ const sizeClasses = computed(() => {
       return 'btn-lg'
     case 'sm':
       return 'btn-sm'
-    case 'xs':
-      return 'btn-xs'
     default:
       return 'btn-md'
   }

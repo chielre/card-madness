@@ -1,20 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, nextTick, onBeforeUnmount } from "vue"
 import gsap from "gsap"
-import { CustomEase } from "gsap/CustomEase"
+import "@/utils/gsap"
 
 import { useI18n } from 'vue-i18n'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 import BaseButton from "@/components/ui/BaseButton.vue"
 import { useAudioStore } from "@/store/AudioStore"
 import { useLobbyStore } from "@/store/LobbyStore"
-
-gsap.registerPlugin(CustomEase)
-
-CustomEase.create("readyBounce", "0.16,1.45,0.34,1")
-CustomEase.create("cardBounce", "0.18,1.4,0.35,1")
 
 const audio = useAudioStore()
 const lobby = useLobbyStore()
@@ -34,7 +29,7 @@ function killTl() {
 
 onBeforeUnmount(() => killTl())
 
-const currentPlayer = computed(() => lobby.getCurrentPlayer())
+const currentPlayer = computed(() => lobby.currentPlayer)
 
 async function setPlayerReady() {
     if (!lobby.lobbyId) return
@@ -124,7 +119,7 @@ function playOutro(cards: HTMLElement[]) {
         .to(readyTextRef.value, { opacity: 0, scale: 0, duration: 1, ease: "readyBounce" }, 1.7)
         .fromTo(readyModalWrapper.value, { opacity: 1 }, { opacity: 0, duration: 0.1 }, 2)
         .call(() => {
-            setReadyText("Everybody ready?")
+            setReadyText(t("everybody_ready"))
             readyScreenVisible.value = false
             tl = null
         }, [], 2.2)
@@ -139,8 +134,8 @@ async function open() {
         return
     }
 
-    await audio.readyCountDown?.("52")
-    audio.playCountDown?.("52")
+    await audio.readyCountDown("52")
+    audio.playCountDown("52")
 
     const cards = getCards()
     killTl()
@@ -179,16 +174,10 @@ async function open() {
 }
 
 function close() {
-    const cards = getCards()
-    playOutro(cards)
+    playOutro(getCards())
 }
 
-function reset() {
-    const cards = getCards()
-    playOutro(cards)
-}
-
-defineExpose({ open, close, reset })
+defineExpose({ open, close })
 </script>
 
 <template>

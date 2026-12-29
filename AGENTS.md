@@ -75,11 +75,11 @@ A **single `.env` in the repo root** is shared by both sides (see [.env.example]
 - The client reads it via Vite `loadEnv` (only the keys explicitly listed in `vite.config.ts` `define`, plus `VITE_*`).
 - The server reads it via `dotenv.config({ path: "../.env" })` — i.e. relative to `server/`, pointing back at the root file.
 
-Key vars: `SERVER_WS_PORT`/`SERVER_WS_HOST`/`WS_ORIGINS` (CORS), `VITE_WS_SERVER_URL`, `PACKS_DIR`, the `COMMUNITY_PACKS_*` flags, and `DEV_SKIP_*` debug shortcuts. `STAGE=development` unlocks dev behavior.
+Key vars: `SERVER_WS_PORT`/`SERVER_WS_HOST`/`SERVER_WS_ORIGINS` (CORS allow-list; unset = localhost only in development, no browser origins otherwise), `VITE_WS_SERVER_URL`, `PACKS_DIR`, the `COMMUNITY_PACKS_*` flags, `TRUST_PROXY` (per-IP guess limit behind a reverse proxy), `STATE_FILE` (saved lobbies, `off` = don't save), and `DEV_SKIP_*` debug shortcuts. `STAGE=development` unlocks dev behavior.
 
 ## Architecture: the big picture
 
-**The server is the single source of truth; the client is a mirror + a renderer.** All game state lives in `server/state/store.ts` as in-memory `Map`s keyed by the 5-digit lobby code (no database — restarting the server drops every lobby). Clients never decide game outcomes; they send intents and render whatever the server broadcasts back. When in doubt about where logic belongs: **rules and scoring go on the server, animation and presentation go on the client.**
+**The server is the single source of truth; the client is a mirror + a renderer.** All game state lives in `server/state/store.ts` as in-memory `Map`s keyed by the 5-digit lobby code (no database — `persistenceService.ts` saves them to a JSON file every 2 s, so running games survive a restart). Clients never decide game outcomes; they send intents and render whatever the server broadcasts back. When in doubt about where logic belongs: **rules and scoring go on the server, animation and presentation go on the client.**
 
 ### Server architecture (layers, inside `server/`)
 
@@ -91,7 +91,8 @@ The server is layered by responsibility — respect the layering when adding cod
   - `phaseService.ts` — `transitionPhase()` is the **single gate** that changes phase: it calls `setPhase`, emits `room:phase-changed`, and runs phase side effects (start the round timer on `board`, reset the lobby on `lobby`). Always change phase through this, never by mutating `game.phase` directly.
   - `phaseFlowService.ts` — the **round orchestrator**: it sequences phases and schedules the per-phase timers (`handleStartIntroFlow`, `handleGameFlow`, `startNextTurn`, `startRoundFlow`, `startCzarPhase`, `startResultsPhase`). This is where "what happens next, and when" lives. `startNextTurn` is the single entry for advancing the engine — it calls `planNextTurn` (in `gameService`) to pick the next czar or end the game, then runs the turn.
   - `czarRatingService.ts`, `socketRoomService.ts`, `PackService.ts`, `botService.ts` — feature/utility services.
-- **`utils/timers.ts` — server-authoritative timers.** `phaseTimer()` and `roundTimer()` are keyed by lobby; `schedule()` returns `{ durationMs, expiresAt }` and fires `room:phase-timeout` / `board:round-timeout` plus an `onTimeout` callback. The server owns time; the client only *displays* countdowns synced to `expiresAt`. `selectionLockTimers.ts` handles the per-player board-selection lock.
+  - `sessionService.ts` — **player identity**: a player id is derived from the secret session token of the browser tab, not from `socket.id`. A dropped player keeps the seat for 30 s and gets it back on reconnect. In handlers use `playerId` from the context, never `socket.id`.
+- **`utils/timers.ts` — server-authoritative timers.** `phaseTimer()` and `roundTimer()` are keyed by lobby; `schedule()` returns `{ durationMs, expiresAt }` and fires `room:phase-timeout` / `board:round-timeout` plus an `onTimeout` callback. The server owns time; the client only *displays* countdowns synced to `expiresAt`, measured with `serverNow()` (`src/utils/serverClock.ts`), never `Date.now()`. `selectionLockTimers.ts` handles the per-player board-selection lock.
 - **`config/`** — tunables: `points.ts` (all point values), `lobbySettings.ts` (defaults + limits + `normalizeLobbySettings` clamp), `phaseDurations.ts` (default phase lengths). **Settings and point values are never hardcoded in logic — they come from here.**
 
 ### Game phases (the lifecycle)
@@ -116,14 +117,14 @@ The czar advances rounds manually from `czar-result` (`round:next`), which eithe
 
 - **`pages/Lobby.vue` is the socket hub.** It owns the connection and is the **only place that registers `socket.on(...)` listeners** (set up in `onMounted`, torn down in `onBeforeUnmount`). Each listener does one thing: translate a server event into a `LobbyStore` mutation. Child components never attach their own socket listeners.
 - **`store/LobbyStore.ts` is the mirror.** It holds the client's copy of the game (players, phase, current round, timers, rating state, …) plus actions. Components read from it reactively and call its actions; they don't talk to the socket directly (with the small exception of fire-and-forget emits the store itself sends).
-- **`store/ConnectionStore.ts`** wraps the socket singleton (`ws/socket.ts`): `ensureSocket()`, `getSocketSafe()`, `emitWithAck()`, and the `socketId`.
+- **`store/ConnectionStore.ts`** wraps the socket singleton (`ws/socket.ts`): `ensureSocket()`, `getSocketSafe()`, `emitWithAck()`, and the own `playerId`. It opens the session after every (re)connect (`session:hello`: player id, server clock, pack versions) and bumps `reconnectTick`, on which `pages/Lobby.vue` fetches the state again.
 - **Screens** live in `components/screens/game/` (`Lobby`, `Intro`, `Board`, `Results`, `FinalResults`), switched by phase in `screens/Game.vue`. `Board.vue` (drag/drop card play) and `Results.vue` (czar-result reveal + scoreboard + rating) are the two heavy, animation-dense components.
 
 ### Client ↔ server communication patterns
 
 These four patterns recur everywhere — learn them before adding features:
 
-1. **Request/response (acks):** for actions that need a direct answer (`room:create`, `room:join`, `room:state`, `round:next`, settings updates), the client uses `ConnectionStore.emitWithAck(event, payload)` and the handler replies via `cb({ ok } | { error })`.
+1. **Request/response (acks):** for actions that need a direct answer (`room:create`, `room:join`, `room:state`, `round:next`, settings updates), the client uses `ConnectionStore.emitWithAck(event, payload)` and the handler replies via `cb({ ok } | { error })`. Wrap in-game actions in `LobbyStore.resyncOnError(...)`: when the server refuses, the client takes over the server state again.
 2. **Broadcast → store → render (inbound):** the server `io.to(lobbyId).emit('domain:thing', payload)`; the listener in `pages/Lobby.vue` calls a `LobbyStore` action; components react to the store. To surface new server state on the client, you add all three links.
 3. **Pending-tick (outbound from deep components):** UI components don't emit directly. Instead a store action sets a `pendingXxx` value and bumps a `pendingXxxTick` counter; a `watch(() => lobby.pendingXxxTick)` in `pages/Lobby.vue` performs the actual `socket.emit` and clears it (see `queueSelectedCard`, `queueSwapCard`). This keeps the socket centralized.
 4. **Animation-tick:** to trigger an imperative (gsap) animation in response to a server event, the store bumps a tick (`selectedCardAnimTick`, `czarRatingVotedTick`, …) and the component `watch`es it. State that *describes* the world is reactive; one-shot *events* are modelled as ticks.

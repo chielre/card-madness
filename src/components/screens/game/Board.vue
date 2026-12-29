@@ -4,10 +4,13 @@ import gsap from "gsap"
 import { Sortable } from "@shopify/draggable"
 
 import { resolveBlackCard } from "@/utils/cards"
+import { clamp } from "@/utils/math"
+import { serverNow } from "@/utils/serverClock"
+import { cssAttr } from "@/utils/dom"
+import { getAnswerTextsFromHtml, useBlackCardTypewriter } from "@/composables/useBlackCardTypewriter"
 
 import { useLobbyStore } from "@/store/LobbyStore"
 import { useAudioStore } from "@/store/AudioStore"
-import { useUiStore } from '@/store/UiStore'
 
 import CzarCursor from "@/components/game/CzarCursor.vue"
 import { CZAR_HOVER_TYPE_MS } from "@/components/game/czarCursorConfig"
@@ -17,13 +20,13 @@ import BoardTimer from "@/components/game/BoardTimer.vue"
 import SelectedCardsGrid from "@/components/game/SelectedCardsGrid.vue"
 import { usePendingSelections } from "@/components/game/usePendingSelections"
 import PlayerList from "@/components/game/PlayerList.vue"
+import GameHeaderActions from "@/components/game/GameHeaderActions.vue"
+import AppLogo from "@/components/layout/AppLogo.vue"
 import TrashCan from "vue-material-design-icons/TrashCan.vue"
 
-import BaseButton from "../../../components/ui/BaseButton.vue"
 
 const lobby = useLobbyStore()
 const audioStore = useAudioStore()
-const ui = useUiStore()
 
 
 const handRef = ref<HTMLElement | null>(null)
@@ -36,27 +39,19 @@ const BlackCardRef = ref<HTMLElement | null>(null)
 const czarCursorComponentRef = ref<InstanceType<typeof CzarCursor> | null>(null)
 
 
-const currentPlayerId = computed(() => lobby.getCurrentPlayerId())
-const currentPlayerCards = computed(() => lobby.getCurrentPlayerWhiteCards())
-const isCurrentPlayerCzar = computed(() => lobby.getCurrentPlayerIsCzar())
+const currentPlayerId = computed(() => lobby.currentPlayerId)
+const currentPlayerCards = computed(() => lobby.currentPlayerWhiteCards)
+const isCurrentPlayerCzar = computed(() => lobby.isCurrentPlayerCzar)
 const isBoardPhase = computed(() => lobby.phase === "board")
 const isCzarPhase = computed(() => lobby.phase === "czar")
 const isRoundActive = computed(() => isBoardPhase.value && lobby.roundStartedTick > lobby.roundTimeoutTick)
-const isWaitingForRound = computed(() => lobby.isCurrentPlayerWaitingForRound())
+const isWaitingForRound = computed(() => lobby.isWaitingForRound)
 
-const showTrash = computed(() => lobby.isCardSwapEnabled() && isRoundActive.value && !isCurrentPlayerCzar.value && !isWaitingForRound.value)
-const canSwapCard = computed(() => lobby.canCurrentPlayerSwapCard())
+const showTrash = computed(() => lobby.isCardSwapEnabled && isRoundActive.value && !isCurrentPlayerCzar.value && !isWaitingForRound.value)
+const canSwapCard = computed(() => lobby.canSwapCard)
 
-const blackCardHtml = computed(() => lobby.getCurrentBlackCardHtml() || "...")
-const blackCardTemplateHtml = computed(() => {
-    const blackCard = lobby.currentRound?.blackCard
-    if (!blackCard) return blackCardHtml.value || "..."
-    try {
-        return resolveBlackCard(blackCard).text
-    } catch {
-        return blackCardHtml.value || "..."
-    }
-})
+const blackCardHtml = computed(() => lobby.blackCardHtml || "...")
+const blackCardTemplateHtml = computed(() => lobby.blackCardTemplateHtml)
 
 const CARD_LOCK_WINDOW_MS = 10000
 const LOCK_BOOST_PULSE_MS = 220
@@ -66,7 +61,6 @@ const czarRevealReady = ref(false)
 
 
 const {
-    isCardPending,
     isCardLocked,
     startPendingSelection,
     refreshPendingSelection,
@@ -75,7 +69,6 @@ const {
     pulsePendingCard,
 } = usePendingSelections({
     lobby,
-    handRef,
     playRef,
     boardGridRef,
     getCurrentPlayerId: () => currentPlayerId.value,
@@ -83,7 +76,7 @@ const {
     lockBoostPulseMs: LOCK_BOOST_PULSE_MS,
 })
 
-const answerCount = computed(() => lobby.getCurrentBlackCardAnswerCount())
+const answerCount = computed(() => lobby.blackCardAnswerCount)
 
 function slotEls(): HTMLElement[] {
     if (!playRef.value) return []
@@ -120,6 +113,7 @@ function setKeyOf(cards: { pack: string; card_id: number | string }[]) {
     return cards.map((c) => `${c.pack}:${c.card_id}`).join("|")
 }
 let lastEmittedSetKey: string | null = null
+let lastEmittedCards: ReturnType<typeof orderedPlacedCards> = []
 
 function clearPlayOverState() {
     if (!playRef.value) return
@@ -186,6 +180,7 @@ function clearPlaySlot() {
     if (!playRef.value) return
     playRef.value.querySelectorAll(".draggable-card").forEach((el) => el.remove())
     lastEmittedSetKey = null
+    lastEmittedCards = []
     syncPlaySlotState()
 }
 
@@ -199,6 +194,7 @@ function reconcileSet() {
         const key = setKeyOf(placed)
         if (key === lastEmittedSetKey) return
         lastEmittedSetKey = key
+        lastEmittedCards = placed
         lobby.queueSelectedCards(placed)
         const durationMs = lobby.selectionLockDurationMs || CARD_LOCK_WINDOW_MS
         startPendingSelection(currentId, durationMs)
@@ -214,19 +210,18 @@ function reconcileSet() {
 }
 
 function findOwnCardEl(card: { pack: string; card_id: number | string }): HTMLElement | null {
-    const sel = `.draggable-card[data-pack="${card.pack}"][data-card-id="${card.card_id}"]`
+    const sel = `.draggable-card[data-pack="${cssAttr(card.pack)}"][data-card-id="${cssAttr(card.card_id)}"]`
     return (playRef.value?.querySelector(sel) as HTMLElement | null)
         ?? (handRef.value?.querySelector(sel) as HTMLElement | null)
 }
 
-function handleUnselectRejected(tick: number) {
-    if (!tick) return
+function restoreOwnSelection() {
     if (lobby.phase !== "board") return
     const currentId = currentPlayerId.value
     if (!currentId || !playRef.value) return
 
     const entry = lobby.currentRound?.playerSelectedCards?.find((e) => e.playerId === currentId)
-    const cards = entry?.cards ?? []
+    const cards = entry?.cards?.length ? entry.cards : lastEmittedCards
     if (!cards.length) return
 
     const slots = slotEls()
@@ -242,6 +237,20 @@ function handleUnselectRejected(tick: number) {
     syncPlaySlotState()
 
     if (entry?.locked) clearPendingSelection(currentId)
+}
+
+function returnOwnSelection() {
+    if (lastEmittedSetKey === null || !handRef.value) return
+    slotEls().forEach((slot) => {
+        const el = slotCardEl(slot) as HTMLElement | null
+        if (!el) return
+        setCardPlacement(el, false)
+        handRef.value!.appendChild(el)
+    })
+    lastEmittedSetKey = null
+    lastEmittedCards = []
+    syncPlaySlotState()
+    if (currentPlayerId.value) clearPendingSelection(currentPlayerId.value)
 }
 
 function onCzarRevealReady(ready: boolean) {
@@ -260,7 +269,6 @@ const MAX_ROTATE = 12
 const LIFT_Y = -10
 const FOLLOW_FACTOR = 0.55
 
-const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
 const hypot = (x: number, y: number) => Math.sqrt(x * x + y * y)
 
 const drag = { source: null as HTMLElement | null, mirror: null as HTMLElement | null, startInPlay: false }
@@ -346,7 +354,7 @@ function onPointerUp(e?: Event) {
 function onPointerDown(e: PointerEvent) {
     if (e.button !== 0 && e.pointerType === "mouse") return
 
-    if (!lobby.canCurrentPlayerPlayCard()) return
+    if (!lobby.canPlayCard) return
 
     const el = (e.target as HTMLElement | null)?.closest?.(".draggable-card") as HTMLElement | null
     if (!el) return
@@ -385,12 +393,6 @@ function onPointerDown(e: PointerEvent) {
 }
 
 
-
-function isOverPlaySlot(x: number, y: number) {
-    if (!playRef.value) return false
-    const elements = document.elementsFromPoint(x, y)
-    return elements.some((el) => el === playRef.value || playRef.value!.contains(el))
-}
 
 function isOverTrash(x: number, y: number) {
     if (!trashRef.value) return false
@@ -449,59 +451,16 @@ function isUnselectBlocked(playerId: string | null) {
 }
 
 let newBlackCardCloneEl: HTMLElement | null = null
-let blackCardTypingFrame: number | null = null
-
-function getAnswerTextsFromHtml(html: string): string[] {
-    const tmp = document.createElement("div")
-    tmp.innerHTML = html
-    return Array.from(tmp.querySelectorAll(".card-answer")).map(
-        (el) => ((el as HTMLElement).innerText || el.textContent || "").trim()
-    )
-}
+const blackCardTypewriter = useBlackCardTypewriter()
 
 function clearBlackCardTyping() {
-    if (blackCardTypingFrame !== null) {
-        cancelAnimationFrame(blackCardTypingFrame)
-        blackCardTypingFrame = null
-    }
+    blackCardTypewriter.cancel()
 }
 
 function typeBlackCardAnswerTexts(targetTexts: string[], durationMs: number) {
     if (!BlackCardRef.value) return
     if (!czarRevealReady.value) return
-    clearBlackCardTyping()
-
-    BlackCardRef.value.innerHTML = blackCardTemplateHtml.value
-    const answerEls = Array.from(BlackCardRef.value.querySelectorAll<HTMLElement>(".card-answer"))
-    if (!answerEls.length) return
-
-    const placeholders = getAnswerTextsFromHtml(blackCardTemplateHtml.value)
-    const hasTargets = targetTexts.some((t) => !!t)
-
-    const slots = answerEls.map((el, i) => {
-        const placeholder = placeholders[i] ?? ""
-        const target = targetTexts[i] ?? ""
-        const fromText = (hasTargets ? placeholder : (el.textContent ?? placeholder)) || placeholder
-        const toText = target || placeholder
-        el.textContent = fromText
-        return { el, fromText, toText }
-    })
-
-    const start = performance.now()
-    const step = (now: number) => {
-        const t = Math.min(1, (now - start) / durationMs)
-        slots.forEach(({ el, fromText, toText }) => {
-            const count = Math.floor(fromText.length + (toText.length - fromText.length) * t)
-            el.textContent = toText.length >= fromText.length ? toText.slice(0, count) : fromText.slice(0, count)
-        })
-        if (t < 1) {
-            blackCardTypingFrame = requestAnimationFrame(step)
-        } else {
-            blackCardTypingFrame = null
-        }
-    }
-
-    blackCardTypingFrame = requestAnimationFrame(step)
+    blackCardTypewriter.typeFromTo(BlackCardRef.value, blackCardTemplateHtml.value, targetTexts, durationMs)
 }
 
 function getHoverAnswerTexts(playerId: string): string[] {
@@ -587,6 +546,7 @@ function handleRoundStarted(tick: number) {
     if (!playRef.value) return
     playRef.value.querySelectorAll(".draggable-card").forEach((el) => el.remove())
     lastEmittedSetKey = null
+    lastEmittedCards = []
     syncPlaySlotState()
     resetPendingSelections()
     resetDragState()
@@ -623,13 +583,12 @@ function handleSelectedCardAnim(tick: number) {
             if (!staleSelfEcho) {
                 const durationMs = lobby.selectionLockDurationMs || CARD_LOCK_WINDOW_MS
                 const expiresAt = lobby.selectionLockExpiresAt
-                const remainingMs = expiresAt ? Math.max(0, expiresAt - Date.now()) : durationMs
+                const remainingMs = expiresAt ? Math.max(0, expiresAt - serverNow()) : durationMs
                 startPendingSelection(playerId, remainingMs, durationMs)
             }
         }
         if (action === "unselected") clearPendingSelection(playerId)
     }
-    if (isSync) return
 }
 
 function handleSelectionLockBoost(tick: number) {
@@ -639,7 +598,7 @@ function handleSelectionLockBoost(tick: number) {
     if (isCardLocked(payload.playerId)) return
     if (payload.playerId === currentPlayerId.value && lastEmittedSetKey === null) return
     const remainingMs = payload.selectionLockExpiresAt
-        ? Math.max(0, payload.selectionLockExpiresAt - Date.now())
+        ? Math.max(0, payload.selectionLockExpiresAt - serverNow())
         : Math.max(0, payload.selectionLockDurationMs ?? 0)
     if (remainingMs <= 0) return
     refreshPendingSelection(payload.playerId, remainingMs)
@@ -660,11 +619,13 @@ watch(() => lobby.roundStartedTick, handleRoundStarted)
 watch(() => lobby.phase, handlePhaseChange)
 watch(() => lobby.selectedCardAnimTick, handleSelectedCardAnim)
 watch(() => lobby.selectionLockBoostTick, handleSelectionLockBoost)
-watch(() => lobby.unselectRejectedTick, handleUnselectRejected)
+watch(() => lobby.ownSelectionConfirmedTick, () => nextTick(restoreOwnSelection))
+watch(() => lobby.ownSelectionMissingTick, () => nextTick(returnOwnSelection))
 
 
 onMounted(() => {
     if (!handRef.value || !playRef.value) return
+    if (lobby.ownSelection) nextTick(restoreOwnSelection)
 
     handRef.value.addEventListener("pointerdown", onPointerDown, true)
     playRef.value.addEventListener("pointerdown", onPointerDown, true)
@@ -678,7 +639,7 @@ onMounted(() => {
     sortable.on("drag:start", (evt: any) => {
         boostCandidateId = null
 
-        if (!lobby.canCurrentPlayerPlayCard()) {
+        if (!lobby.canPlayCard) {
             evt.cancel(); return
         }
 
@@ -828,15 +789,12 @@ onBeforeUnmount(() => {
         <div>
             <div class="absolute top-0 w-screen px-8 left-[50%] translate-x-[-50%] flex justify-between z-30">
                 <div class="p-4 flex-1 flex items-center">
-                    <img class="" width="150" src="../../../assets/images/logo.png" alt="" />
+                    <AppLogo class="" :width="150" />
                 </div>
 
                 <BoardTimer :phase="lobby.phase" :round-started-tick="lobby.roundStartedTick" :round-timer-expires-at="lobby.roundTimerExpiresAt" :round-timer-duration-ms="lobby.roundTimerDurationMs" :phase-timer-phase="lobby.phaseTimerPhase" :phase-timer-expires-at="lobby.phaseTimerExpiresAt" :phase-timer-duration-ms="lobby.phaseTimerDurationMs" :round-count="lobby.settings.roundCount" :game-round="lobby.currentGameRound" />
 
-                <div class="p-4 flex-1 flex items-center justify-end gap-4">
-                    <BaseButton size="md" color="pink" @click="ui.openSettings" icon="Cog"></BaseButton>
-                    <BaseButton size="md" color="pink" icon="Logout" @click="lobby.confirmLeaveLobby"></BaseButton>
-                </div>
+                <GameHeaderActions />
             </div>
 
             <PlayerList />
@@ -862,9 +820,9 @@ onBeforeUnmount(() => {
                     <SelectedCardsGrid :is-card-locked="isCardLocked" :play-ref="playRef" :board-grid-ref="boardGridRef" @reveal-ready="onCzarRevealReady" @reveal-start="onCzarRevealStart" />
                 </div>
 
-                <div v-show="showTrash" ref="trashRef" class="trash-zone absolute left-full top-1/2 ml-8" :class="{ 'trash-zone--disabled': !canSwapCard }" :title="canSwapCard ? 'Sleep een kaart hierheen om te wisselen (−1 punt)' : 'Je hebt minimaal 1 punt nodig om te wisselen'">
+                <div v-show="showTrash" ref="trashRef" class="trash-zone absolute left-full top-1/2 ml-8" :class="{ 'trash-zone--disabled': !canSwapCard }" :title="canSwapCard ? $t('swap_hint') : $t('swap_need_points')">
                     <TrashCan :size="44" />
-                    <span class="trash-zone__label">Wissel<br />−1 punt</span>
+                    <span class="trash-zone__label">{{ $t('swap') }}<br />{{ $t('swap_cost') }}</span>
                 </div>
             </div>
 
@@ -872,8 +830,8 @@ onBeforeUnmount(() => {
                 <div v-show="isRoundActive" ref="handRef" class="hand-deck z-10 relative" :class="{ 'hand-deck--active': isRoundActive, 'hand-deck--czar': isCurrentPlayerCzar }">
                     <div v-for="(white_card, index) in currentPlayerCards" :key="`${white_card.pack}-${white_card.card_id}-${index}`" class="madness-card card-white card-sm draggable-card" :data-pack="white_card.pack" :data-card-id="white_card.card_id" v-html="white_card.text"></div>
 
-                    <div v-if="isCurrentPlayerCzar" class="hand-czar-banner">Jij bent de Card Czar</div>
-                    <div v-if="isWaitingForRound" class="hand-czar-banner">Je doet mee vanaf de volgende ronde</div>
+                    <div v-if="isCurrentPlayerCzar" class="hand-czar-banner">{{ $t('you_are_czar') }}</div>
+                    <div v-if="isWaitingForRound" class="hand-czar-banner">{{ $t('joining_next_round') }}</div>
                 </div>
             </div>
 
