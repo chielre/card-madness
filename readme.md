@@ -28,10 +28,10 @@ So far, I haven’t found a good, modern, and easy way to play Cards Against Hum
 - [x] Customizable game settings
 - [x] Personalised experience based on player names
 - [x] Scoreboard and game results
-- [ ] Blank cards
+- [x] Blank cards
 - [ ] Pack editor / creator
 - [x] Multi language gameplay
-- [ ] First CZAR selection following the official rules (and more)
+- [x] First CZAR selection following the official rules (and more)
 - [ ] Quick & Easy installation
 
 
