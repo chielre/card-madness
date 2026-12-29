@@ -54,6 +54,9 @@ export function usePreviewServer(getState: () => PreviewState | null, wait: Prev
             case 'player:ready':
                 lobby.updatePlayer(playerId(0), { ready: true })
                 break
+            case 'czar:selection-vote':
+                lobby.czarSelection?.votedIds.push(playerId(0))
+                break
             case 'czar:rating-vote':
                 vote(0, payload.vote)
                 break

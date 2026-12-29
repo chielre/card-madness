@@ -5,6 +5,7 @@ import type { PointsConfig } from '@/store/LobbyStore'
 export const SETTINGS: LobbySettings = {
     keepLobbyOpen: true, roundTimeMs: 60_000, czarPickTimeMs: 60_000, roundCount: 2, cardSwapEnabled: true,
     czarRatingEnabled: true, czarRatingTimeMs: 30_000, selectionLockTimeMs: 10_000, visibility: 'private', maxPlayers: 10,
+    czarSelectionMode: 'off', czarVoteTimeMs: 30_000,
 }
 
 export const POINTS: PointsConfig = { czarPicked: 5, czarSelect: 1, cardSwapCost: 1, czarRatingBonus: 2 }
@@ -15,6 +16,7 @@ export const RULES: ServerRules = {
         options: {
             roundTimeMs: [40_000, 60_000], czarPickTimeMs: [40_000, 60_000], roundCount: [1, 2, 3], czarRatingTimeMs: [10_000, 30_000],
             selectionLockTimeMs: [5_000, 10_000], maxPlayers: [3, 10], visibility: ['public', 'password', 'private'],
+            czarSelectionMode: ['off', 'once', 'round', 'always'], czarVoteTimeMs: [15_000, 30_000],
         },
     },
     limits: { nameMaxLength: 25, passwordMaxLength: 64, lobbyCodeLength: 5 },

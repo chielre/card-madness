@@ -14,7 +14,7 @@ import { useUiStore } from '@/store/UiStore'
 import { resolvePacks } from '@/utils/packs'
 import { serverNow } from '@/utils/serverClock'
 import {
-    ME, REVEAL_SECONDS, buildRound, playerId, resolveRating, seedLobby, showCzarPick, startRoundTimer, vote,
+    ME, REVEAL_SECONDS, askCzarQuestion, buildRound, recordCzarVotes, playerId, resolveRating, seedLobby, showCzarPick, startRoundTimer, vote,
     type RoundOptions, type SeedOptions,
 } from './previewData'
 
@@ -136,6 +136,7 @@ export const previewStates: PreviewState[] = [
         run: () => document.querySelector<HTMLElement>('[data-pack-id] button')?.click(),
     }),
     game('lobby-password', 'Lobby', 'Met wachtwoord', () => ({ phase: 'lobby', settings: { visibility: 'password' } })),
+    game('lobby-czar-selection', 'Lobby', 'Czar kiezen aan', () => ({ phase: 'lobby', settings: { czarSelectionMode: 'round' } })),
     game('lobby-leave', 'Lobby', 'Lobby verlaten', () => ({ phase: 'lobby' }), { run: () => { void useLobbyStore().confirmLeave() } }),
     game('lobby-reconnecting', 'Lobby', 'Opnieuw verbinden', () => ({ phase: 'lobby' }), { run: () => { useConnectionStore().isReconnecting = true } }),
 
@@ -149,6 +150,40 @@ export const previewStates: PreviewState[] = [
         },
     }),
     game('intro', 'Starten', 'Game-intro', () => ({ phase: 'lobby', ready: range(0, 15) }), { run: () => useLobbyStore().setPhase('intro') }),
+
+    game('czar-vote', 'Czar kiezen', 'Vraag beantwoorden', () => ({ phase: 'lobby' }), { run: () => askCzarQuestion() }),
+    game('czar-vote-voted', 'Czar kiezen', 'Jij hebt gestemd', () => ({ phase: 'lobby' }), {
+        run: async ({ wait }) => {
+            askCzarQuestion()
+            await wait(0.8)
+            recordCzarVotes({ 2: 1, 3: 1 })
+            void useLobbyStore().voteForCzar(playerId(1))
+        },
+    }),
+    game('czar-vote-tie', 'Czar kiezen', 'Gelijkspel, dan een nieuwe vraag', () => ({ phase: 'lobby' }), {
+        run: async ({ wait }) => {
+            askCzarQuestion()
+            await wait(0.8)
+            recordCzarVotes({ 0: 1, 1: 1, 2: 2, 3: 2, 4: 0 }, 'tie')
+            await wait(5)
+            askCzarQuestion(2)
+        },
+    }),
+    game('czar-vote-decided', 'Czar kiezen', 'De czar is gekozen', () => ({ phase: 'lobby', settings: { czarSelectionMode: 'once' } }), {
+        run: async ({ wait }) => {
+            askCzarQuestion()
+            await wait(0.8)
+            recordCzarVotes({ 0: 1, 1: 1, 2: 1, 3: 2, 4: 0 }, 'decided')
+        },
+    }),
+    game('czar-vote-drawn', 'Czar kiezen', 'Het lot kiest', () => ({ phase: 'lobby', settings: { czarSelectionMode: 'always' } }), {
+        run: async ({ wait }) => {
+            askCzarQuestion(4)
+            await wait(0.8)
+            recordCzarVotes({ 0: 1, 1: 1, 2: 2, 3: 2, 4: 0 }, 'decided', true)
+        },
+    }),
+    game('czar-vote-full', 'Czar kiezen', 'Vraag met 15 spelers', () => ({ phase: 'lobby' }), { players: 15, run: () => askCzarQuestion() }),
 
     game('board', 'Bord', 'Kaart kiezen', board(() => ({ czar: 1 }))),
     game('board-two-cards', 'Bord', 'Twee kaarten kiezen', board(() => ({ czar: 1, answers: 2 }))),

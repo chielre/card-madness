@@ -179,6 +179,17 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Czar kiezen</h2>
+                        <p class="mt-1 text-caption">Laat spelers met een vraag uit de packs stemmen wie de czar wordt.</p>
+                      </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" disabled="" dir="ltr" data-state="closed" data-disabled=""><span class="truncate">Geen</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
+                      <!--teleport start-->
+                      <!--teleport end-->
+                      <!--v-if-->
+                      <!--v-if-->
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Terugneemtijd</h2>
                         <p class="mt-1 text-caption">Hoe lang je een gespeelde kaart mag terugpakken voordat die wordt vastgezet.</p>
                       </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" disabled="" dir="ltr" data-state="closed" data-disabled=""><span class="truncate">10s</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
@@ -265,6 +276,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
       </div>
     </div>
   </section>
+  <!--v-if-->
   <div class="flex justify-center items-center">
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
@@ -601,6 +613,17 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Czar kiezen</h2>
+                        <p class="mt-1 text-caption">Laat spelers met een vraag uit de packs stemmen wie de czar wordt.</p>
+                      </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" disabled="" dir="ltr" data-state="closed" data-disabled=""><span class="truncate">Geen</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
+                      <!--teleport start-->
+                      <!--teleport end-->
+                      <!--v-if-->
+                      <!--v-if-->
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Terugneemtijd</h2>
                         <p class="mt-1 text-caption">Hoe lang je een gespeelde kaart mag terugpakken voordat die wordt vastgezet.</p>
                       </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" disabled="" dir="ltr" data-state="closed" data-disabled=""><span class="truncate">10s</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
@@ -687,6 +710,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
       </div>
     </div>
   </section>
+  <!--v-if-->
   <div class="flex justify-center items-center">
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
@@ -1032,6 +1056,17 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Czar kiezen</h2>
+                        <p class="mt-1 text-caption">Laat spelers met een vraag uit de packs stemmen wie de czar wordt.</p>
+                      </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" disabled="" dir="ltr" data-state="closed" data-disabled=""><span class="truncate">Geen</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
+                      <!--teleport start-->
+                      <!--teleport end-->
+                      <!--v-if-->
+                      <!--v-if-->
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Terugneemtijd</h2>
                         <p class="mt-1 text-caption">Hoe lang je een gespeelde kaart mag terugpakken voordat die wordt vastgezet.</p>
                       </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" disabled="" dir="ltr" data-state="closed" data-disabled=""><span class="truncate">10s</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
@@ -1118,6 +1153,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
       </div>
     </div>
   </section>
+  <!--v-if-->
   <div class="flex justify-center items-center">
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
@@ -1471,6 +1507,17 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Czar kiezen</h2>
+                        <p class="mt-1 text-caption">Laat spelers met een vraag uit de packs stemmen wie de czar wordt.</p>
+                      </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" disabled="" dir="ltr" data-state="closed" data-disabled=""><span class="truncate">Geen</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
+                      <!--teleport start-->
+                      <!--teleport end-->
+                      <!--v-if-->
+                      <!--v-if-->
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Terugneemtijd</h2>
                         <p class="mt-1 text-caption">Hoe lang je een gespeelde kaart mag terugpakken voordat die wordt vastgezet.</p>
                       </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" disabled="" dir="ltr" data-state="closed" data-disabled=""><span class="truncate">10s</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
@@ -1557,6 +1604,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
       </div>
     </div>
   </section>
+  <!--v-if-->
   <div class="flex justify-center items-center">
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
@@ -1940,6 +1988,17 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Czar kiezen</h2>
+                        <p class="mt-1 text-caption">Laat spelers met een vraag uit de packs stemmen wie de czar wordt.</p>
+                      </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" disabled="" dir="ltr" data-state="closed" data-disabled=""><span class="truncate">Geen</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
+                      <!--teleport start-->
+                      <!--teleport end-->
+                      <!--v-if-->
+                      <!--v-if-->
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Terugneemtijd</h2>
                         <p class="mt-1 text-caption">Hoe lang je een gespeelde kaart mag terugpakken voordat die wordt vastgezet.</p>
                       </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" disabled="" dir="ltr" data-state="closed" data-disabled=""><span class="truncate">10s</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
@@ -2026,6 +2085,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
       </div>
     </div>
   </section>
+  <!--v-if-->
   <div class="flex justify-center items-center">
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
@@ -2365,6 +2425,17 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Czar kiezen</h2>
+                        <p class="mt-1 text-caption">Laat spelers met een vraag uit de packs stemmen wie de czar wordt.</p>
+                      </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" disabled="" dir="ltr" data-state="closed" data-disabled=""><span class="truncate">Geen</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
+                      <!--teleport start-->
+                      <!--teleport end-->
+                      <!--v-if-->
+                      <!--v-if-->
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Terugneemtijd</h2>
                         <p class="mt-1 text-caption">Hoe lang je een gespeelde kaart mag terugpakken voordat die wordt vastgezet.</p>
                       </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" disabled="" dir="ltr" data-state="closed" data-disabled=""><span class="truncate">10s</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
@@ -2437,6 +2508,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
       </div>
     </div>
   </section>
+  <!--v-if-->
   <div class="flex justify-center items-center">
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>
@@ -2777,6 +2849,17 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
                     </div>
                     <div class="flex flex-col gap-2 items-start">
                       <div>
+                        <h2 class="text-label">Czar kiezen</h2>
+                        <p class="mt-1 text-caption">Laat spelers met een vraag uit de packs stemmen wie de czar wordt.</p>
+                      </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" dir="ltr" data-state="closed"><span class="truncate">Geen</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
+                      <!--teleport start-->
+                      <!--teleport end-->
+                      <!--v-if-->
+                      <!--v-if-->
+                    </div>
+                    <!--v-if-->
+                    <div class="flex flex-col gap-2 items-start">
+                      <div>
                         <h2 class="text-label">Terugneemtijd</h2>
                         <p class="mt-1 text-caption">Hoe lang je een gespeelde kaart mag terugpakken voordat die wordt vastgezet.</p>
                       </div><button class="field group w-full flex items-center justify-between gap-2 bg-white border-black rounded-xl text-black text-left leading-tight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 border-3 border-b-6 px-4 py-3 text-lg font-black" role="combobox" type="button" aria-expanded="false" aria-required="false" aria-autocomplete="none" dir="ltr" data-state="closed"><span class="truncate">10s</span><span aria-hidden="true" class="shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 material-design-icon chevron-down-icon shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" role="img"><svg fill="currentColor" class="material-design-icon__svg" width="24" height="24" viewBox="0 0 24 24"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"><!--v-if--></path></svg></span></button>
@@ -2863,6 +2946,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
       </div>
     </div>
   </section>
+  <!--v-if-->
   <div class="flex justify-center items-center">
     <div class="czar-cursor"><span class="czar-cursor__pulse czar-cursor__pulse--one"></span><span class="czar-cursor__pulse czar-cursor__pulse--two"></span>
       <div class="czar-cursor__pointer"></div>

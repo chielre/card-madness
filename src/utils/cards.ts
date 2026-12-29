@@ -2,7 +2,7 @@ import { shallowReactive } from "vue"
 import { getBasePackById } from "@/utils/packs"
 import { getActiveLanguage } from "@/utils/activeLanguage"
 
-type CardPackRaw = { black: string[]; white: string[] }
+type CardPackRaw = { black: string[]; white: string[]; czar_questions?: string[] }
 
 export type WhiteCardInput = {
     pack: string
@@ -160,6 +160,12 @@ export function resolveBlackCard(card: BlackCardInput, answerHtml?: string | str
     if (!text) throw new Error(`Unknown black card_id ${card.card_id} in pack ${card.pack}`)
 
     return { pack: card.pack, card_id: card.card_id, text: hydrateCardText(text, undefined, card.names, answerHtml) }
+}
+
+export type CzarQuestionRef = { pack: string; question_id: number }
+
+export function resolveCzarQuestion({ pack, question_id }: CzarQuestionRef, language = getActiveLanguage()): string | null {
+    return getPackCards(pack, language)?.czar_questions?.[question_id] ?? null
 }
 
 export type SampleCard = { color: 'black' | 'white'; text: string }
