@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { ref, watch } from "vue"
 import InformationSymbol from 'vue-material-design-icons/InformationSymbol.vue';
 import { strLimit } from "@/utils/str"
+import { getLogoBottom } from "@/utils/logoBottom"
 import type { ResolvedPack } from "@/utils/packs"
 import Badge from "@/components/ui/Badge.vue"
 
@@ -12,6 +14,14 @@ const props = defineProps<{
 const emit = defineEmits<{
     (e: 'show-info', packId: string): void
 }>()
+
+const logoBottom = ref(1)
+watch(() => props.pack.nsfw && props.pack.logoUrl, async (url) => {
+    logoBottom.value = 1
+    if (!url) return
+    const bottom = await getLogoBottom(url)
+    if (url === props.pack.logoUrl) logoBottom.value = bottom
+}, { immediate: true })
 
 const openInfo = () => {
     emit('show-info', props.pack.id)
@@ -46,7 +56,7 @@ const isOfficialPack = () => {
 
             <div class="relative mt-8 group-hover:scale-110 transition duration-250">
                 <img width="100%" class=" " :src="pack.logoUrl">
-                <img v-if="pack.nsfw" width="50" src="../assets/images/pack_nsfw.png" class=" absolute bottom-2 left-3 rotate-12" alt="">
+                <img v-if="pack.nsfw" width="50" src="../assets/images/pack_nsfw.png" class="absolute left-3 mt-1.5 rotate-12" :style="{ top: `${logoBottom * 100}%` }" alt="">
             </div>
 
             <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
@@ -57,6 +67,8 @@ const isOfficialPack = () => {
 
                     <img class="" width="75" :src="pack.partnerUrl" alt="">
                 </div>
+
+                <img v-else-if="pack.authorUrl" width="75" :src="pack.authorUrl" :alt="pack.author?.name ?? ''">
 
                 <div v-else-if="isOfficialPack()">
                     <img class="" width="75" src="../assets/images/logo.png" alt="">

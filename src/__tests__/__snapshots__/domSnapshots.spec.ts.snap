@@ -91,7 +91,7 @@ exports[`DOM snapshots > Game screen – board phase (czar, waiting player) 1`] 
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute left-3 mt-1.5 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
                 <div class="flex gap-2">
                   <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">
@@ -577,7 +577,7 @@ exports[`DOM snapshots > Game screen – board phase (player) 1`] = `
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute left-3 mt-1.5 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
                 <div class="flex gap-2">
                   <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">
@@ -1059,7 +1059,7 @@ exports[`DOM snapshots > Game screen – czar phase 1`] = `
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute left-3 mt-1.5 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
                 <div class="flex gap-2">
                   <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">
@@ -1562,7 +1562,7 @@ exports[`DOM snapshots > Game screen – czar-result reveal (static part) 1`] = 
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute left-3 mt-1.5 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
                 <div class="flex gap-2">
                   <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">
@@ -2103,7 +2103,7 @@ exports[`DOM snapshots > Game screen – final results 1`] = `
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute left-3 mt-1.5 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
                 <div class="flex gap-2">
                   <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">
@@ -2598,7 +2598,7 @@ exports[`DOM snapshots > Game screen – lobby phase (guest) 1`] = `
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute left-3 mt-1.5 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
                 <div class="flex gap-2">
                   <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">
@@ -3078,7 +3078,7 @@ exports[`DOM snapshots > Game screen – lobby phase (host) 1`] = `
             <div class="pack-background absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-[150%] h-[150%] bg-center bg-repeat opacity-60 pointer-events-none -rotate-12"></div>
             <div class="relative text-white font-bold flex flex-col h-full items-center justify-between w-full">
               <div class="group-hover:scale-0 transition duration-250 absolute bottom-0 left-0 right-0 z-10 bg-red-600 border-2 border-b-4 shadow-lg py-1 px-3 rotate-1 border-red-800 text-center rounded-xl"> Leaving Soon </div>
-              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute bottom-2 left-3 rotate-12" alt=""></div>
+              <div class="relative mt-8 group-hover:scale-110 transition duration-250"><img width="100%" class="" src="http://localhost:3001/packs/other/6/logo.png"><img width="50" src="/src/assets/images/pack_nsfw.png" class="absolute left-3 mt-1.5 rotate-12" alt=""></div>
               <div class="group-hover:translate-y-24 group-hover:scale-0 transition duration-250">
                 <div class="flex gap-2">
                   <!--v-if--><img class="" width="75" src="http://localhost:3001/packs/other/7/partner.png" alt="">

@@ -27,7 +27,7 @@ export type ServerPack = {
     gradient_from?: string
     gradient_to?: string
     deprecatedNote: string | null
-    assets: { background?: string; logo?: string; partner?: string; music?: string }
+    assets: { background?: string; logo?: string; partner?: string; author?: string; music?: string }
     cards: Record<string, string>
     czarQuestionCount: number
 }
@@ -39,6 +39,7 @@ export type ResolvedPack = Pick<ServerPack, "id" | "author" | "translations" | "
     bgUrl: string
     logoUrl: string
     partnerUrl: string
+    authorUrl: string
     musicUrl: string
     cardUrls: Record<string, string>
     czarQuestionCount: number
@@ -75,6 +76,7 @@ const toResolvedPack = (meta: ServerPack): ResolvedPack => ({
     bgUrl: fileUrl(meta.assets.background),
     logoUrl: fileUrl(meta.assets.logo),
     partnerUrl: fileUrl(meta.assets.partner),
+    authorUrl: fileUrl(meta.assets.author),
     musicUrl: fileUrl(meta.assets.music),
     cardUrls: Object.fromEntries(Object.entries(meta.cards).map(([language, path]) => [language, fileUrl(path)])),
     czarQuestionCount: meta.czarQuestionCount ?? 0,

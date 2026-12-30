@@ -130,6 +130,7 @@
     "pack_selected": "selected",
     "pack_extension": "extension",
     "pack_info": "Pack info",
+    "pack_not_a_collaboration": "This pack comes from {author} and was not made in collaboration with Card Madness.",
     "pack_leaving_soon": "This pack is leaving soon",
     "swap_hint": "Drag a card here to swap it (−{n} point) | Drag a card here to swap it (−{n} points)",
     "swap_need_points": "You need at least {n} point to swap | You need at least {n} points to swap",

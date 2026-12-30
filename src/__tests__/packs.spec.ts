@@ -33,6 +33,14 @@ describe('packs from the server', () => {
         expect(getBasePackById('nope')).toBeNull()
     })
 
+    it('keeps the image of an author apart from that of a partner', async () => {
+        const { setPacks, getBasePackById } = await freshModules()
+        setPacks([{ ...PACKS[0], assets: { author: '/packs/cm_base/9/author.png' } }, PACKS[1]])
+        expect(new URL(getBasePackById('cm_base')!.authorUrl).pathname).toBe('/packs/cm_base/9/author.png')
+        expect(getBasePackById('cm_base')!.partnerUrl).toBe('')
+        expect(getBasePackById('other')!.authorUrl).toBe('')
+    })
+
     it('makes http links from a websocket address', async () => {
         vi.stubEnv('VITE_WS_SERVER_URL', 'wss://play.test')
         const { setPacks, getBasePackById } = await freshModules()

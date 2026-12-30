@@ -125,6 +125,10 @@ defineExpose({ open, close })
                         <span class="text-sm">In samenwerking met</span>
                         <img width="60" :src="selectedPack.partnerUrl" alt="">
                     </template>
+                    <template v-else-if="selectedPack.authorUrl">
+                        <span class="text-sm">Pack by</span>
+                        <img width="60" :src="selectedPack.authorUrl" :alt="selectedPack.author?.name ?? ''">
+                    </template>
                     <span v-else>
                         Pack by
                         <b class="font-black">{{ selectedPack.author?.name || 'CardMadness' }}</b>
@@ -146,6 +150,10 @@ defineExpose({ open, close })
                 </div>
 
                 <p class="mt-6 text-lg leading-relaxed">{{ selectedPack.description }}</p>
+
+                <p v-if="selectedPack.authorUrl && !selectedPack.partnerUrl" class="mt-6 text-sm text-gray-600">
+                    {{ $t('pack_not_a_collaboration', { author: selectedPack.author?.name || selectedPack.name }) }}
+                </p>
 
             </div>
         </template>
